@@ -369,6 +369,336 @@ def _build_dual_demo_accounts(acc_dict: Dict[str, Any], positions: List[Dict[str
     }
 
 
+def _build_shadow_engines_leaderboard() -> Dict[str, Any]:
+    """Dynamically discover and aggregate ALL backtest/shadow engines from
+    manager/modules/research_lab/reports/*.json and shadow leaderboard telemetry.
+    Sorted descending by (recovery_factor, net_pnl_usd, win_rate_pct).
+    """
+    if not TRADINGBOT_DIR:
+        return {"total": 0, "active_shadow": 0, "quarantined": 0, "sources_scanned": 0, "rows": []}
+
+    reports_dir = TRADINGBOT_DIR / "manager" / "modules" / "research_lab" / "reports"
+    eval_batch = _read_json_safe(TRADINGBOT_DIR / "manager" / "evaluation_batch_dec28_jan04.json") or {}
+
+    quarantined_ids = set()
+    active_ids = set()
+    if isinstance(eval_batch, dict):
+        for q in (eval_batch.get("quarantined_backtest_only") or []):
+            if isinstance(q, dict):
+                nm = str(q.get("engine") or q.get("candidate_id") or "").strip().upper()
+                if nm:
+                    quarantined_ids.add(nm)
+        for a in (eval_batch.get("active_4_engine_demo_shadow_set") or []):
+            if isinstance(a, dict):
+                nm = str(a.get("engine") or a.get("candidate_id") or "").strip().upper()
+                if nm:
+                    active_ids.add(nm)
+
+    def _fnum(val: Any) -> Optional[float]:
+        if val is None or isinstance(val, bool):
+            return None
+        try:
+            v = float(val)
+            return v if (v == v and abs(v) != float("inf")) else None
+        except Exception:
+            return None
+
+    def _inum(val: Any) -> Optional[int]:
+        v = _fnum(val)
+        return int(round(v)) if v is not None else None
+
+    rows_by_key: Dict[str, Dict[str, Any]] = {}
+    sources_scanned = 0
+
+    def _add_entry(
+        name: str,
+        source_file: str,
+        tp: Optional[int],
+        sl: Optional[int],
+        wr: Optional[float],
+        net_pnl: Optional[float],
+        max_dd_pct: Optional[float],
+        max_dd_usd: Optional[float] = None,
+        rf: Optional[float] = None,
+        trades: Optional[int] = None,
+        breached_zero: bool = False,
+        explicit_status: Optional[str] = None,
+    ) -> None:
+        clean_name = str(name or "").strip()
+        if not clean_name:
+            return
+        if net_pnl is None and wr is None and trades is None:
+            return
+        net_v = float(net_pnl) if net_pnl is not None else 0.0
+        wr_v = float(wr) if wr is not None else 0.0
+        dd_pct_v = float(max_dd_pct) if max_dd_pct is not None else None
+        dd_usd_v = float(max_dd_usd) if max_dd_usd is not None else None
+        if rf is None:
+            if dd_usd_v is not None and dd_usd_v > 1e-6:
+                rf_v = round(net_v / dd_usd_v, 2)
+            elif dd_pct_v is not None and dd_pct_v > 1e-6:
+                rf_v = round(net_v / (dd_pct_v * 5.0), 2)
+            else:
+                rf_v = round(net_v / 100.0, 2)
+        else:
+            rf_v = round(float(rf), 2)
+
+        upper = clean_name.upper()
+        is_quar = False
+        if explicit_status and "QUARANTIN" in str(explicit_status).upper():
+            is_quar = True
+        elif any(q and (q == upper or q in upper) for q in quarantined_ids):
+            is_quar = True
+        elif breached_zero or net_v < 0.0 or (dd_pct_v is not None and dd_pct_v > 35.0):
+            is_quar = True
+
+        badge = "QUARANTINED" if is_quar else "ACTIVE_SHADOW"
+        rec = {
+            "name": clean_name,
+            "source": source_file,
+            "trades": trades,
+            "tp": tp,
+            "sl": sl,
+            "win_rate_pct": round(wr_v, 1),
+            "net_pnl_usd": round(net_v, 2),
+            "max_dd_pct": round(dd_pct_v, 1) if dd_pct_v is not None else None,
+            "recovery_factor": rf_v,
+            "badge": badge,
+        }
+        key = upper
+        prev = rows_by_key.get(key)
+        if prev is None or (rec["recovery_factor"], rec["net_pnl_usd"], rec["win_rate_pct"]) > (
+            prev["recovery_factor"], prev["net_pnl_usd"], prev["win_rate_pct"]
+        ):
+            rows_by_key[key] = rec
+
+    # 1) Dynamically scan ALL JSON files under manager/modules/research_lab/reports/*.json
+    if reports_dir.is_dir():
+        for jf in sorted(reports_dir.glob("*.json")):
+            doc = _read_json_safe(jf)
+            if not isinstance(doc, dict):
+                continue
+            sources_scanned += 1
+            fname = jf.name
+
+            # strategy_sweep_500.json
+            if isinstance(doc.get("all_passed_ranked"), list) or isinstance(doc.get("top_5_near_misses"), list):
+                for item in (doc.get("all_passed_ranked") or []) + (doc.get("top_5_near_misses") or []):
+                    if isinstance(item, dict):
+                        _add_entry(
+                            name=str(item.get("engine_id") or ""),
+                            source_file=fname,
+                            tp=_inum(item.get("tp_hits")),
+                            sl=_inum(item.get("sl_hits")),
+                            wr=_fnum(item.get("win_rate_pct")),
+                            net_pnl=_fnum(item.get("net_pnl_usd")),
+                            max_dd_pct=_fnum(item.get("max_dd_pct")),
+                            max_dd_usd=_fnum(item.get("max_dd_usd")),
+                            rf=_fnum(item.get("recovery_factor")),
+                            trades=_inum(item.get("trades")),
+                        )
+                continue
+
+            # range_lot_matrix_backtest.json
+            if isinstance(doc.get("ranked_all_15"), list):
+                for item in doc.get("ranked_all_15") or []:
+                    if isinstance(item, dict):
+                        nm = f"MATRIX:{item.get('mode')} [{item.get('lot_risk')}]"
+                        _add_entry(
+                            name=nm,
+                            source_file=fname,
+                            tp=_inum(item.get("tp_hits")),
+                            sl=_inum(item.get("sl_hits") or item.get("reversals_to_sl")),
+                            wr=_fnum(item.get("win_rate_pct")),
+                            net_pnl=_fnum(item.get("net_pnl_usd")),
+                            max_dd_pct=_fnum(item.get("max_dd_pct")),
+                            max_dd_usd=_fnum(item.get("max_dd_usd")),
+                            rf=_fnum(item.get("recovery_factor")),
+                            trades=_inum(item.get("trades")),
+                            breached_zero=bool(item.get("breached_zero")),
+                        )
+                continue
+
+            # ceo_gate_upgrade_sim.json
+            if isinstance(doc.get("results"), list) and doc.get("results"):
+                for item in doc["results"]:
+                    if isinstance(item, dict) and item.get("variant"):
+                        _add_entry(
+                            name=f"CEO_GATE:{item.get('variant')}",
+                            source_file=fname,
+                            tp=_inum(item.get("tp")),
+                            sl=_inum(item.get("sl")),
+                            wr=_fnum(item.get("win_rate_pct")),
+                            net_pnl=_fnum(item.get("net_pnl")),
+                            max_dd_pct=_fnum(item.get("max_dd_pct")),
+                            max_dd_usd=_fnum(item.get("max_dd_usd")),
+                            trades=_inum(item.get("approved")),
+                        )
+                continue
+
+            # ceo_hybrid_plus_btc_sim.json
+            if isinstance(doc.get("part1_hybrid_portfolio"), dict) or isinstance(doc.get("part2_btcusdm_ceo_gates"), dict):
+                for k, item in (doc.get("part1_hybrid_portfolio") or {}).items():
+                    if isinstance(item, dict):
+                        _add_entry(
+                            name=f"HYBRID:{k}",
+                            source_file=fname,
+                            tp=_inum(item.get("tp_hits")),
+                            sl=_inum(item.get("sl_hits")),
+                            wr=_fnum(item.get("win_rate_pct")),
+                            net_pnl=_fnum(item.get("net_pnl_usd")),
+                            max_dd_pct=_fnum(item.get("max_dd_pct")),
+                            max_dd_usd=_fnum(item.get("max_dd_usd")),
+                            trades=_inum(item.get("trades")),
+                            breached_zero=(_fnum(item.get("min_equity_usd")) or 1.0) <= 0.0,
+                        )
+                for k, item in (doc.get("part2_btcusdm_ceo_gates") or {}).items():
+                    if isinstance(item, dict):
+                        _add_entry(
+                            name=f"BTCUSDm_CAND_EMA12_LONDON_NY_RR30_STAG ({k})",
+                            source_file=fname,
+                            tp=_inum(item.get("tp_hits")),
+                            sl=_inum(item.get("sl_hits")),
+                            wr=_fnum(item.get("win_rate_pct")),
+                            net_pnl=_fnum(item.get("net_pnl_usd")),
+                            max_dd_pct=_fnum(item.get("max_dd_pct")),
+                            max_dd_usd=_fnum(item.get("max_dd_usd")),
+                            trades=_inum(item.get("trades")),
+                            breached_zero=(_fnum(item.get("min_equity_usd")) or 1.0) <= 0.0,
+                            explicit_status="QUARANTINED",
+                        )
+                continue
+
+            # sl_distance_test_hybrid_ca.json & fund_protection_backtest_hybrid_ca.json
+            res_obj = doc.get("results")
+            if isinstance(res_obj, dict):
+                if isinstance(res_obj.get("combined_portfolio"), dict):
+                    for k, item in res_obj["combined_portfolio"].items():
+                        if isinstance(item, dict):
+                            _add_entry(
+                                name=f"SHIELD:{k}",
+                                source_file=fname,
+                                tp=_inum(item.get("tp_hits")),
+                                sl=_inum(item.get("sl_hits")),
+                                wr=_fnum(item.get("win_rate_pct")),
+                                net_pnl=_fnum(item.get("net_pnl_usd")),
+                                max_dd_pct=_fnum(item.get("max_dd_pct")),
+                                max_dd_usd=_fnum(item.get("max_dd_usd")),
+                                rf=_fnum(item.get("recovery_factor")),
+                                trades=_inum(item.get("trades_taken")),
+                            )
+                    continue
+                for sym_k, mode_map in res_obj.items():
+                    if isinstance(mode_map, dict):
+                        for mk, item in mode_map.items():
+                            if isinstance(item, dict) and ("net_pnl_usd" in item or "win_rate_pct" in item):
+                                _add_entry(
+                                    name=f"{sym_k}_{mk}",
+                                    source_file=fname,
+                                    tp=_inum(item.get("tp_hits")),
+                                    sl=_inum(item.get("sl_hits")),
+                                    wr=_fnum(item.get("win_rate_pct")),
+                                    net_pnl=_fnum(item.get("net_pnl_usd")),
+                                    max_dd_pct=_fnum(item.get("max_dd_pct")),
+                                    max_dd_usd=_fnum(item.get("max_dd_usd")),
+                                    trades=_inum(item.get("trades")),
+                                )
+                continue
+
+            # five_year_ceo_approved_only.json & per_engine dict reports
+            if isinstance(doc.get("per_engine"), dict):
+                for ek, item in doc["per_engine"].items():
+                    if isinstance(item, dict):
+                        target = item.get("mode_b_risk_cap_05pct") if isinstance(item.get("mode_b_risk_cap_05pct"), dict) else item
+                        if isinstance(target, dict) and ("net_pnl_usd" in target or "win_rate_pct" in target):
+                            _add_entry(
+                                name=str(ek),
+                                source_file=fname,
+                                tp=_inum(target.get("tp_hits")),
+                                sl=_inum(target.get("sl_hits")),
+                                wr=_fnum(target.get("win_rate_pct")),
+                                net_pnl=_fnum(target.get("net_pnl_usd")),
+                                max_dd_pct=_fnum(target.get("max_dd_pct")),
+                                max_dd_usd=_fnum(target.get("max_dd_usd")),
+                                trades=_inum(target.get("trades")),
+                            )
+                continue
+
+            # ustec_shadow_backtest_latest.json
+            if isinstance(doc.get("engines"), dict):
+                for ek, item in doc["engines"].items():
+                    if isinstance(item, dict) and "win_rate_pct" in item:
+                        _add_entry(
+                            name=f"USTECm_SHADOW:{ek}",
+                            source_file=fname,
+                            tp=_inum(item.get("tp_hits") or item.get("wins")),
+                            sl=_inum(item.get("sl_hits") or item.get("losses")),
+                            wr=_fnum(item.get("win_rate_pct")),
+                            net_pnl=_fnum(item.get("net_pnl_usd") or item.get("net_r")),
+                            max_dd_pct=_fnum(item.get("max_dd_pct") or item.get("max_drawdown_r")),
+                            trades=_inum(item.get("total_trades")),
+                        )
+
+    # 2) Existing shadow/backtest leaderboard telemetry
+    lb_doc = _read_json_safe(TRADINGBOT_DIR / "manager" / "research_backtest_leaderboard.json")
+    if isinstance(lb_doc, dict):
+        sources_scanned += 1
+        for item in (lb_doc.get("leaderboard") or lb_doc.get("candidates") or []):
+            if isinstance(item, dict):
+                _add_entry(
+                    name=str(item.get("candidate_id") or item.get("engine_id") or item.get("name") or ""),
+                    source_file="research_backtest_leaderboard.json",
+                    tp=_inum(item.get("tp_hits") or item.get("wins")),
+                    sl=_inum(item.get("sl_hits") or item.get("losses")),
+                    wr=_fnum(item.get("win_rate_pct")),
+                    net_pnl=_fnum(item.get("net_pnl_usd") or item.get("virtual_delta_usd")),
+                    max_dd_pct=_fnum(item.get("max_dd_pct") or item.get("max_drawdown_pct")),
+                    max_dd_usd=_fnum(item.get("max_dd_usd") or item.get("max_drawdown_usd")),
+                    trades=_inum(item.get("trades") or item.get("oos_trades")),
+                    explicit_status=str(item.get("status") or ""),
+                )
+
+    cand_doc = _read_json_safe(TRADINGBOT_DIR / "manager" / "research_lab_candidates.json")
+    if isinstance(cand_doc, dict):
+        sources_scanned += 1
+        v100 = cand_doc.get("virtual_100_tracker")
+        if isinstance(v100, dict) and v100.get("candidate_id"):
+            _add_entry(
+                name=str(v100.get("candidate_id")),
+                source_file="research_lab_candidates.json",
+                tp=_inum(v100.get("wins")),
+                sl=_inum(v100.get("losses")),
+                wr=_fnum(v100.get("win_rate_pct")),
+                net_pnl=_fnum(v100.get("virtual_delta_usd")),
+                max_dd_pct=_fnum(v100.get("max_drawdown_pct")),
+                max_dd_usd=_fnum(v100.get("max_drawdown_usd")),
+                trades=_inum(v100.get("oos_trades")),
+            )
+
+    sorted_rows = sorted(
+        rows_by_key.values(),
+        key=lambda r: (
+            1 if r["badge"] == "ACTIVE_SHADOW" else 0,
+            float(r["recovery_factor"]),
+            float(r["net_pnl_usd"]),
+            float(r["win_rate_pct"]),
+        ),
+        reverse=True,
+    )
+    for idx, r in enumerate(sorted_rows, 1):
+        r["rank"] = idx
+
+    act_cnt = sum(1 for r in sorted_rows if r["badge"] == "ACTIVE_SHADOW")
+    quar_cnt = len(sorted_rows) - act_cnt
+    return {
+        "total": len(sorted_rows),
+        "active_shadow": act_cnt,
+        "quarantined": quar_cnt,
+        "sources_scanned": sources_scanned,
+        "rows": sorted_rows,
+    }
+
+
 def build_command_deck_payload() -> Dict[str, Any]:
     """Assemble real-only live telemetry, 4-engine data, equity curve, research findings, and voice notes."""
     status = get_status()
@@ -824,6 +1154,7 @@ def build_command_deck_payload() -> Dict[str, Any]:
         "backtest": bt_summary,
         "ustec_shadow": ustec_shadow,
         "ustec_virtual_100": ustec_virtual_100,
+        "shadow_engines_leaderboard": _build_shadow_engines_leaderboard(),
         "notes": notes,
     }
 
@@ -1121,7 +1452,93 @@ def render_command_deck_page() -> str:
     .mkt-tile {{ background: rgba(13, 10, 9, 0.8); border: 1px solid var(--line-soft); border-radius: 10px; padding: 8px 10px; font-size: 11px; }}
     .mkt-tile strong {{ color: var(--amber); font-size: 12px; }}
 
-    /* Right Column: Compact Click-to-Expand Voice Briefing Card */
+    /* Right Column: Shadow Trading Engines Leaderboard Panel */
+    .shadow-lb-card {{
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 11px;
+      border-color: rgba(255,107,26,0.45);
+      background: linear-gradient(180deg, rgba(16,22,36,0.96), rgba(9,13,22,0.98));
+      overflow: hidden;
+    }}
+    .shadow-lb-meta {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--muted);
+      gap: 6px;
+    }}
+    .shadow-lb-wrap {{
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 7px;
+      background: rgba(6,10,18,0.65);
+    }}
+    .shadow-lb-tbl {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }}
+    .shadow-lb-tbl th {{
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(15,21,34,0.98);
+      color: var(--amber);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 5px 4px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,107,26,0.28);
+    }}
+    .shadow-lb-tbl td {{
+      padding: 4px 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.045);
+      color: var(--text);
+      white-space: nowrap;
+    }}
+    .shadow-lb-tbl tr:hover td {{
+      background: rgba(255,107,26,0.08);
+    }}
+    .shadow-lb-name {{
+      max-width: 122px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+      vertical-align: bottom;
+      font-weight: 700;
+      color: #F8FAFC;
+    }}
+    .badge-active-shadow {{
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #4ADE80;
+      background: rgba(34,197,94,0.14);
+      border: 1px solid rgba(34,197,94,0.45);
+    }}
+    .badge-quarantined {{
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #F87171;
+      background: rgba(239,68,68,0.14);
+      border: 1px solid rgba(239,68,68,0.45);
+    }}
+    /* Right Column: Compact Click-to-Expand Voice Briefing Card (legacy styles retained) */
     .voice-compact-card {{
       display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
       flex: 1 1 0; min-height: 0; height: auto; padding: 10px 12px; cursor: pointer;
@@ -1482,23 +1899,17 @@ def render_command_deck_page() -> str:
           </div>
 
           <div class="col">
-            <article class="holo-panel voice-compact-card" id="voiceBriefingCompactCard" role="button" tabindex="0" title="Click to open full Voice Briefing, Report Notes & AI Q&A">
+            <article class="holo-panel shadow-lb-card" id="shadowEnginesCard" aria-label="Shadow Trading Engines Leaderboard">
               <div class="sec-head" style="margin-bottom:0;">
-                <span>Voice Briefing &amp; AI Notes</span>
-                <span id="ttsState" class="pill pill-orange">READY</span>
+                <span>Shadow Trading Engines</span>
+                <span id="shadowLbCountPill" class="pill pill-orange">LOADING…</span>
               </div>
-
-              <div class="voice-orb-wrap">
-                <div class="voice-orb" aria-hidden="true">🔊</div>
-                <div class="voice-compact-title">AI Voice Briefing &amp; Q&amp;A</div>
-                <div class="voice-compact-sub" id="compactNoteCount">6 real-data briefing notes, spoken TTS readout, and interactive Q&amp;A ready.</div>
-                <div class="voice-preview-chip" id="compactBriefPreview">Click to expand full report notes, TTS playback controls, and AI Q&amp;A.</div>
+              <div class="shadow-lb-meta">
+                <span id="shadowLbMetaLeft">Sorted by Recovery Factor / Net P&amp;L · WR%</span>
+                <span id="shadowLbMetaRight">0 Active · 0 Quarantined</span>
               </div>
-
-              <div class="voice-compact-actions">
-                <button type="button" class="btn btn-orange" id="btnOpenVoiceModal">Open Full Briefing &amp; Q&amp;A ↗</button>
-                <button type="button" class="btn" id="btnQuickReadAll">▶ Quick Read All</button>
-                <button type="button" class="btn" id="btnLaunchTutorFromCard">🎬 Animated Chart Tutor</button>
+              <div class="shadow-lb-wrap" id="shadowLbBody">
+                <div style="padding:10px;font-size:10.5px;color:var(--muted);">Discovering backtest &amp; shadow engines…</div>
               </div>
             </article>
 
@@ -1982,22 +2393,19 @@ def render_command_deck_page() -> str:
     function closeModal() {{ openModalSource = null; document.getElementById('fsModal').classList.remove('open'); }}
     document.getElementById('fsCloseBtn').addEventListener('click', closeModal);
     document.getElementById('voiceCloseBtn').addEventListener('click', closeVoiceModal);
-    document.getElementById('voiceBriefingCompactCard').addEventListener('click', openVoiceModal);
-    document.getElementById('voiceBriefingCompactCard').addEventListener('keydown', function (e) {{
-      if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); openVoiceModal(); }}
-    }});
-    document.getElementById('btnOpenVoiceModal').addEventListener('click', function (e) {{
-      e.stopPropagation();
-      openVoiceModal();
-    }});
-    document.getElementById('btnQuickReadAll').addEventListener('click', function (e) {{
-      e.stopPropagation();
-      runReadAll();
-    }});
-    document.getElementById('btnLaunchTutorFromCard').addEventListener('click', function (e) {{
-      e.stopPropagation();
-      switchView('tutor');
-    }});
+    var _vc = document.getElementById('voiceBriefingCompactCard');
+    if (_vc) {{
+      _vc.addEventListener('click', openVoiceModal);
+      _vc.addEventListener('keydown', function (e) {{
+        if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); openVoiceModal(); }}
+      }});
+    }}
+    var _bov = document.getElementById('btnOpenVoiceModal');
+    if (_bov) _bov.addEventListener('click', function (e) {{ e.stopPropagation(); openVoiceModal(); }});
+    var _bqr = document.getElementById('btnQuickReadAll');
+    if (_bqr) _bqr.addEventListener('click', function (e) {{ e.stopPropagation(); runReadAll(); }});
+    var _blt = document.getElementById('btnLaunchTutorFromCard');
+    if (_blt) _blt.addEventListener('click', function (e) {{ e.stopPropagation(); switchView('tutor'); }});
     document.getElementById('btnLaunchTutorFromLab').addEventListener('click', function () {{
       switchView('tutor');
     }});
@@ -2350,6 +2758,45 @@ def render_command_deck_page() -> str:
             usBodyEl.innerHTML =
               '<table class="ustec-tbl"><thead><tr><th>Engine</th><th>T</th><th>WR</th><th>Net R</th><th>DD</th><th>Best</th></tr></thead><tbody>'
               + rowsHtml + '</tbody></table>' + nyLine + v100Html;
+          }}
+        }}
+      }} catch (e) {{}}
+
+      try {{
+        var slb = STATE.shadow_engines_leaderboard || {{}};
+        var slbRows = Array.isArray(slb.rows) ? slb.rows : [];
+        var slbPill = document.getElementById('shadowLbCountPill');
+        var slbRight = document.getElementById('shadowLbMetaRight');
+        var slbBody = document.getElementById('shadowLbBody');
+        if (slbPill) slbPill.textContent = (slb.total || slbRows.length) + ' ENGINES';
+        if (slbRight) slbRight.textContent = (slb.active_shadow || 0) + ' Active · ' + (slb.quarantined || 0) + ' Quarantined';
+        if (slbBody) {{
+          if (!slbRows.length) {{
+            slbBody.innerHTML = '<div style="padding:10px;font-size:10.5px;color:var(--muted);">No shadow/backtest reports discovered yet.</div>';
+          }} else {{
+            var trHtml = slbRows.map(function (r) {{
+              var pnl = Number(r.net_pnl_usd);
+              var pnlTxt = isFinite(pnl) ? ((pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2)) : '--';
+              var pnlClr = isFinite(pnl) ? (pnl >= 0 ? 'var(--green)' : 'var(--red)') : 'var(--muted)';
+              var wrTxt = (r.win_rate_pct != null && isFinite(Number(r.win_rate_pct))) ? (Number(r.win_rate_pct).toFixed(1) + '%') : '--';
+              var ddTxt = (r.max_dd_pct != null && isFinite(Number(r.max_dd_pct))) ? (Number(r.max_dd_pct).toFixed(1) + '%') : '--';
+              var bCls = r.badge === 'ACTIVE_SHADOW' ? 'badge-active-shadow' : 'badge-quarantined';
+              var bTxt = r.badge === 'ACTIVE_SHADOW' ? 'ACTIVE' : 'QUAR';
+              return '<tr title="' + esc(r.name + ' · Source: ' + (r.source || '') + ' · RF: ' + (r.recovery_factor != null ? r.recovery_factor : '--') + ' · Trades: ' + (r.trades != null ? r.trades : '--')) + '">'
+                + '<td style="color:var(--amber);font-weight:800;">#' + esc(r.rank) + '</td>'
+                + '<td><span class="shadow-lb-name">' + esc(r.name) + '</span></td>'
+                + '<td style="color:var(--green);">' + esc(r.tp != null ? r.tp : '--') + '</td>'
+                + '<td style="color:var(--red);">' + esc(r.sl != null ? r.sl : '--') + '</td>'
+                + '<td>' + esc(wrTxt) + '</td>'
+                + '<td style="color:' + pnlClr + ';font-weight:700;">' + esc(pnlTxt) + '</td>'
+                + '<td>' + esc(ddTxt) + '</td>'
+                + '<td><span class="' + bCls + '" title="' + esc(r.badge) + '">' + esc(bTxt) + '</span></td>'
+                + '</tr>';
+            }}).join('');
+            slbBody.innerHTML =
+              '<table class="shadow-lb-tbl"><thead><tr>'
+              + '<th>#</th><th>Engine / Variant</th><th>TP</th><th>SL</th><th>WR%</th><th>Net P&amp;L</th><th>DD%</th><th>Badge</th>'
+              + '</tr></thead><tbody>' + trHtml + '</tbody></table>';
           }}
         }}
       }} catch (e) {{}}
