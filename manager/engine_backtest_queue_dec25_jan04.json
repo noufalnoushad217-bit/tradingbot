@@ -1,6 +1,6 @@
 {
   "queue_id": "ENGINE_BACKTEST_QUEUE_2026_12_25_TO_2027_01_04",
-  "created_at_utc": "2026-12-24T15:29:00+00:00",
+  "updated_at_utc": "2026-12-25T09:15:00+00:00",
   "window_gst": {
     "start_date": "2026-12-25",
     "end_date": "2027-01-04",
@@ -13,68 +13,45 @@
     "mt5_trade_mode_required": 0,
     "watchdog_armed_required": true,
     "account_a_readonly": 472599021,
-    "account_b_untouched": 473214462,
+    "account_b_primary_demo": 473214462,
     "mixed_into_account_b": false,
     "rooftop_theme_css_unchanged": true
   },
-  "queued_candidates": [
+  "active_rotation_shadow_candidates": [
     {
-      "candidate_id": "USTECm_CAND_EMA12_NY_ONLY_RR20_STAG",
+      "candidate_id": "USTECm_CAND_EMA12_LONDON_NY_RR20_HOLD",
       "symbol": "USTECm",
-      "engine_family": "EMA12_200_DISPLACEMENT_PULLBACK",
-      "status": "QUEUED_FOR_ENGINE_LEVEL_BACKTEST",
+      "status": "ACTIVE_1WEEK_SHADOW_ROTATION",
+      "ceo_gate": "baseline",
       "live_or_demo_execution_enabled": false,
-      "virtual_starting_balance_usd": 100.0,
-      "fixed_lot": 0.05,
-      "parameters": {
-        "session_filter_gst": "NY_ONLY (17:30-23:30 GST)",
-        "htf_alignment": "H1 EMA12/200 + M15 EMA12/200",
-        "entry_trigger": "M5 EMA12 pullback + >=50% displacement close",
-        "sl_atr_floor": 1.4,
-        "risk_reward": 2.0,
-        "be_trigger_r": 0.0,
-        "stagnation_harvest": true,
-        "uses_scoring_system": false
-      },
-      "sandbox_baseline_oos": {
-        "oos_trades": 20,
-        "win_rate_pct": 55.0,
-        "profit_factor": 1.74,
-        "net_r": 6.69,
-        "max_drawdown_r": 4.82,
-        "virtual_equity_usd": 120.17,
-        "virtual_delta_usd": 20.17
-      },
-      "backtest_runner_target": "manager/modules/research_lab/ustec_shadow_backtest.py"
+      "virtual_starting_balance_usd": 500.0,
+      "fixed_lot": 0.05
     },
     {
-      "candidate_id": "XAUUSDm_CAND_EMA12_LONDON_NY_RR30_STAG",
+      "candidate_id": "XAUUSDm_CAND_EMA12_LONDON_NY_RR20_STAG",
       "symbol": "XAUUSDm",
-      "engine_family": "EMA12_200_DISPLACEMENT_PULLBACK",
-      "status": "QUEUED_FOR_ENGINE_LEVEL_BACKTEST",
+      "status": "ACTIVE_1WEEK_SHADOW_ROTATION",
+      "ceo_gate": "variant_c_plus_a",
+      "xau_equity_risk_cap_pct": 0.5,
       "live_or_demo_execution_enabled": false,
-      "virtual_starting_balance_usd": 100.0,
-      "fixed_lot": 0.01,
-      "parameters": {
-        "session_filter_gst": "LONDON_NY (12:00-23:30 GST)",
-        "htf_alignment": "H1 EMA12/200 + M15 EMA12/200",
-        "entry_trigger": "M5 EMA12 pullback + >=50% displacement close",
-        "sl_atr_floor": 1.4,
-        "risk_reward": 3.0,
-        "be_trigger_r": 1.2,
-        "stagnation_harvest": true,
-        "uses_scoring_system": false
-      },
-      "sandbox_baseline_oos": {
-        "oos_trades": 30,
-        "win_rate_pct": 57.7,
-        "profit_factor": 1.82,
-        "net_r": 9.04,
-        "max_drawdown_r": 3.0,
-        "trend_net_r": 9.57,
-        "chop_net_r": -0.53
-      },
-      "backtest_runner_target": "manager/modules/research_lab/strategy_discovery_sandbox.py"
+      "virtual_starting_balance_usd": 500.0,
+      "fixed_lot": 0.01
+    }
+  ],
+  "quarantined_backtest_only": [
+    {
+      "candidate_id": "EMA_PULL12",
+      "symbol": "XAUUSDm / BTCUSDm",
+      "status": "BACKTEST_QUARANTINE_ONLY",
+      "live_or_demo_execution_enabled": false,
+      "reason": "M15 mirror quarantined during Dec 25 - Jan 1 4-engine rotation."
+    },
+    {
+      "candidate_id": "BTCUSDm_CAND_EMA12_LONDON_NY_RR30_STAG",
+      "symbol": "BTCUSDm",
+      "status": "BACKTEST_QUARANTINE_ONLY",
+      "live_or_demo_execution_enabled": false,
+      "reason": "Multi-year replay PF 0.90 across all CEO gates; held in backtest/quarantine only."
     }
   ]
 }

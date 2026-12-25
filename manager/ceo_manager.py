@@ -44,6 +44,7 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 from datetime import datetime
 from math import isfinite
+import os
 from typing import Any, Dict, Optional, List
 
 
@@ -119,12 +120,17 @@ class CEODecision:
 # ============================================================
 
 class CEOManager:
-    def __init__(self):
+    def __init__(self, hybrid_demo_gate_enabled: Optional[bool] = None):
         self.reports: Dict[str, Dict[str, Any]] = {}
         self.warnings: List[str] = []
         self.errors: List[str] = []
         self.conflicts: List[str] = []
         self.last_decision: Optional[CEODecision] = None
+        if hybrid_demo_gate_enabled is None:
+            env_val = str(os.environ.get("NOUFAL_CEO_HYBRID_GATE", "1")).strip().lower()
+            self.hybrid_demo_gate_enabled = env_val not in {"0", "false", "no", "off"}
+        else:
+            self.hybrid_demo_gate_enabled = bool(hybrid_demo_gate_enabled)
 
     # ========================================================
     # GENERAL HELPERS
@@ -148,6 +154,8 @@ class CEOManager:
             "MARKET_ENGINE": "MARKET",
             "MARKET_ANALYSIS": "MARKET",
             "MARKET_ANALYSIS_ENGINE": "MARKET",
+            "H1_MARKET": "H1_CONTEXT",
+            "H1_MARKET_ANALYSIS": "H1_CONTEXT",
             "NEWS_ENGINE": "NEWS",
             "LIQUIDITY_ENGINE": "LIQUIDITY",
         }
@@ -891,6 +899,41 @@ class CEOManager:
 
         selected_report = self.reports.get(candidate["module"], {})
         symbol = selected_report.get("symbol")
+
+        # Flag-gated demo-scoped Hybrid CEO Gate:
+        #   USTECm  -> baseline CEOManager gate (no extra block)
+        #   XAUUSDm -> variant_c_plus_a (aligned M15 MARKET >=75% + H1/EMA200 alignment + opposite M15/H1 >=60%)
+        hybrid_block = self._evaluate_hybrid_demo_gate(
+            symbol=symbol,
+            direction=candidate["direction"],
+        )
+        if hybrid_block is not None:
+            context_reports["HYBRID_GATE"] = {
+                "enabled": True,
+                "symbol": symbol,
+                "profile": "variant_c_plus_a",
+                "blocked": True,
+                "reason": hybrid_block,
+            }
+            decision = CEODecision(
+                status="BLOCKED",
+                decision="WAIT",
+                approved_for_execution=False,
+                reason=hybrid_block,
+                timestamp=datetime.now().isoformat(),
+                strategy_reports=validated,
+                context_reports=context_reports,
+                warnings=list(self.warnings),
+                errors=list(self.errors),
+                conflicts=list(self.conflicts),
+                selected_strategy=candidate["module"],
+                selected_direction=candidate["direction"],
+                confidence=candidate["confidence"],
+                symbol=symbol,
+            )
+            self.last_decision = decision
+            return decision
+
         entry = self._as_number(selected_report.get("entry"))
         stop_loss = self._as_number(selected_report.get("stop_loss"))
         take_profit = self._as_number(selected_report.get("take_profit"))
@@ -943,6 +986,65 @@ class CEOManager:
         )
         self.last_decision = decision
         return decision
+
+    # ========================================================
+    # HYBRID DEMO CEO GATE (FLAG-GATED: USTEC=BASELINE, XAU=C+A)
+    # ========================================================
+
+    def _evaluate_hybrid_demo_gate(
+        self,
+        symbol: Optional[str],
+        direction: str,
+    ) -> Optional[str]:
+        """Flag-gated demo hybrid rule: USTECm uses baseline; XAUUSDm uses variant_c_plus_a."""
+        if not self.hybrid_demo_gate_enabled:
+            return None
+        sym_u = str(symbol or "").strip().upper()
+        dir_u = str(direction or "").strip().upper()
+        if dir_u not in {"BUY", "SELL"} or not sym_u.startswith("XAU"):
+            return None
+
+        opp_dir = "SELL" if dir_u == "BUY" else "BUY"
+
+        # Variant C (XAUUSDm asset-aware): require M15 MARKET aligned >= 75% (blocks NEUTRAL & opposing)
+        m15_rep = self.reports.get("MARKET")
+        if isinstance(m15_rep, dict) and m15_rep.get("_valid_report", True):
+            m15_dir = self._get_direction(m15_rep)
+            m15_conf = self._get_confidence(m15_rep)
+            if m15_dir and (m15_dir != dir_u or m15_conf < 75.0):
+                return (
+                    f"CEO Hybrid Gate [XAU variant_c_plus_a]: M15 MARKET "
+                    f"({m15_rep.get('bias') or m15_dir}, {m15_conf:.0f}%) not aligned with {dir_u}."
+                )
+
+        # Variant A (H1 / EMA200 alignment + opposite H1 MARKET >= 60%)
+        h1_rep = self.reports.get("H1_CONTEXT")
+        if isinstance(h1_rep, dict) and h1_rep.get("_valid_report", True):
+            h1_dir = self._get_direction(h1_rep)
+            h1_conf = self._get_confidence(h1_rep)
+            h1_close = self._as_number(h1_rep.get("close"))
+            h1_ema50 = self._as_number(h1_rep.get("ema_medium"))
+            h1_ema200 = self._as_number(h1_rep.get("ema_slow"))
+
+            if h1_ema200 is not None:
+                if dir_u == "BUY" and (
+                    (h1_close is not None and h1_close < h1_ema200)
+                    or (h1_ema50 is not None and h1_ema50 < h1_ema200)
+                ):
+                    return "CEO Hybrid Gate [XAU variant_c_plus_a]: H1/EMA200 trend opposes BUY."
+                if dir_u == "SELL" and (
+                    (h1_close is not None and h1_close > h1_ema200)
+                    or (h1_ema50 is not None and h1_ema50 > h1_ema200)
+                ):
+                    return "CEO Hybrid Gate [XAU variant_c_plus_a]: H1/EMA200 trend opposes SELL."
+
+            if h1_dir == opp_dir and h1_conf >= 60.0:
+                return (
+                    f"CEO Hybrid Gate [XAU variant_c_plus_a]: opposite H1 MARKET "
+                    f"({h1_rep.get('bias') or h1_dir}, {h1_conf:.0f}% >= 60%)."
+                )
+
+        return None
 
     # ========================================================
     # MANAGER STATUS

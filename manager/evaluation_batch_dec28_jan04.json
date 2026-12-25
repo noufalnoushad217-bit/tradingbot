@@ -1,9 +1,10 @@
 {
-  "batch_id": "EVAL_BATCH_2026_12_25_TO_2027_01_04",
-  "created_at_utc": "2026-12-24T15:29:00+00:00",
+  "batch_id": "DEMO_SHADOW_ROTATION_2026_12_25_TO_2027_01_01",
+  "updated_at_utc": "2026-12-25T09:15:00+00:00",
   "evaluation_window_gst": {
     "start_date": "2026-12-25",
-    "end_date": "2027-01-04",
+    "end_date": "2027-01-01",
+    "extended_review_date": "2027-01-04",
     "timezone": "Asia/Muscat (UTC+4)"
   },
   "safety_boundaries": {
@@ -15,83 +16,91 @@
     "ustec_live_or_demo_execution_enabled": false,
     "shadow_candidates_mixed_into_account_b": false
   },
-  "live_demo_engines_account_b": [
+  "ceo_manager_hybrid_rule": {
+    "enabled": true,
+    "env_flag": "NOUFAL_CEO_HYBRID_GATE",
+    "demo_scoped_only": true,
+    "asset_profiles": {
+      "USTECm": "baseline",
+      "XAUUSDm": "variant_c_plus_a"
+    },
+    "xau_equity_risk_cap_pct": 0.5,
+    "xau_equity_risk_cap_env_flag": "NOUFAL_XAU_MAX_RISK_PCT",
+    "xau_variant_c_plus_a_rules": [
+      "M15 MARKET must align with trade direction at >=75% confidence (blocks NEUTRAL & opposing)",
+      "H1 close and H1 EMA50 must align with H1 EMA200 relative to trade direction",
+      "Block if M15 or H1 MARKET opposes trade direction at >=60% confidence"
+    ]
+  },
+  "active_4_engine_demo_shadow_set": [
+    {
+      "engine": "USTECm_CAND_EMA12_LONDON_NY_RR20_HOLD",
+      "symbol": "USTECm",
+      "mode": "SHADOW_DEMO_EVAL",
+      "live_or_demo_execution_enabled": false,
+      "mixed_into_account_b": false,
+      "fixed_lot": 0.05,
+      "virtual_starting_balance_usd": 500.0,
+      "ceo_gate": "baseline",
+      "daily_cap": 4,
+      "rules_summary": "H1+M15 EMA12/200 trend + M15 EMA12 pullback & >=50% displacement | LONDON_NY (12:00-23:30 GST) | SL>=1.4 ATR | RR 2.0 | HOLD (no stagnation cut)"
+    },
+    {
+      "engine": "XAUUSDm_CAND_EMA12_LONDON_NY_RR20_STAG",
+      "symbol": "XAUUSDm",
+      "mode": "SHADOW_DEMO_EVAL",
+      "live_or_demo_execution_enabled": false,
+      "mixed_into_account_b": false,
+      "fixed_lot": 0.01,
+      "xau_equity_risk_cap_pct": 0.5,
+      "virtual_starting_balance_usd": 500.0,
+      "ceo_gate": "variant_c_plus_a",
+      "daily_cap": 4,
+      "rules_summary": "H1+M15 EMA12/200 trend + M15 EMA12 pullback & >=50% displacement | LONDON_NY (12:00-23:30 GST) | SL>=1.4 ATR | RR 2.0 | Stagnation Profit-Harvest ON | CEO Hybrid variant_c_plus_a + 0.5% equity risk cap"
+    },
     {
       "engine": "AMD_SMC",
       "magic": 270001,
       "mode": "DEMO_AUTO_EXECUTE",
       "symbols": ["XAUUSDm", "BTCUSDm"],
+      "ceo_gate_xau": "variant_c_plus_a",
+      "xau_equity_risk_cap_pct": 0.5,
       "daily_cap": 4,
-      "guards": ["CROSS_ENGINE_OPPOSITE_DIR", "STAGNATION_PROFIT_HARVEST"]
+      "guards": ["CROSS_ENGINE_OPPOSITE_DIR", "STAGNATION_PROFIT_HARVEST", "CEO_HYBRID_XAU_C_PLUS_A", "XAU_0.5PCT_EQUITY_RISK_CAP"]
     },
     {
       "engine": "SR_SHIFT",
       "magic": 270002,
       "mode": "DEMO_AUTO_EXECUTE",
       "symbols": ["XAUUSDm", "BTCUSDm"],
+      "ceo_gate_xau": "variant_c_plus_a",
+      "xau_equity_risk_cap_pct": 0.5,
       "daily_cap": 4,
-      "guards": ["CROSS_ENGINE_OPPOSITE_DIR", "STAGNATION_PROFIT_HARVEST"]
-    },
-    {
-      "engine": "EMA_PULL12",
-      "magic": 270003,
-      "mode": "DEMO_AUTO_EXECUTE",
-      "symbols": ["XAUUSDm", "BTCUSDm"],
-      "daily_cap": 4,
-      "guards": ["CROSS_ENGINE_OPPOSITE_DIR", "STAGNATION_PROFIT_HARVEST"]
-    },
+      "guards": ["CROSS_ENGINE_OPPOSITE_DIR", "STAGNATION_PROFIT_HARVEST", "CEO_HYBRID_XAU_C_PLUS_A", "XAU_0.5PCT_EQUITY_RISK_CAP"]
+    }
+  ],
+  "excluded_from_4_engine_set_separate_lane": [
     {
       "engine": "TG_SIGNAL",
       "magic": 270004,
-      "mode": "DEMO_AUTO_EXECUTE",
+      "mode": "SEPARATE_TELEGRAM_DEMO_LANE_UNTOUCHED",
       "symbols": ["XAUUSDm"],
       "daily_cap": 4,
-      "guards": ["STAGNATION_PROFIT_HARVEST", "PRE_EXEC_CONTEXT_GATE_LOG_ONLY"],
-      "context_gate_log": "manager/tg_signal_context_gate.jsonl"
+      "note": "Excluded from the 4-engine automated rotation set per user request; remains untouched in its own Telegram lane."
     }
   ],
-  "promoted_shadow_comparison_candidates": [
+  "quarantined_backtest_only": [
     {
-      "candidate_id": "USTECm_CAND_EMA12_NY_ONLY_RR20_STAG",
-      "symbol": "USTECm",
-      "queue_status": "PROMOTED_TO_SHADOW_COMPARISON_QUEUE",
-      "execution_mode": "STRICT_SHADOW_LOG_ONLY",
-      "live_or_demo_execution_enabled": false,
-      "mixed_into_account_b": false,
-      "virtual_starting_balance_usd": 100.0,
-      "fixed_lot": 0.05,
-      "rules_summary": "H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | NY_ONLY (17:30-23:30 GST) | SL>=1.4 ATR | RR 2.0 | Stagnation Profit-Harvest ON",
-      "baseline_oos_snapshot": {
-        "oos_trades": 20,
-        "win_rate_pct": 55.0,
-        "profit_factor": 1.74,
-        "net_r": 6.69,
-        "max_drawdown_r": 4.82,
-        "virtual_equity_usd": 120.17,
-        "virtual_delta_usd": 20.17,
-        "best_session_gst": "NY_OPEN_GST (17:30-20:29)"
-      }
+      "engine": "EMA_PULL12",
+      "magic": 270003,
+      "status": "BACKTEST_QUARANTINE_ONLY",
+      "reason": "Moved to backtest/quarantine only for the 1-week demo/shadow rotation in favor of the London/NY RR2.0 candidates."
     },
     {
-      "candidate_id": "XAUUSDm_CAND_EMA12_LONDON_NY_RR30_STAG",
-      "symbol": "XAUUSDm",
-      "queue_status": "PROMOTED_TO_SHADOW_COMPARISON_QUEUE",
-      "execution_mode": "STRICT_SHADOW_LOG_ONLY",
-      "live_or_demo_execution_enabled": false,
-      "mixed_into_account_b": false,
-      "virtual_starting_balance_usd": 100.0,
-      "fixed_lot": 0.01,
-      "rules_summary": "H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY (12:00-23:30 GST) | SL>=1.4 ATR | RR 3.0 | Stagnation Profit-Harvest ON",
-      "baseline_oos_snapshot": {
-        "oos_trades": 30,
-        "win_rate_pct": 57.7,
-        "profit_factor": 1.82,
-        "net_r": 9.04,
-        "max_drawdown_r": 3.0,
-        "trend_net_r": 9.57,
-        "chop_net_r": -0.53,
-        "best_session_gst": "LONDON_GST (12:00-17:29)"
-      }
+      "engine": "BTCUSDm_CAND_EMA12_LONDON_NY_RR30_STAG",
+      "symbol": "BTCUSDm",
+      "status": "BACKTEST_QUARANTINE_ONLY",
+      "reason": "Multi-year replay PF 0.90 across all CEO gate variants (baseline -$499.84, variant_c_plus_a -$407.56); quarantined to backtest only."
     }
   ]
 }

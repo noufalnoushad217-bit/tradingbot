@@ -123,6 +123,9 @@ class SystemConfig:
     MAX_DAILY_TRADES_PER_ENGINE: int = 4
     MAX_DAILY_TRADES_TOTAL_BOTS: int = 0
 
+    # 1-week Demo/Shadow rotation safety: 0.5% equity risk cap on XAUUSDm (flag-gated, demo-scoped)
+    XAU_DEMO_MAX_RISK_PCT: float = 0.5
+
     SYSTEM_NAME: str = "NOUFAL TRADING SYSTEM"
     VERSION: str = "1.1.0"
 
@@ -761,11 +764,28 @@ class SystemManager:
             self.market, data, symbol, "MARKET"
         )
 
+        # Optional causal H1 context for flag-gated CEO Hybrid Gate (XAUUSDm variant_c_plus_a)
+        h1_context_report: Optional[Dict[str, Any]] = None
+        if h1_data is not None and isinstance(h1_data, pd.DataFrame) and len(h1_data) >= 220:
+            try:
+                h1_raw = self.market.analyze(h1_data, symbol=symbol)
+                h1_dict = h1_raw.to_dict() if hasattr(h1_raw, "to_dict") else dict(h1_raw)
+                h1_dict["close"] = float(h1_data["close"].iloc[-1])
+                h1_context_report = {
+                    "department": "H1_CONTEXT",
+                    "status": h1_dict.get("status", "OK"),
+                    "report": h1_dict,
+                }
+            except Exception as exc:
+                self._log(f"H1_CONTEXT notice (fail-open): {exc}")
+
         # Send active strategy reports and market context to the CEO.
         report_delivery: Dict[str, bool] = {}
         for dept, rep in active_strategy_reports.items():
             report_delivery[dept] = self.send_to_ceo(dept, rep)
         report_delivery["MARKET"] = self.send_to_ceo("MARKET", market_report)
+        if h1_context_report is not None:
+            self.send_to_ceo("H1_CONTEXT", h1_context_report)
 
         # If any report failed to reach the CEO, block this cycle.
         if not all(report_delivery.values()):
@@ -1171,10 +1191,34 @@ class SystemManager:
                     "order_comment": order_comment,
                 }
 
+            # Enforce 0.5% demo equity risk cap on XAUUSDm (prevents 0.01L spike drawdowns)
+            order_volume = float(self.config.DEFAULT_VOLUME)
+            entry_hint = (
+                report.get("entry")
+                if isinstance(report, dict)
+                else None
+            ) or decision.get("entry")
+            risk_block, adjusted_volume = self._check_xau_demo_equity_risk_cap(
+                symbol=symbol,
+                entry_price=entry_hint,
+                stop_loss=float(stop_loss),
+                requested_volume=order_volume,
+            )
+            if risk_block is not None:
+                self._log(risk_block)
+                return {
+                    "success": False,
+                    "message": risk_block,
+                    "source_engine": source_engine or None,
+                    "magic_number": order_magic,
+                    "order_comment": order_comment,
+                }
+            order_volume = adjusted_volume
+
             execution_result = self.execution.execute(
                 action=direction,
                 symbol=symbol,
-                volume=self.config.DEFAULT_VOLUME,
+                volume=order_volume,
                 stop_loss=float(stop_loss),
                 take_profit=float(take_profit),
                 comment=order_comment,
@@ -1206,6 +1250,85 @@ class SystemManager:
                 "success": False,
                 "message": str(exc),
             }
+
+    def _check_xau_demo_equity_risk_cap(
+        self,
+        *,
+        symbol: str,
+        entry_price: Any,
+        stop_loss: float,
+        requested_volume: float,
+    ) -> tuple[Optional[str], float]:
+        """Demo-scoped 0.5% equity risk cap on XAUUSDm to prevent 0.01L SL spike drawdowns."""
+        if not self.config.DEMO_ONLY:
+            return None, requested_volume
+        if not str(symbol or "").strip().upper().startswith("XAU"):
+            return None, requested_volume
+
+        raw_pct = os.environ.get("NOUFAL_XAU_MAX_RISK_PCT")
+        try:
+            max_risk_pct = (
+                float(raw_pct)
+                if raw_pct is not None and str(raw_pct).strip() != ""
+                else float(getattr(self.config, "XAU_DEMO_MAX_RISK_PCT", 0.5))
+            )
+        except (TypeError, ValueError):
+            max_risk_pct = 0.5
+
+        if max_risk_pct <= 0.0:
+            return None, requested_volume
+
+        try:
+            import MetaTrader5 as mt5
+
+            acc = mt5.account_info()
+            si = mt5.symbol_info(symbol)
+            if acc is None or si is None:
+                return None, requested_volume
+
+            equity = float(getattr(acc, "equity", 0.0) or 0.0)
+            contract_size = float(getattr(si, "trade_contract_size", 100.0) or 100.0)
+            vol_min = float(getattr(si, "volume_min", 0.01) or 0.01)
+            vol_step = float(getattr(si, "volume_step", 0.01) or 0.01)
+
+            px = None
+            if entry_price is not None:
+                try:
+                    px = float(entry_price)
+                except (TypeError, ValueError):
+                    px = None
+            if px is None or px <= 0:
+                tick = mt5.symbol_info_tick(symbol)
+                if tick is not None:
+                    px = float(getattr(tick, "ask", 0.0) or getattr(tick, "bid", 0.0) or 0.0)
+
+            if equity <= 0 or px is None or px <= 0:
+                return None, requested_volume
+
+            sl_dist = abs(px - float(stop_loss))
+            if sl_dist <= 0:
+                return None, requested_volume
+
+            max_risk_usd = equity * (max_risk_pct / 100.0)
+            risk_at_req = sl_dist * requested_volume * contract_size
+            if risk_at_req <= max_risk_usd:
+                return None, requested_volume
+
+            # Step down volume if possible; if even min lot (0.01L) exceeds 0.5% equity, block
+            max_lot = max_risk_usd / (sl_dist * contract_size)
+            stepped_lot = int(max_lot / vol_step) * vol_step
+            if stepped_lot >= vol_min:
+                return None, round(stepped_lot, 2)
+
+            min_lot_risk = sl_dist * vol_min * contract_size
+            return (
+                f"Blocked: XAUUSDm {max_risk_pct:.2f}% demo equity risk cap exceeded "
+                f"(risk ${min_lot_risk:.2f} at {vol_min:.2f}L > cap ${max_risk_usd:.2f} on ${equity:.2f} equity).",
+                requested_volume,
+            )
+        except Exception as exc:
+            self._log(f"XAU demo risk cap notice (fail-open): {exc}")
+            return None, requested_volume
 
     def _check_exposure_caps(
         self,
