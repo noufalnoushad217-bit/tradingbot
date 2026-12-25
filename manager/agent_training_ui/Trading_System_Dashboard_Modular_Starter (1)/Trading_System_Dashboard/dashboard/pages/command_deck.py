@@ -475,108 +475,19 @@ def _build_shadow_engines_leaderboard() -> Dict[str, Any]:
     # 1) Dynamically scan ALL JSON files under manager/modules/research_lab/reports/*.json
     if reports_dir.is_dir():
         for jf in sorted(reports_dir.glob("*.json")):
-            doc = _read_json_safe(jf)
-            if not isinstance(doc, dict):
-                continue
-            sources_scanned += 1
-            fname = jf.name
+            try:
+                doc = _read_json_safe(jf)
+                if not isinstance(doc, dict):
+                    continue
+                sources_scanned += 1
+                fname = jf.name
 
-            # strategy_sweep_500.json
-            if isinstance(doc.get("all_passed_ranked"), list) or isinstance(doc.get("top_5_near_misses"), list):
-                for item in (doc.get("all_passed_ranked") or []) + (doc.get("top_5_near_misses") or []):
-                    if isinstance(item, dict):
-                        _add_entry(
-                            name=str(item.get("engine_id") or ""),
-                            source_file=fname,
-                            tp=_inum(item.get("tp_hits")),
-                            sl=_inum(item.get("sl_hits")),
-                            wr=_fnum(item.get("win_rate_pct")),
-                            net_pnl=_fnum(item.get("net_pnl_usd")),
-                            max_dd_pct=_fnum(item.get("max_dd_pct")),
-                            max_dd_usd=_fnum(item.get("max_dd_usd")),
-                            rf=_fnum(item.get("recovery_factor")),
-                            trades=_inum(item.get("trades")),
-                        )
-                continue
-
-            # range_lot_matrix_backtest.json
-            if isinstance(doc.get("ranked_all_15"), list):
-                for item in doc.get("ranked_all_15") or []:
-                    if isinstance(item, dict):
-                        nm = f"MATRIX:{item.get('mode')} [{item.get('lot_risk')}]"
-                        _add_entry(
-                            name=nm,
-                            source_file=fname,
-                            tp=_inum(item.get("tp_hits")),
-                            sl=_inum(item.get("sl_hits") or item.get("reversals_to_sl")),
-                            wr=_fnum(item.get("win_rate_pct")),
-                            net_pnl=_fnum(item.get("net_pnl_usd")),
-                            max_dd_pct=_fnum(item.get("max_dd_pct")),
-                            max_dd_usd=_fnum(item.get("max_dd_usd")),
-                            rf=_fnum(item.get("recovery_factor")),
-                            trades=_inum(item.get("trades")),
-                            breached_zero=bool(item.get("breached_zero")),
-                        )
-                continue
-
-            # ceo_gate_upgrade_sim.json
-            if isinstance(doc.get("results"), list) and doc.get("results"):
-                for item in doc["results"]:
-                    if isinstance(item, dict) and item.get("variant"):
-                        _add_entry(
-                            name=f"CEO_GATE:{item.get('variant')}",
-                            source_file=fname,
-                            tp=_inum(item.get("tp")),
-                            sl=_inum(item.get("sl")),
-                            wr=_fnum(item.get("win_rate_pct")),
-                            net_pnl=_fnum(item.get("net_pnl")),
-                            max_dd_pct=_fnum(item.get("max_dd_pct")),
-                            max_dd_usd=_fnum(item.get("max_dd_usd")),
-                            trades=_inum(item.get("approved")),
-                        )
-                continue
-
-            # ceo_hybrid_plus_btc_sim.json
-            if isinstance(doc.get("part1_hybrid_portfolio"), dict) or isinstance(doc.get("part2_btcusdm_ceo_gates"), dict):
-                for k, item in (doc.get("part1_hybrid_portfolio") or {}).items():
-                    if isinstance(item, dict):
-                        _add_entry(
-                            name=f"HYBRID:{k}",
-                            source_file=fname,
-                            tp=_inum(item.get("tp_hits")),
-                            sl=_inum(item.get("sl_hits")),
-                            wr=_fnum(item.get("win_rate_pct")),
-                            net_pnl=_fnum(item.get("net_pnl_usd")),
-                            max_dd_pct=_fnum(item.get("max_dd_pct")),
-                            max_dd_usd=_fnum(item.get("max_dd_usd")),
-                            trades=_inum(item.get("trades")),
-                            breached_zero=(_fnum(item.get("min_equity_usd")) or 1.0) <= 0.0,
-                        )
-                for k, item in (doc.get("part2_btcusdm_ceo_gates") or {}).items():
-                    if isinstance(item, dict):
-                        _add_entry(
-                            name=f"BTCUSDm_CAND_EMA12_LONDON_NY_RR30_STAG ({k})",
-                            source_file=fname,
-                            tp=_inum(item.get("tp_hits")),
-                            sl=_inum(item.get("sl_hits")),
-                            wr=_fnum(item.get("win_rate_pct")),
-                            net_pnl=_fnum(item.get("net_pnl_usd")),
-                            max_dd_pct=_fnum(item.get("max_dd_pct")),
-                            max_dd_usd=_fnum(item.get("max_dd_usd")),
-                            trades=_inum(item.get("trades")),
-                            breached_zero=(_fnum(item.get("min_equity_usd")) or 1.0) <= 0.0,
-                            explicit_status="QUARANTINED",
-                        )
-                continue
-
-            # sl_distance_test_hybrid_ca.json & fund_protection_backtest_hybrid_ca.json
-            res_obj = doc.get("results")
-            if isinstance(res_obj, dict):
-                if isinstance(res_obj.get("combined_portfolio"), dict):
-                    for k, item in res_obj["combined_portfolio"].items():
+                # strategy_sweep_500.json
+                if isinstance(doc.get("all_passed_ranked"), list) or isinstance(doc.get("top_5_near_misses"), list):
+                    for item in (doc.get("all_passed_ranked") or []) + (doc.get("top_5_near_misses") or []):
                         if isinstance(item, dict):
                             _add_entry(
-                                name=f"SHIELD:{k}",
+                                name=str(item.get("engine_id") or ""),
                                 source_file=fname,
                                 tp=_inum(item.get("tp_hits")),
                                 sl=_inum(item.get("sl_hits")),
@@ -585,15 +496,104 @@ def _build_shadow_engines_leaderboard() -> Dict[str, Any]:
                                 max_dd_pct=_fnum(item.get("max_dd_pct")),
                                 max_dd_usd=_fnum(item.get("max_dd_usd")),
                                 rf=_fnum(item.get("recovery_factor")),
-                                trades=_inum(item.get("trades_taken")),
+                                trades=_inum(item.get("trades")),
                             )
                     continue
-                for sym_k, mode_map in res_obj.items():
-                    if isinstance(mode_map, dict):
-                        for mk, item in mode_map.items():
-                            if isinstance(item, dict) and ("net_pnl_usd" in item or "win_rate_pct" in item):
+
+                # range_lot_matrix_backtest.json
+                if isinstance(doc.get("ranked_all_15"), list):
+                    for item in doc.get("ranked_all_15") or []:
+                        if isinstance(item, dict):
+                            nm = f"MATRIX:{item.get('mode')} [{item.get('lot_risk')}]"
+                            _add_entry(
+                                name=nm,
+                                source_file=fname,
+                                tp=_inum(item.get("tp_hits")),
+                                sl=_inum(item.get("sl_hits") or item.get("reversals_to_sl")),
+                                wr=_fnum(item.get("win_rate_pct")),
+                                net_pnl=_fnum(item.get("net_pnl_usd")),
+                                max_dd_pct=_fnum(item.get("max_dd_pct")),
+                                max_dd_usd=_fnum(item.get("max_dd_usd")),
+                                rf=_fnum(item.get("recovery_factor")),
+                                trades=_inum(item.get("trades")),
+                                breached_zero=bool(item.get("breached_zero")),
+                            )
+                    continue
+
+                # ceo_gate_upgrade_sim.json & mtf_walkforward_validation.json
+                if isinstance(doc.get("results"), list) and doc.get("results"):
+                    for item in doc["results"]:
+                        if not isinstance(item, dict):
+                            continue
+                        if item.get("variant"):
+                            _add_entry(
+                                name=f"CEO_GATE:{item.get('variant')}",
+                                source_file=fname,
+                                tp=_inum(item.get("tp")),
+                                sl=_inum(item.get("sl")),
+                                wr=_fnum(item.get("win_rate_pct")),
+                                net_pnl=_fnum(item.get("net_pnl")),
+                                max_dd_pct=_fnum(item.get("max_dd_pct")),
+                                max_dd_usd=_fnum(item.get("max_dd_usd")),
+                                trades=_inum(item.get("approved")),
+                            )
+                        elif item.get("candidate"):
+                            _add_entry(
+                                name=f"MTF:{item.get('candidate')} [{item.get('tf')}]",
+                                source_file=fname,
+                                tp=_inum(item.get("tp_hits")),
+                                sl=_inum(item.get("sl_hits")),
+                                wr=_fnum(item.get("win_rate_pct")),
+                                net_pnl=_fnum(item.get("net_pnl_usd")),
+                                max_dd_pct=_fnum(item.get("max_dd_pct")),
+                                max_dd_usd=_fnum(item.get("max_dd_usd")),
+                                rf=_fnum(item.get("recovery_factor")),
+                                trades=_inum(item.get("trades")),
+                                explicit_status="ACTIVE_SHADOW" if item.get("verdict") == "PASS" else "",
+                            )
+                    continue
+
+                # ceo_hybrid_plus_btc_sim.json
+                if isinstance(doc.get("part1_hybrid_portfolio"), dict) or isinstance(doc.get("part2_btcusdm_ceo_gates"), dict):
+                    for k, item in (doc.get("part1_hybrid_portfolio") or {}).items():
+                        if isinstance(item, dict):
+                            _add_entry(
+                                name=f"HYBRID:{k}",
+                                source_file=fname,
+                                tp=_inum(item.get("tp_hits")),
+                                sl=_inum(item.get("sl_hits")),
+                                wr=_fnum(item.get("win_rate_pct")),
+                                net_pnl=_fnum(item.get("net_pnl_usd")),
+                                max_dd_pct=_fnum(item.get("max_dd_pct")),
+                                max_dd_usd=_fnum(item.get("max_dd_usd")),
+                                trades=_inum(item.get("trades")),
+                                breached_zero=(_fnum(item.get("min_equity_usd")) or 1.0) <= 0.0,
+                            )
+                    for k, item in (doc.get("part2_btcusdm_ceo_gates") or {}).items():
+                        if isinstance(item, dict):
+                            _add_entry(
+                                name=f"BTCUSDm_CAND_EMA12_LONDON_NY_RR30_STAG ({k})",
+                                source_file=fname,
+                                tp=_inum(item.get("tp_hits")),
+                                sl=_inum(item.get("sl_hits")),
+                                wr=_fnum(item.get("win_rate_pct")),
+                                net_pnl=_fnum(item.get("net_pnl_usd")),
+                                max_dd_pct=_fnum(item.get("max_dd_pct")),
+                                max_dd_usd=_fnum(item.get("max_dd_usd")),
+                                trades=_inum(item.get("trades")),
+                                breached_zero=(_fnum(item.get("min_equity_usd")) or 1.0) <= 0.0,
+                                explicit_status="QUARANTINED",
+                            )
+                    continue
+
+                # sl_distance_test_hybrid_ca.json & fund_protection_backtest_hybrid_ca.json
+                res_obj = doc.get("results")
+                if isinstance(res_obj, dict):
+                    if isinstance(res_obj.get("combined_portfolio"), dict):
+                        for k, item in res_obj["combined_portfolio"].items():
+                            if isinstance(item, dict):
                                 _add_entry(
-                                    name=f"{sym_k}_{mk}",
+                                    name=f"SHIELD:{k}",
                                     source_file=fname,
                                     tp=_inum(item.get("tp_hits")),
                                     sl=_inum(item.get("sl_hits")),
@@ -601,79 +601,104 @@ def _build_shadow_engines_leaderboard() -> Dict[str, Any]:
                                     net_pnl=_fnum(item.get("net_pnl_usd")),
                                     max_dd_pct=_fnum(item.get("max_dd_pct")),
                                     max_dd_usd=_fnum(item.get("max_dd_usd")),
-                                    trades=_inum(item.get("trades")),
+                                    rf=_fnum(item.get("recovery_factor")),
+                                    trades=_inum(item.get("trades_taken")),
                                 )
-                continue
+                        continue
+                    for sym_k, mode_map in res_obj.items():
+                        if isinstance(mode_map, dict):
+                            for mk, item in mode_map.items():
+                                if isinstance(item, dict) and ("net_pnl_usd" in item or "win_rate_pct" in item):
+                                    _add_entry(
+                                        name=f"{sym_k}_{mk}",
+                                        source_file=fname,
+                                        tp=_inum(item.get("tp_hits")),
+                                        sl=_inum(item.get("sl_hits")),
+                                        wr=_fnum(item.get("win_rate_pct")),
+                                        net_pnl=_fnum(item.get("net_pnl_usd")),
+                                        max_dd_pct=_fnum(item.get("max_dd_pct")),
+                                        max_dd_usd=_fnum(item.get("max_dd_usd")),
+                                        trades=_inum(item.get("trades")),
+                                    )
+                    continue
 
-            # five_year_ceo_approved_only.json & per_engine dict reports
-            if isinstance(doc.get("per_engine"), dict):
-                for ek, item in doc["per_engine"].items():
-                    if isinstance(item, dict):
-                        target = item.get("mode_b_risk_cap_05pct") if isinstance(item.get("mode_b_risk_cap_05pct"), dict) else item
-                        if isinstance(target, dict) and ("net_pnl_usd" in target or "win_rate_pct" in target):
+                # five_year_ceo_approved_only.json & per_engine dict reports
+                if isinstance(doc.get("per_engine"), dict):
+                    for ek, item in doc["per_engine"].items():
+                        if isinstance(item, dict):
+                            target = item.get("mode_b_risk_cap_05pct") if isinstance(item.get("mode_b_risk_cap_05pct"), dict) else item
+                            if isinstance(target, dict) and ("net_pnl_usd" in target or "win_rate_pct" in target):
+                                _add_entry(
+                                    name=str(ek),
+                                    source_file=fname,
+                                    tp=_inum(target.get("tp_hits")),
+                                    sl=_inum(target.get("sl_hits")),
+                                    wr=_fnum(target.get("win_rate_pct")),
+                                    net_pnl=_fnum(target.get("net_pnl_usd")),
+                                    max_dd_pct=_fnum(target.get("max_dd_pct")),
+                                    max_dd_usd=_fnum(target.get("max_dd_usd")),
+                                    trades=_inum(target.get("trades")),
+                                )
+                    continue
+
+                # ustec_shadow_backtest_latest.json
+                if isinstance(doc.get("engines"), dict):
+                    for ek, item in doc["engines"].items():
+                        if isinstance(item, dict) and "win_rate_pct" in item:
                             _add_entry(
-                                name=str(ek),
+                                name=f"USTECm_SHADOW:{ek}",
                                 source_file=fname,
-                                tp=_inum(target.get("tp_hits")),
-                                sl=_inum(target.get("sl_hits")),
-                                wr=_fnum(target.get("win_rate_pct")),
-                                net_pnl=_fnum(target.get("net_pnl_usd")),
-                                max_dd_pct=_fnum(target.get("max_dd_pct")),
-                                max_dd_usd=_fnum(target.get("max_dd_usd")),
-                                trades=_inum(target.get("trades")),
+                                tp=_inum(item.get("tp_hits") or item.get("wins")),
+                                sl=_inum(item.get("sl_hits") or item.get("losses")),
+                                wr=_fnum(item.get("win_rate_pct")),
+                                net_pnl=_fnum(item.get("net_pnl_usd") or item.get("net_r")),
+                                max_dd_pct=_fnum(item.get("max_dd_pct") or item.get("max_drawdown_r")),
+                                trades=_inum(item.get("total_trades")),
                             )
+            except Exception:
                 continue
-
-            # ustec_shadow_backtest_latest.json
-            if isinstance(doc.get("engines"), dict):
-                for ek, item in doc["engines"].items():
-                    if isinstance(item, dict) and "win_rate_pct" in item:
-                        _add_entry(
-                            name=f"USTECm_SHADOW:{ek}",
-                            source_file=fname,
-                            tp=_inum(item.get("tp_hits") or item.get("wins")),
-                            sl=_inum(item.get("sl_hits") or item.get("losses")),
-                            wr=_fnum(item.get("win_rate_pct")),
-                            net_pnl=_fnum(item.get("net_pnl_usd") or item.get("net_r")),
-                            max_dd_pct=_fnum(item.get("max_dd_pct") or item.get("max_drawdown_r")),
-                            trades=_inum(item.get("total_trades")),
-                        )
 
     # 2) Existing shadow/backtest leaderboard telemetry
-    lb_doc = _read_json_safe(TRADINGBOT_DIR / "manager" / "research_backtest_leaderboard.json")
-    if isinstance(lb_doc, dict):
-        sources_scanned += 1
-        for item in (lb_doc.get("leaderboard") or lb_doc.get("candidates") or []):
-            if isinstance(item, dict):
-                _add_entry(
-                    name=str(item.get("candidate_id") or item.get("engine_id") or item.get("name") or ""),
-                    source_file="research_backtest_leaderboard.json",
-                    tp=_inum(item.get("tp_hits") or item.get("wins")),
-                    sl=_inum(item.get("sl_hits") or item.get("losses")),
-                    wr=_fnum(item.get("win_rate_pct")),
-                    net_pnl=_fnum(item.get("net_pnl_usd") or item.get("virtual_delta_usd")),
-                    max_dd_pct=_fnum(item.get("max_dd_pct") or item.get("max_drawdown_pct")),
-                    max_dd_usd=_fnum(item.get("max_dd_usd") or item.get("max_drawdown_usd")),
-                    trades=_inum(item.get("trades") or item.get("oos_trades")),
-                    explicit_status=str(item.get("status") or ""),
-                )
+    try:
+        lb_doc = _read_json_safe(TRADINGBOT_DIR / "manager" / "research_backtest_leaderboard.json")
+        if isinstance(lb_doc, dict):
+            sources_scanned += 1
+            for item in (lb_doc.get("leaderboard") or lb_doc.get("candidates") or []):
+                if isinstance(item, dict):
+                    _add_entry(
+                        name=str(item.get("candidate_id") or item.get("engine_id") or item.get("name") or ""),
+                        source_file="research_backtest_leaderboard.json",
+                        tp=_inum(item.get("tp_hits") or item.get("wins")),
+                        sl=_inum(item.get("sl_hits") or item.get("losses")),
+                        wr=_fnum(item.get("win_rate_pct")),
+                        net_pnl=_fnum(item.get("net_pnl_usd") or item.get("virtual_delta_usd")),
+                        max_dd_pct=_fnum(item.get("max_dd_pct") or item.get("max_drawdown_pct")),
+                        max_dd_usd=_fnum(item.get("max_dd_usd") or item.get("max_drawdown_usd")),
+                        trades=_inum(item.get("trades") or item.get("oos_trades")),
+                        explicit_status=str(item.get("status") or ""),
+                    )
+    except Exception:
+        pass
 
-    cand_doc = _read_json_safe(TRADINGBOT_DIR / "manager" / "research_lab_candidates.json")
-    if isinstance(cand_doc, dict):
-        sources_scanned += 1
-        v100 = cand_doc.get("virtual_100_tracker")
-        if isinstance(v100, dict) and v100.get("candidate_id"):
-            _add_entry(
-                name=str(v100.get("candidate_id")),
-                source_file="research_lab_candidates.json",
-                tp=_inum(v100.get("wins")),
-                sl=_inum(v100.get("losses")),
-                wr=_fnum(v100.get("win_rate_pct")),
-                net_pnl=_fnum(v100.get("virtual_delta_usd")),
-                max_dd_pct=_fnum(v100.get("max_drawdown_pct")),
-                max_dd_usd=_fnum(v100.get("max_drawdown_usd")),
-                trades=_inum(v100.get("oos_trades")),
-            )
+    try:
+        cand_doc = _read_json_safe(TRADINGBOT_DIR / "manager" / "research_lab_candidates.json")
+        if isinstance(cand_doc, dict):
+            sources_scanned += 1
+            v100 = cand_doc.get("virtual_100_tracker")
+            if isinstance(v100, dict) and v100.get("candidate_id"):
+                _add_entry(
+                    name=str(v100.get("candidate_id")),
+                    source_file="research_lab_candidates.json",
+                    tp=_inum(v100.get("wins")),
+                    sl=_inum(v100.get("losses")),
+                    wr=_fnum(v100.get("win_rate_pct")),
+                    net_pnl=_fnum(v100.get("virtual_delta_usd")),
+                    max_dd_pct=_fnum(v100.get("max_drawdown_pct")),
+                    max_dd_usd=_fnum(v100.get("max_drawdown_usd")),
+                    trades=_inum(v100.get("oos_trades")),
+                )
+    except Exception:
+        pass
 
     sorted_rows = sorted(
         rows_by_key.values(),
