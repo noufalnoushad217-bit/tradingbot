@@ -1,0 +1,203 @@
+{
+  "generated_at_utc": "2026-12-25T06:45:59+00:00",
+  "model_tag": "PROBABILISTIC_MODEL_ESTIMATE_ADVISORY_ONLY",
+  "disclaimer": "Probabilistic model estimate from live USD/DXY inverse correlation, MT5 history, H4/H1 S/R, Liquidity Heatmap, and Demo engine stats. Does NOT auto-mutate live execution rules.",
+  "primary_event": {
+    "id": "US_PPI_MM",
+    "event_type": "PPI",
+    "title": "US Producer Price Index (PPI m/m)",
+    "currency": "USD",
+    "impact": "HIGH",
+    "date_utc": "2026-12-15",
+    "time_utc": "13:30",
+    "time_gst": "17:30 GST (Oman UTC+4)",
+    "previous": null,
+    "forecast": null,
+    "actual": null,
+    "unit": "%",
+    "higher_is_usd_bullish": true,
+    "affected_symbols": [
+      "XAUUSDm",
+      "BTCUSDm"
+    ]
+  },
+  "all_events": [
+    {
+      "id": "US_PPI_MM",
+      "event_type": "PPI",
+      "title": "US Producer Price Index (PPI m/m)",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "2026-12-15",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "%",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    },
+    {
+      "id": "US_CORE_PPI_MM",
+      "event_type": "PPI",
+      "title": "US Core PPI (Ex Food & Energy m/m)",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "2026-12-15",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "%",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    },
+    {
+      "id": "US_CPI_MM",
+      "event_type": "CPI",
+      "title": "US Consumer Price Index (CPI m/m)",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "%",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    },
+    {
+      "id": "US_NFP",
+      "event_type": "NFP",
+      "title": "US Non-Farm Payrolls (NFP)",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "K",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    },
+    {
+      "id": "US_FOMC_RATE",
+      "event_type": "FOMC",
+      "title": "US Federal Reserve FOMC Rate Decision",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "",
+      "time_utc": "19:00",
+      "time_gst": "23:00 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "%",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    }
+  ],
+  "usd_bias": {
+    "usd_symbol": "DXYm",
+    "usd_price": 106.111,
+    "usd_h1_change_pct": -0.005,
+    "usd_trend": "USD_FLAT",
+    "usd_bull_prob_pct": 49.9,
+    "usd_bear_prob_pct": 50.1,
+    "usd_bias_label": "USD_NEUTRAL",
+    "pearson_r_usd_xau": -0.382,
+    "correlation_measured": true,
+    "correlation_samples": 92,
+    "inverse_weight_applied": 0.45,
+    "inverse_rule": "Live DXYm vs XAUUSDm correlation r=-0.382 (weight 0.45): USD up -> Gold Sell % rises; USD down -> Gold Buy % rises (probabilistic, not guaranteed)."
+  },
+  "macro_note": "Awaiting Previous & Forecast figures (macro USD tilt neutral at 0%).",
+  "symbol_predictions": [
+    {
+      "symbol": "XAUUSDm",
+      "live_price": 3629.92,
+      "buy_prob_pct": 47.1,
+      "sell_prob_pct": 52.9,
+      "bias_label": "NEUTRAL_TWO_WAY",
+      "expected_volatility_pct": 0.76,
+      "estimated_range_usd": 27.54,
+      "estimated_pips": 275.4,
+      "components": {
+        "usd_inverse_tilt_pct": 0.1,
+        "structure_tilt_pct": -2.2,
+        "liquidity_tilt_pct": 0.3,
+        "historical_drift_tilt_pct": -1.0
+      },
+      "best_fit_engine": "SR_SHIFT (270002) ~45.4% est. WR"
+    },
+    {
+      "symbol": "BTCUSDm",
+      "live_price": 49659.51,
+      "buy_prob_pct": 47.3,
+      "sell_prob_pct": 52.7,
+      "bias_label": "NEUTRAL_TWO_WAY",
+      "expected_volatility_pct": 1.59,
+      "estimated_range_usd": 787.96,
+      "estimated_pips": 788.0,
+      "components": {
+        "usd_inverse_tilt_pct": 0.0,
+        "structure_tilt_pct": -0.4,
+        "liquidity_tilt_pct": -2.1,
+        "historical_drift_tilt_pct": -0.2
+      },
+      "best_fit_engine": "SR_SHIFT (270002) ~45.4% est. WR"
+    }
+  ],
+  "estimated_engine_win_rates": [
+    {
+      "engine": "AMD_SMC",
+      "magic": 270001,
+      "estimated_win_rate_pct": 33.0,
+      "live_sample_trades": 17,
+      "net_7d_pnl": 16.2
+    },
+    {
+      "engine": "SR_SHIFT",
+      "magic": 270002,
+      "estimated_win_rate_pct": 45.4,
+      "live_sample_trades": 10,
+      "net_7d_pnl": 38.62
+    },
+    {
+      "engine": "EMA_PULL12",
+      "magic": 270003,
+      "estimated_win_rate_pct": 33.7,
+      "live_sample_trades": 23,
+      "net_7d_pnl": -0.85
+    },
+    {
+      "engine": "TG_SIGNAL",
+      "magic": 270004,
+      "estimated_win_rate_pct": 36.2,
+      "live_sample_trades": 7,
+      "net_7d_pnl": -46.13
+    }
+  ],
+  "feed_path": "C:\\Users\\User\\OneDrive\\Desktop\\tradingbot\\manager\\news_calendar_feed.json"
+}

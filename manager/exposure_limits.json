@@ -1,0 +1,13 @@
+{
+  "max_open_per_engine_symbol": 1,
+  "max_open_per_engine": 2,
+  "max_open_total_bots": 0,
+  "max_daily_per_engine": 4,
+  "max_daily_total_bots": 0,
+  "per_engine_daily_caps": {
+    "270001": 4,
+    "270002": 4,
+    "270003": 4,
+    "270004": 4
+  }
+}

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOUFAL AI TRADING & RESEARCH LAB HQ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #090a0d;
+      color: #f3f4f6;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    .fullscreen-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #090a0d;
+    }
+
+    .hq-video-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .top-nav {
+      position: fixed;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .top-nav > * { pointer-events: auto; }
+
+    .btn-glass {
+      background: rgba(12, 14, 19, 0.72);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      transition: 0.2s;
+    }
+    .btn-glass:hover {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #fbbf24;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+    }
+
+    .status-pill {
+      background: rgba(12, 14, 19, 0.72);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #a7f3d0;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(8px);
+    }
+
+    .regime-pill {
+      background: rgba(12, 14, 19, 0.78);
+      border: 1px solid rgba(245, 158, 11, 0.52);
+      color: #fde68a;
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.35px;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      max-width: 48vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      z-index: 30;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .hotspot:hover {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .report-card {
+      position: fixed;
+      top: 64px;
+      right: 18px;
+      width: 340px;
+      background: rgba(14, 16, 22, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      border-radius: 12px;
+      padding: 14px 16px;
+      z-index: 55;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+      display: none;
+    }
+    .report-card.active { display: block; }
+
+    .studio-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.92);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(6px);
+    }
+    .studio-overlay.active { display: flex; }
+
+    .studio-box {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      aspect-ratio: 16 / 9;
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0d1016;
+    }
+    .studio-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .studio-box.talking img {
+      animation: talkPulse 0.3s infinite alternate ease-in-out;
+    }
+    @keyframes talkPulse {
+      from { transform: scale(1.0); }
+      to { transform: scale(1.02) translateY(-2px); }
+    }
+
+    .studio-top {
+      position: absolute;
+      top: 12px; left: 12px; right: 12px;
+      background: rgba(12, 14, 19, 0.9);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .studio-bottom {
+      position: absolute;
+      bottom: 14px; left: 14px; right: 14px;
+      background: rgba(12, 14, 19, 0.92);
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+    }
+    .studio-bottom input {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-nav">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <a href="/" class="btn-glass">🏠 MAIN HOME</a>
+      <span class="status-pill">● DEMO_ONLY=True • 5/5 LIVE</span>
+      <span class="regime-pill" id="regimePill" title="Read-Only Market Regime & Engine Priority (Log-Only)">REGIME: Loading...</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-glass" onclick="openStudio('two_babies')">🎙️ CEO Voice Studio</button>
+    </div>
+  </div>
+
+  <main class="fullscreen-stage">
+    <video
+      id="hqVideo"
+      class="hq-video-bg"
+      src="/static/hq/hq_loop.mp4?v=final3"
+      poster="/static/hq/hq_main.jpg"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <div class="hotspot" style="left:41%; top:34%; width:18%; height:30%;" title="CEO AI-യുമായി മലയാളത്തിൽ സംസാരിക്കുക" onclick="openStudio('speaking')"></div>
+    <div class="hotspot" style="left:21%; top:76%; width:14%; height:18%;" title="TG_SIGNAL" onclick="loadModuleReport('TG_SIGNAL')"></div>
+    <div class="hotspot" style="left:35%; top:71%; width:12%; height:18%;" title="SR_SHIFT" onclick="loadModuleReport('SR_SHIFT')"></div>
+    <div class="hotspot" style="left:59%; top:71%; width:13%; height:18%;" title="EMA_PULL12" onclick="loadModuleReport('EMA_PULL12')"></div>
+    <div class="hotspot" style="left:70%; top:79%; width:14%; height:18%;" title="AMD_SMC" onclick="loadModuleReport('AMD_SMC')"></div>
+    <div class="hotspot" style="left:2%; top:43%; width:12%; height:18%;" title="1. NEWS IMPACT" onclick="loadModuleReport('1. NEWS IMPACT')"></div>
+    <div class="hotspot" style="left:7%; top:62%; width:14%; height:18%;" title="2. SENTIMENT ENGINE" onclick="loadModuleReport('2. SENTIMENT ENGINE')"></div>
+    <div class="hotspot" style="left:17%; top:52%; width:12%; height:16%;" title="3. MARKET REGIME" onclick="loadModuleReport('3. MARKET REGIME')"></div>
+    <div class="hotspot" style="left:29%; top:14%; width:14%; height:18%;" title="4. LIQUIDITY & ORDER FLOW" onclick="loadModuleReport('4. LIQUIDITY & ORDER FLOW')"></div>
+    <div class="hotspot" style="left:71%; top:14%; width:24%; height:32%;" title="CORE SERVICES & WATCHDOG" onclick="loadModuleReport('CORE SERVICES & WATCHDOG')"></div>
+    <div class="hotspot" style="left:87%; top:35%; width:12%; height:20%;" title="13. STRATEGY OPTIMIZER" onclick="loadModuleReport('13. STRATEGY OPTIMIZER')"></div>
+    <div class="hotspot" style="left:77%; top:54%; width:12%; height:18%;" title="14. EXECUTION AUDITOR" onclick="loadModuleReport('14. EXECUTION AUDITOR')"></div>
+    <div class="hotspot" style="left:85%; top:63%; width:14%; height:20%;" title="15. BACKTEST & SIMULATION" onclick="loadModuleReport('15. BACKTEST & SIMULATION')"></div>
+  </main>
+
+  <aside class="report-card" id="reportCard">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <b id="cardTitle" style="color:#fbbf24; font-size:13px;">Module Report</b>
+      <button onclick="document.getElementById('reportCard').classList.remove('active')" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:16px;">✕</button>
+    </div>
+    <div id="cardBody" style="font-size:12.5px; line-height:1.55; color:#e5e7eb;"></div>
+  </aside>
+
+  <section class="studio-overlay" id="studioOverlay">
+    <div class="studio-box" id="studioBox">
+      <img src="/static/hq/hq_two_babies.jpg" id="studioImage" alt="CEO Studio" />
+      <div class="studio-top">
+        <span id="ceoVoiceText" style="font-size:13px; color:#fef3c7;">നമസ്കാരം നൗഫൽ! എങ്ങനെ സഹായിക്കണം? മലയാളത്തിൽ ചോദിക്കൂ.</span>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-glass" onclick="setStudioImg('two_babies')">2-Baby Desk</button>
+          <button class="btn-glass" onclick="setStudioImg('speaking')">Speaking Mic</button>
+          <button class="btn-glass" onclick="closeStudio()">✕ HQ-ലേക്ക് മടങ്ങുക</button>
+        </div>
+      </div>
+      <div class="studio-bottom">
+        <button class="btn-glass" onclick="listenMalayalam()">🎤 Mic</button>
+        <input type="text" id="voiceQuery" placeholder="മലയാളത്തിൽ / Manglish-ൽ ചോദ്യം ചോദിക്കൂ..." onkeydown="if(event.key==='Enter') askCeo()" />
+        <button class="btn-glass" style="background:#f59e0b; color:#111827;" onclick="askCeo()">Ask &amp; Speak</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const vid = document.getElementById('hqVideo');
+    if (vid) vid.play().catch(() => {});
+
+    async function refreshRegimePill() {
+      const el = document.getElementById('regimePill');
+      if (!el) return;
+      try {
+        const res = await fetch('/static/hq/regime_router_latest.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d && d.banner_text) {
+          el.textContent = d.banner_text;
+          const tips = [];
+          for (const [sym, info] of Object.entries(d.symbols || {})) {
+            const m = info.metrics || {};
+            tips.push(
+              `${sym}: ${info.regime} (${info.direction}) | H1=${m.h1_structure || '-'} H4=${m.h4_structure || '-'} | D1 Rng=${m.d1_range_ratio ?? '-'}x | ATR=${m.h1_atr_ratio ?? '-'}x`
+            );
+          }
+          if (tips.length) el.title = tips.join('  ||  ') + '  [Read-Only Log Mode]';
+        }
+      } catch (e) {}
+    }
+    refreshRegimePill();
+    setInterval(refreshRegimePill, 30000);
+
+    async function loadModuleReport(moduleName) {
+      document.getElementById('cardTitle').textContent = moduleName;
+      document.getElementById('cardBody').textContent = 'റിപ്പോർട്ട് ശേഖരിക്കുന്നു...';
+      document.getElementById('reportCard').classList.add('active');
+
+      let summary = `${moduleName}: 5/5 സർവീസുകളും DEMO_ONLY=True സുരക്ഷയിൽ സജീവമാണ്.`;
+      try {
+        const res = await fetch('/api/hq-module-report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ module: moduleName })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          summary = data.summary || data.message || summary;
+        }
+      } catch (e) {}
+
+      document.getElementById('cardBody').textContent = summary;
+      speakText(summary);
+    }
+
+    function openStudio(mode) {
+      setStudioImg(mode);
+      document.getElementById('studioOverlay').classList.add('active');
+    }
+
+    function closeStudio() {
+      document.getElementById('studioOverlay').classList.remove('active');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('studioBox').classList.remove('talking');
+    }
+
+    function setStudioImg(mode) {
+      document.getElementById('studioImage').src =
+        mode === 'speaking' ? '/static/hq/hq_ceo_speaking.jpg' : '/static/hq/hq_two_babies.jpg';
+    }
+
+    async function askCeo() {
+      const q = document.getElementById('voiceQuery').value.trim();
+      if (!q) return;
+      document.getElementById('ceoVoiceText').textContent = 'മറുപടി തയ്യാറാക്കുന്നു...';
+      let ans = 'നൗഫൽ, എല്ലാ ഡെമോ എഞ്ചിനുകളും സുരക്ഷിതമായി പ്രവർത്തിക്കുന്നു.';
+      try {
+        const res = await fetch('/api/hq-ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q, lang: 'ml' })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          ans = data.answer || data.reply || ans;
+        }
+      } catch (e) {}
+      document.getElementById('ceoVoiceText').textContent = ans;
+      speakText(ans);
+    }
+
+    async function speakText(text) {
+      const box = document.getElementById('studioBox');
+      box.classList.add('talking');
+      try {
+        const res = await fetch('/api/tts?text=' + encodeURIComponent(text) + '&lang=ml');
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          audio.onended = () => { box.classList.remove('talking'); URL.revokeObjectURL(url); };
+          await audio.play();
+          return;
+        }
+      } catch (e) {}
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ml-IN';
+        u.onend = u.onerror = () => { box.classList.remove('talking'); };
+        window.speechSynthesis.speak(u);
+      } else {
+        setTimeout(() => { box.classList.remove('talking'); }, 1800);
+      }
+    }
+
+    function listenMalayalam() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      const rec = new SR();
+      rec.lang = 'ml-IN';
+      rec.onresult = (e) => {
+        document.getElementById('voiceQuery').value = e.results[0][0].transcript;
+        askCeo();
+      };
+      rec.start();
+    }
+  </script>
+</body>
+</html>

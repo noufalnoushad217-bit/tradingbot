@@ -1,0 +1,431 @@
+{
+  "snapshot_id": "2026-12-25_MORNING_063328",
+  "date_utc": "2026-12-25",
+  "briefing_period": "MORNING",
+  "trigger": "auto_generated",
+  "saved_at_utc": "2026-12-25T06:33:28+00:00",
+  "liquidity_data_basis": "Derived from MT5 OHLC swing, session extreme, range boundary, psychological level, and tick-volume structure (not full Level-2 order-book depth).",
+  "account_context": {
+    "server": "Exness-MT5Trial16",
+    "demo_verified": true,
+    "balance": 211.03,
+    "equity": 211.03
+  },
+  "symbols": [
+    {
+      "symbol": "XAUUSDm",
+      "bid": 3636.68,
+      "ask": 3636.88,
+      "price": 3636.78,
+      "day_high": 3662.64,
+      "day_low": 3606.45,
+      "pdh": 3629.4,
+      "pdl": 3567.8,
+      "atr_h1": 11.7,
+      "sessions": {
+        "asia": {
+          "high": 3661.81,
+          "low": 3606.45,
+          "bars": 7
+        },
+        "london": {
+          "high": 3662.64,
+          "low": 3635.79,
+          "bars": 6
+        },
+        "new_york": {
+          "high": 3649.16,
+          "low": 3626.83,
+          "bars": 5
+        }
+      },
+      "resistance_zones": [
+        {
+          "type": "RESISTANCE",
+          "timeframe": "H1+H4",
+          "label": "H1+H4 Major Supply / Resistance",
+          "zone_low": 3637.55,
+          "zone_high": 3643.69,
+          "mid": 3641.27,
+          "touches": 5,
+          "strength_score": 7.7,
+          "distance_pts": 4.49,
+          "distance_pct": 0.124
+        },
+        {
+          "type": "RESISTANCE",
+          "timeframe": "H1+H4",
+          "label": "H1+H4 Major Supply / Resistance",
+          "zone_low": 3646.89,
+          "zone_high": 3652.7,
+          "mid": 3649.95,
+          "touches": 4,
+          "strength_score": 5.5,
+          "distance_pts": 13.16,
+          "distance_pct": 0.362
+        },
+        {
+          "type": "RESISTANCE",
+          "timeframe": "H1+H4",
+          "label": "H1+H4 Major Supply / Resistance",
+          "zone_low": 3660.17,
+          "zone_high": 3663.57,
+          "mid": 3661.66,
+          "touches": 6,
+          "strength_score": 7.7,
+          "distance_pts": 24.88,
+          "distance_pct": 0.684
+        }
+      ],
+      "support_zones": [
+        {
+          "type": "SUPPORT",
+          "timeframe": "H1+H4",
+          "label": "H1+H4 Major Demand / Support",
+          "zone_low": 3627.52,
+          "zone_high": 3630.45,
+          "mid": 3628.76,
+          "touches": 6,
+          "strength_score": 8.8,
+          "distance_pts": -8.02,
+          "distance_pct": -0.221
+        },
+        {
+          "type": "SUPPORT",
+          "timeframe": "H1+H4",
+          "label": "H1+H4 Major Demand / Support",
+          "zone_low": 3621.99,
+          "zone_high": 3621.99,
+          "mid": 3621.99,
+          "touches": 2,
+          "strength_score": 3.3,
+          "distance_pts": -14.79,
+          "distance_pct": -0.407
+        },
+        {
+          "type": "SUPPORT",
+          "timeframe": "H1+H4",
+          "label": "H1+H4 Major Demand / Support",
+          "zone_low": 3612.05,
+          "zone_high": 3615.9,
+          "mid": 3613.35,
+          "touches": 8,
+          "strength_score": 12.1,
+          "distance_pts": -23.43,
+          "distance_pct": -0.644
+        }
+      ],
+      "liquidity_heatmap": [
+        {
+          "side": "BUY_SIDE",
+          "price": 3688.14,
+          "zone_low": 3686.02,
+          "zone_high": 3690.36,
+          "intensity": "HIGH",
+          "heat_score": 11.8,
+          "sources": [
+            "Equal Highs (EQH) (2x)",
+            "Equal Highs (EQH) (3x)",
+            "H4 Range High"
+          ],
+          "distance_pts": 51.36,
+          "distance_pct": 1.412
+        },
+        {
+          "side": "BUY_SIDE",
+          "price": 3662.02,
+          "zone_low": 3660.89,
+          "zone_high": 3662.64,
+          "intensity": "HIGH",
+          "heat_score": 25.6,
+          "sources": [
+            "H4 Range Low (High Vol)",
+            "Asia Session High",
+            "Equal Highs (EQH) (4x)",
+            "Today High"
+          ],
+          "distance_pts": 25.24,
+          "distance_pct": 0.694
+        },
+        {
+          "side": "BUY_SIDE",
+          "price": 3643.15,
+          "zone_low": 3641.28,
+          "zone_high": 3644.74,
+          "intensity": "HIGH",
+          "heat_score": 17.1,
+          "sources": [
+            "H4 Range Low",
+            "Equal Lows (EQL) (3x)",
+            "Equal Lows (EQL) (4x)"
+          ],
+          "distance_pts": 6.37,
+          "distance_pct": 0.175
+        },
+        {
+          "side": "SELL_SIDE",
+          "price": 3627.54,
+          "zone_low": 3621.99,
+          "zone_high": 3629.4,
+          "intensity": "HIGH",
+          "heat_score": 20.0,
+          "sources": [
+            "H4 Range High (High Vol)",
+            "New York Session Low",
+            "H4 Range Low",
+            "Equal Highs (EQH) (3x)"
+          ],
+          "distance_pts": -9.24,
+          "distance_pct": -0.254
+        },
+        {
+          "side": "SELL_SIDE",
+          "price": 3612.91,
+          "zone_low": 3612.24,
+          "zone_high": 3613.64,
+          "intensity": "HIGH",
+          "heat_score": 16.2,
+          "sources": [
+            "Equal Lows (EQL) (2x)",
+            "Equal Highs (EQH) (2x)",
+            "H4 Range Low",
+            "H4 Range High"
+          ],
+          "distance_pts": -23.87,
+          "distance_pct": -0.656
+        },
+        {
+          "side": "SELL_SIDE",
+          "price": 3604.5,
+          "zone_low": 3600.0,
+          "zone_high": 3606.45,
+          "intensity": "HIGH",
+          "heat_score": 13.2,
+          "sources": [
+            "Psychological 3600.0",
+            "Equal Lows (EQL) (2x)",
+            "Today Low",
+            "Asia Session Low"
+          ],
+          "distance_pts": -32.28,
+          "distance_pct": -0.888
+        }
+      ]
+    },
+    {
+      "symbol": "BTCUSDm",
+      "bid": 49749.97,
+      "ask": 49756.37,
+      "price": 49753.17,
+      "day_high": 49828.36,
+      "day_low": 49067.03,
+      "pdh": 49936.93,
+      "pdl": 46844.79,
+      "atr_h1": 478.45,
+      "sessions": {
+        "asia": {
+          "high": 49828.36,
+          "low": 49067.03,
+          "bars": 6
+        },
+        "london": {
+          "high": null,
+          "low": null,
+          "bars": 0
+        },
+        "new_york": {
+          "high": null,
+          "low": null,
+          "bars": 0
+        }
+      },
+      "resistance_zones": [
+        {
+          "type": "RESISTANCE",
+          "timeframe": "H1+H4",
+          "label": "H1+H4 Major Supply / Resistance",
+          "zone_low": 49936.93,
+          "zone_high": 49936.93,
+          "mid": 49936.93,
+          "touches": 2,
+          "strength_score": 3.3,
+          "distance_pts": 183.76,
+          "distance_pct": 0.369
+        },
+        {
+          "type": "RESISTANCE",
+          "timeframe": "H4",
+          "label": "H4 Major Supply / Resistance",
+          "zone_low": 51088.03,
+          "zone_high": 51088.03,
+          "mid": 51088.03,
+          "touches": 1,
+          "strength_score": 2.2,
+          "distance_pts": 1334.86,
+          "distance_pct": 2.683
+        }
+      ],
+      "support_zones": [
+        {
+          "type": "SUPPORT",
+          "timeframe": "H1+H4",
+          "label": "H1+H4 Major Demand / Support",
+          "zone_low": 49475.1,
+          "zone_high": 49626.7,
+          "mid": 49548.09,
+          "touches": 4,
+          "strength_score": 5.5,
+          "distance_pts": -205.08,
+          "distance_pct": -0.412
+        },
+        {
+          "type": "SUPPORT",
+          "timeframe": "H1",
+          "label": "H1 Major Demand / Support",
+          "zone_low": 49167.01,
+          "zone_high": 49167.01,
+          "mid": 49167.01,
+          "touches": 1,
+          "strength_score": 1.1,
+          "distance_pts": -586.16,
+          "distance_pct": -1.178
+        },
+        {
+          "type": "SUPPORT",
+          "timeframe": "H4",
+          "label": "H4 Major Demand / Support",
+          "zone_low": 48722.9,
+          "zone_high": 48739.11,
+          "mid": 48731.01,
+          "touches": 2,
+          "strength_score": 4.4,
+          "distance_pts": -1022.16,
+          "distance_pct": -2.054
+        }
+      ],
+      "liquidity_heatmap": [
+        {
+          "side": "BUY_SIDE",
+          "price": 51000.0,
+          "zone_low": 51000.0,
+          "zone_high": 51000.0,
+          "intensity": "WATCH",
+          "heat_score": 1.8,
+          "sources": [
+            "Psychological 51000.0"
+          ],
+          "distance_pts": 1246.83,
+          "distance_pct": 2.506
+        },
+        {
+          "side": "BUY_SIDE",
+          "price": 49906.12,
+          "zone_low": 49828.36,
+          "zone_high": 50000.0,
+          "intensity": "HIGH",
+          "heat_score": 11.1,
+          "sources": [
+            "Today High",
+            "Asia Session High",
+            "PDH (Prev Day High)",
+            "H4 Range High"
+          ],
+          "distance_pts": 152.95,
+          "distance_pct": 0.307
+        },
+        {
+          "side": "SELL_SIDE",
+          "price": 49548.09,
+          "zone_low": 49545.28,
+          "zone_high": 49549.03,
+          "intensity": "HIGH",
+          "heat_score": 13.5,
+          "sources": [
+            "H4 Range High (High Vol)",
+            "Equal Highs (EQH) (3x)"
+          ],
+          "distance_pts": -205.08,
+          "distance_pct": -0.412
+        },
+        {
+          "side": "SELL_SIDE",
+          "price": 49044.69,
+          "zone_low": 49000.0,
+          "zone_high": 49067.03,
+          "intensity": "HIGH",
+          "heat_score": 6.6,
+          "sources": [
+            "Psychological 49000.0",
+            "Today Low",
+            "Asia Session Low"
+          ],
+          "distance_pts": -708.48,
+          "distance_pct": -1.424
+        },
+        {
+          "side": "SELL_SIDE",
+          "price": 48138.89,
+          "zone_low": 48138.89,
+          "zone_high": 48138.89,
+          "intensity": "HIGH",
+          "heat_score": 6.6,
+          "sources": [
+            "Equal Lows (EQL) (2x)"
+          ],
+          "distance_pts": -1614.28,
+          "distance_pct": -3.245
+        }
+      ]
+    }
+  ],
+  "voice_notes_summary": [
+    {
+      "id": "portfolio",
+      "kicker": "LIVE DEMO TELEMETRY",
+      "title": "4-Engine Portfolio Briefing",
+      "summary": "Exness-MT5Trial16 · Bal 211.03 · Eq 211.03 · Free Margin 211.03 · Open 0 · 7d Trades 25 (TP 10 / SL 15)."
+    },
+    {
+      "id": "backtest",
+      "kicker": "HISTORICAL BACKTEST",
+      "title": "Saved Backtest & Strategy Edge",
+      "summary": "AMD: 388 trades (138 TP, 247 SL, 35.8% WR, -40.00R)"
+    },
+    {
+      "id": "decisions",
+      "kicker": "CEO & MANAGER LOG",
+      "title": "Latest Manager Decisions",
+      "summary": "BTCUSDm · WAIT · Engine SR_SHIFT (Magic 270002) — No valid strategy report is available for approval; waiting for a setup."
+    },
+    {
+      "id": "self_learner",
+      "kicker": "3D NEURAL SELF-LEARNER",
+      "title": "Research Lab Diagnostics",
+      "summary": "Status: completed_with_gaps (XAUUSDm) · Completed 0 modules · Data gaps: smc_research, strategy_research."
+    },
+    {
+      "id": "levels",
+      "kicker": "MORNING BRIEFING · KEY EXTREMES",
+      "title": "Today's Major High/Low, PDH/PDL & Sessions",
+      "summary": "XAUUSDm (3636.78): Today 3606.45–3662.64 | PD 3567.8–3629.4 | Asia 3606.45–3661.81, London 3635.79–3662.64, NY 3626.83–3649.16 || BTCUSDm (49753.17): Today 49067.03–49828.36 | PD 46844.79–49936.93 | Asia 49067.03–49828.36, London —–—, NY —–—"
+    },
+    {
+      "id": "sr_fields",
+      "kicker": "H4 / H1 STRUCTURE ZONES",
+      "title": "Major Support & Resistance Fields",
+      "summary": "XAUUSDm: Res [H1+H4 3637.55–3643.69 (+0.12%), H1+H4 3646.89–3652.7 (+0.36%)] · Sup [H1+H4 3627.52–3630.45 (-0.22%), H1+H4 3621.99–3621.99 (-0.41%)] | BTCUSDm: Res [H1+H4 49936.93–49936.93 (+0.37%), H4 51088.03–51088.03 (+2.68%)] · Sup [H1+H4 49475.1–49626.7 (-0.41%), H1 49167.01–49167.01 (-1.18%)]"
+    },
+    {
+      "id": "liquidity_heatmap",
+      "kicker": "LIQUIDITY HEATMAP · OHLC/SWING BASIS",
+      "title": "Buy-Side & Sell-Side Liquidity Clusters",
+      "summary": "XAUUSDm: BSL [3688.14 [HIGH: Equal Highs (EQH) (2x)+Equal Highs (EQH) (3x)], 3662.02 [HIGH: H4 Range Low (High Vol)+Asia Session High]] · SSL [3627.54 [HIGH: H4 Range High (High Vol)+New York Session Low], 3612.91 [HIGH: Equal Lows (EQL) (2x)+Equal Highs (EQH) (2x)]] | BTCUSDm: BSL [51000.0 [WATCH: Psychological 51000.0], 49906.12 [HIGH: Today High+Asia Session High]] · SSL [49548.09 [HIGH: H4 Range High (High Vol)+Equal Highs (EQH) (3x)], 49044.69 [HIGH: Psychological 49000.0+Today Low]] — Basis: OHLC swing/session/volume structure (not Level-2 order-book depth)."
+    },
+    {
+      "id": "telegram",
+      "kicker": "TELEGRAM SIGNAL FEED",
+      "title": "@XAUUSDGOLDMASTER64 Live Monitor",
+      "summary": "@XAUUSDGOLDMASTER64 (-1003945761528) · RUNNING (DEMO_AUTO) · Last: ignored_non_signal — Last 3"
+    }
+  ]
+}

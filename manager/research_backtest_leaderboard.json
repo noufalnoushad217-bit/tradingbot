@@ -1,0 +1,1649 @@
+{
+  "generated_at_utc": "2026-12-24T16:15:09+00:00",
+  "duration_sec": 1.04,
+  "mode": "DECOUPLED_SHADOW_BACKTEST_WORKER",
+  "auto_promotion_enabled": false,
+  "live_or_demo_execution_enabled": false,
+  "demo_only_enforced": true,
+  "uses_scoring_system": false,
+  "symbols_evaluated": [
+    "XAUUSDm",
+    "BTCUSDm",
+    "USTECm"
+  ],
+  "promotion_thresholds": {
+    "min_oos_trades": 20,
+    "min_oos_win_rate_pct": 40.0,
+    "min_oos_profit_factor": 1.3,
+    "min_oos_net_r": 0.01,
+    "max_oos_drawdown_r": 6.0,
+    "min_regime_floor_r": -1.5
+  },
+  "summary": {
+    "total_variants_evaluated": 30,
+    "candidate_ready_count": 0,
+    "shadow_only_count": 30,
+    "top_ready_candidates": []
+  },
+  "leaderboard": [
+    {
+      "candidate_id": "USTECm_MULTI_SWEEP12_LONDON_NY_RR25_STAG",
+      "symbol": "USTECm",
+      "category": "MULTI_STRATEGY",
+      "family": "SWEEP_RECLAIM_H1_TREND",
+      "rules_summary": "H1 EMA20/50 + 12-bar liquidity sweep & reclaim | LONDON_NY GST | RR 2.5 | BE 1.2R | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 13 < 20"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 121.8,
+        "oos_virtual_delta_usd": 21.8,
+        "oos_virtual_delta_pct": 21.8,
+        "oos_max_dd_usd": 4.44,
+        "is_virtual_equity_usd": 90.27
+      },
+      "oos_metrics": {
+        "trades": 13,
+        "wins": 7,
+        "losses": 5,
+        "harvests": 1,
+        "win_rate_pct": 58.3,
+        "profit_factor": 2.93,
+        "net_r": 9.64,
+        "max_drawdown_r": 1.0,
+        "trend_net_r": 1.5,
+        "chop_net_r": 8.14,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+5.13R / 4T)"
+      },
+      "is_metrics": {
+        "trades": 9,
+        "win_rate_pct": 14.3,
+        "profit_factor": 0.43,
+        "net_r": -3.4,
+        "max_drawdown_r": 6.0
+      },
+      "rank": 1
+    },
+    {
+      "candidate_id": "USTECm_CAND_EMA12_NY_ONLY_RR20_STAG",
+      "symbol": "USTECm",
+      "category": "EMA_PULLBACK_QUEUE",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "rules_summary": "H1+M15 EMA12/200 + M5 EMA12 pullback >=50% displacement | NY_ONLY GST | SL>=1.4 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 19 < 20"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 155.07,
+        "oos_virtual_delta_usd": 55.07,
+        "oos_virtual_delta_pct": 55.07,
+        "oos_max_dd_usd": 13.9,
+        "is_virtual_equity_usd": 87.74
+      },
+      "oos_metrics": {
+        "trades": 19,
+        "wins": 13,
+        "losses": 6,
+        "harvests": 4,
+        "win_rate_pct": 68.4,
+        "profit_factor": 3.14,
+        "net_r": 12.82,
+        "max_drawdown_r": 3.83,
+        "trend_net_r": 5.17,
+        "chop_net_r": 7.65,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+9.31R / 12T)"
+      },
+      "is_metrics": {
+        "trades": 20,
+        "win_rate_pct": 40.0,
+        "profit_factor": 0.78,
+        "net_r": -2.69,
+        "max_drawdown_r": 6.8
+      },
+      "rank": 2
+    },
+    {
+      "candidate_id": "USTECm_SCALP_EMA12_200_M5_NY_ONLY_RR15_HOLD",
+      "symbol": "USTECm",
+      "category": "EMA_SCALPING",
+      "family": "EMA12_200_SCALP_M5",
+      "rules_summary": "H1 EMA20/50 + M5 EMA12/200 fast scalp >=52% body | NY_ONLY GST | SL>=1.2 ATR | RR 1.5",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 17 < 20"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 127.49,
+        "oos_virtual_delta_usd": 27.49,
+        "oos_virtual_delta_pct": 27.49,
+        "oos_max_dd_usd": 19.46,
+        "is_virtual_equity_usd": 110.54
+      },
+      "oos_metrics": {
+        "trades": 17,
+        "wins": 10,
+        "losses": 7,
+        "harvests": 0,
+        "win_rate_pct": 58.8,
+        "profit_factor": 2.09,
+        "net_r": 7.63,
+        "max_drawdown_r": 2.5,
+        "trend_net_r": 5.5,
+        "chop_net_r": 2.13,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+4.13R / 13T)"
+      },
+      "is_metrics": {
+        "trades": 25,
+        "win_rate_pct": 40.0,
+        "profit_factor": 1.0,
+        "net_r": 0.0,
+        "max_drawdown_r": 5.0
+      },
+      "rank": 3
+    },
+    {
+      "candidate_id": "USTECm_CAND_EMA12_LONDON_NY_RR30_STAG",
+      "symbol": "USTECm",
+      "category": "EMA_PULLBACK_QUEUE",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "rules_summary": "H1+M15 EMA12/200 + M5 EMA12 pullback >=50% displacement | LONDON_NY GST | SL>=1.4 ATR | RR 3.0 | BE 1.2R | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "Regime floor failed (TREND -2.09R / CHOP +11.97R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 154.32,
+        "oos_virtual_delta_usd": 54.32,
+        "oos_virtual_delta_pct": 54.32,
+        "oos_max_dd_usd": 11.11,
+        "is_virtual_equity_usd": 61.05
+      },
+      "oos_metrics": {
+        "trades": 31,
+        "wins": 12,
+        "losses": 10,
+        "harvests": 6,
+        "win_rate_pct": 54.5,
+        "profit_factor": 1.99,
+        "net_r": 9.88,
+        "max_drawdown_r": 4.44,
+        "trend_net_r": -2.09,
+        "chop_net_r": 11.97,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+10.79R / 9T)"
+      },
+      "is_metrics": {
+        "trades": 39,
+        "win_rate_pct": 31.0,
+        "profit_factor": 0.65,
+        "net_r": -6.97,
+        "max_drawdown_r": 9.17
+      },
+      "rank": 4
+    },
+    {
+      "candidate_id": "BTCUSDm_MULTI_ORB_RETEST_RR20_STAG",
+      "symbol": "BTCUSDm",
+      "category": "MULTI_STRATEGY",
+      "family": "SESSION_ORB_RETEST",
+      "rules_summary": "London (12:00 GST) & NY (17:30 GST) 30m ORB + M5 retest displacement | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 9 < 20"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 108.86,
+        "oos_virtual_delta_usd": 8.86,
+        "oos_virtual_delta_pct": 8.86,
+        "oos_max_dd_usd": 3.46,
+        "is_virtual_equity_usd": 103.15
+      },
+      "oos_metrics": {
+        "trades": 9,
+        "wins": 5,
+        "losses": 4,
+        "harvests": 1,
+        "win_rate_pct": 55.6,
+        "profit_factor": 2.14,
+        "net_r": 4.58,
+        "max_drawdown_r": 2.42,
+        "trend_net_r": 0.58,
+        "chop_net_r": 4.0,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (+4.58R / 6T)"
+      },
+      "is_metrics": {
+        "trades": 14,
+        "win_rate_pct": 42.9,
+        "profit_factor": 1.1,
+        "net_r": 0.78,
+        "max_drawdown_r": 4.0
+      },
+      "rank": 5
+    },
+    {
+      "candidate_id": "XAUUSDm_MULTI_SQUEEZE_BRK_LONDON_NY_RR25_STAG",
+      "symbol": "XAUUSDm",
+      "category": "MULTI_STRATEGY",
+      "family": "VOLATILITY_SQUEEZE_BREAKOUT",
+      "rules_summary": "6-bar ATR compression -> >=1.3x ATR expansion breakout | LONDON_NY GST | RR 2.5 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 11 < 20",
+        "Regime floor failed (TREND -2.58R / CHOP +6.55R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 117.31,
+        "oos_virtual_delta_usd": 17.31,
+        "oos_virtual_delta_pct": 17.31,
+        "oos_max_dd_usd": 18.39,
+        "is_virtual_equity_usd": 121.73
+      },
+      "oos_metrics": {
+        "trades": 11,
+        "wins": 4,
+        "losses": 4,
+        "harvests": 1,
+        "win_rate_pct": 50.0,
+        "profit_factor": 1.99,
+        "net_r": 3.97,
+        "max_drawdown_r": 2.0,
+        "trend_net_r": -2.58,
+        "chop_net_r": 6.55,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (+6.65R / 7T)"
+      },
+      "is_metrics": {
+        "trades": 14,
+        "win_rate_pct": 41.7,
+        "profit_factor": 1.55,
+        "net_r": 3.85,
+        "max_drawdown_r": 2.95
+      },
+      "rank": 6
+    },
+    {
+      "candidate_id": "XAUUSDm_CAND_EMA12_LONDON_NY_RR30_STAG",
+      "symbol": "XAUUSDm",
+      "category": "EMA_PULLBACK_QUEUE",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "rules_summary": "H1+M15 EMA12/200 + M5 EMA12 pullback >=50% displacement | LONDON_NY GST | SL>=1.4 ATR | RR 3.0 | BE 1.2R | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "Regime floor failed (TREND +6.57R / CHOP -2.32R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 139.39,
+        "oos_virtual_delta_usd": 39.39,
+        "oos_virtual_delta_pct": 39.39,
+        "oos_max_dd_usd": 17.55,
+        "is_virtual_equity_usd": 159.92
+      },
+      "oos_metrics": {
+        "trades": 27,
+        "wins": 13,
+        "losses": 10,
+        "harvests": 10,
+        "win_rate_pct": 56.5,
+        "profit_factor": 1.43,
+        "net_r": 4.26,
+        "max_drawdown_r": 2.95,
+        "trend_net_r": 6.57,
+        "chop_net_r": -2.32,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (+4.30R / 15T)"
+      },
+      "is_metrics": {
+        "trades": 34,
+        "win_rate_pct": 39.3,
+        "profit_factor": 1.34,
+        "net_r": 5.72,
+        "max_drawdown_r": 8.62
+      },
+      "rank": 7
+    },
+    {
+      "candidate_id": "BTCUSDm_SCALP_EMA9_21_LONDON_NY_RR18_STAG",
+      "symbol": "BTCUSDm",
+      "category": "EMA_SCALPING",
+      "family": "EMA9_21_MOMENTUM_SCALP",
+      "rules_summary": "H1 EMA20/50 trend + M5 EMA9/21 aligned pullback scalp | LONDON_NY GST | SL>=1.2 ATR | RR 1.8 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS PF 1.29 < 1.30"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 112.93,
+        "oos_virtual_delta_usd": 12.93,
+        "oos_virtual_delta_pct": 12.93,
+        "oos_max_dd_usd": 5.64,
+        "is_virtual_equity_usd": 102.4
+      },
+      "oos_metrics": {
+        "trades": 34,
+        "wins": 15,
+        "losses": 19,
+        "harvests": 1,
+        "win_rate_pct": 44.1,
+        "profit_factor": 1.29,
+        "net_r": 5.45,
+        "max_drawdown_r": 4.0,
+        "trend_net_r": -1.08,
+        "chop_net_r": 6.53,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+4.92R / 8T)"
+      },
+      "is_metrics": {
+        "trades": 24,
+        "win_rate_pct": 41.7,
+        "profit_factor": 0.97,
+        "net_r": -0.38,
+        "max_drawdown_r": 7.0
+      },
+      "rank": 8
+    },
+    {
+      "candidate_id": "XAUUSDm_MULTI_SWEEP12_LONDON_NY_RR25_STAG",
+      "symbol": "XAUUSDm",
+      "category": "MULTI_STRATEGY",
+      "family": "SWEEP_RECLAIM_H1_TREND",
+      "rules_summary": "H1 EMA20/50 + 12-bar liquidity sweep & reclaim | LONDON_NY GST | RR 2.5 | BE 1.2R | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 9 < 20"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 123.97,
+        "oos_virtual_delta_usd": 23.97,
+        "oos_virtual_delta_pct": 23.97,
+        "oos_max_dd_usd": 15.73,
+        "is_virtual_equity_usd": 144.14
+      },
+      "oos_metrics": {
+        "trades": 9,
+        "wins": 4,
+        "losses": 4,
+        "harvests": 2,
+        "win_rate_pct": 50.0,
+        "profit_factor": 1.54,
+        "net_r": 2.17,
+        "max_drawdown_r": 2.0,
+        "trend_net_r": 0.78,
+        "chop_net_r": 1.39,
+        "best_session_gst": "NY_AFTERNOON_GST (20:30-00:59) (+0.89R / 1T)"
+      },
+      "is_metrics": {
+        "trades": 13,
+        "win_rate_pct": 45.5,
+        "profit_factor": 1.39,
+        "net_r": 2.37,
+        "max_drawdown_r": 3.0
+      },
+      "rank": 9
+    },
+    {
+      "candidate_id": "USTECm_SCALP_EMA9_21_NY_ONLY_RR20_STAG",
+      "symbol": "USTECm",
+      "category": "EMA_SCALPING",
+      "family": "EMA9_21_MOMENTUM_SCALP",
+      "rules_summary": "H1 EMA20/50 trend + M5 EMA9/21 aligned pullback scalp | NY_ONLY GST | SL>=1.25 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 18 < 20",
+        "OOS Max DD 6.71R > 6.00R"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 132.1,
+        "oos_virtual_delta_usd": 32.1,
+        "oos_virtual_delta_pct": 32.1,
+        "oos_max_dd_usd": 22.21,
+        "is_virtual_equity_usd": 104.88
+      },
+      "oos_metrics": {
+        "trades": 18,
+        "wins": 9,
+        "losses": 9,
+        "harvests": 1,
+        "win_rate_pct": 50.0,
+        "profit_factor": 1.71,
+        "net_r": 6.42,
+        "max_drawdown_r": 6.71,
+        "trend_net_r": 7.0,
+        "chop_net_r": -0.58,
+        "best_session_gst": "NY_AFTERNOON_GST (20:30-00:59) (+4.00R / 5T)"
+      },
+      "is_metrics": {
+        "trades": 18,
+        "win_rate_pct": 33.3,
+        "profit_factor": 1.0,
+        "net_r": 0.0,
+        "max_drawdown_r": 4.0
+      },
+      "rank": 10
+    },
+    {
+      "candidate_id": "USTECm_SCALP_EMA12_200_M5_LONDON_NY_RR20_STAG",
+      "symbol": "USTECm",
+      "category": "EMA_SCALPING",
+      "family": "EMA12_200_SCALP_M5",
+      "rules_summary": "H1 EMA20/50 + M5 EMA12/200 pullback scalp >=52% body | LONDON_NY GST | SL>=1.3 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS Max DD 7.50R > 6.00R"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 107.0,
+        "oos_virtual_delta_usd": 7.0,
+        "oos_virtual_delta_pct": 7.0,
+        "oos_max_dd_usd": 37.67,
+        "is_virtual_equity_usd": 111.61
+      },
+      "oos_metrics": {
+        "trades": 29,
+        "wins": 13,
+        "losses": 16,
+        "harvests": 2,
+        "win_rate_pct": 44.8,
+        "profit_factor": 1.41,
+        "net_r": 6.5,
+        "max_drawdown_r": 7.5,
+        "trend_net_r": 7.16,
+        "chop_net_r": -0.67,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+4.33R / 9T)"
+      },
+      "is_metrics": {
+        "trades": 40,
+        "win_rate_pct": 40.0,
+        "profit_factor": 0.93,
+        "net_r": -1.61,
+        "max_drawdown_r": 8.0
+      },
+      "rank": 11
+    },
+    {
+      "candidate_id": "BTCUSDm_CAND_EMA12_LONDON_NY_RR30_STAG",
+      "symbol": "BTCUSDm",
+      "category": "EMA_PULLBACK_QUEUE",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "rules_summary": "H1+M15 EMA12/200 + M5 EMA12 pullback >=50% displacement | LONDON_NY GST | SL>=1.4 ATR | RR 3.0 | BE 1.2R | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS WR 39.4% < 40.0%",
+        "OOS Max DD 12.01R > 6.00R"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 119.44,
+        "oos_virtual_delta_usd": 19.44,
+        "oos_virtual_delta_pct": 19.44,
+        "oos_max_dd_usd": 21.16,
+        "is_virtual_equity_usd": 101.55
+      },
+      "oos_metrics": {
+        "trades": 40,
+        "wins": 13,
+        "losses": 20,
+        "harvests": 4,
+        "win_rate_pct": 39.4,
+        "profit_factor": 1.38,
+        "net_r": 7.5,
+        "max_drawdown_r": 12.01,
+        "trend_net_r": -0.57,
+        "chop_net_r": 8.07,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (+6.77R / 23T)"
+      },
+      "is_metrics": {
+        "trades": 19,
+        "win_rate_pct": 31.2,
+        "profit_factor": 1.02,
+        "net_r": 0.2,
+        "max_drawdown_r": 5.53
+      },
+      "rank": 12
+    },
+    {
+      "candidate_id": "USTECm_SCALP_EMA9_21_LONDON_NY_RR18_STAG",
+      "symbol": "USTECm",
+      "category": "EMA_SCALPING",
+      "family": "EMA9_21_MOMENTUM_SCALP",
+      "rules_summary": "H1 EMA20/50 trend + M5 EMA9/21 aligned pullback scalp | LONDON_NY GST | SL>=1.2 ATR | RR 1.8 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS PF 1.21 < 1.30",
+        "Regime floor failed (TREND +8.60R / CHOP -4.58R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 128.34,
+        "oos_virtual_delta_usd": 28.34,
+        "oos_virtual_delta_pct": 28.34,
+        "oos_max_dd_usd": 19.49,
+        "is_virtual_equity_usd": 91.4
+      },
+      "oos_metrics": {
+        "trades": 33,
+        "wins": 14,
+        "losses": 19,
+        "harvests": 1,
+        "win_rate_pct": 42.4,
+        "profit_factor": 1.21,
+        "net_r": 4.02,
+        "max_drawdown_r": 5.91,
+        "trend_net_r": 8.6,
+        "chop_net_r": -4.58,
+        "best_session_gst": "NY_AFTERNOON_GST (20:30-00:59) (+6.20R / 5T)"
+      },
+      "is_metrics": {
+        "trades": 33,
+        "win_rate_pct": 30.3,
+        "profit_factor": 0.78,
+        "net_r": -5.0,
+        "max_drawdown_r": 10.2
+      },
+      "rank": 13
+    },
+    {
+      "candidate_id": "XAUUSDm_SCALP_EMA12_200_M5_NY_ONLY_RR15_HOLD",
+      "symbol": "XAUUSDm",
+      "category": "EMA_SCALPING",
+      "family": "EMA12_200_SCALP_M5",
+      "rules_summary": "H1 EMA20/50 + M5 EMA12/200 fast scalp >=52% body | NY_ONLY GST | SL>=1.2 ATR | RR 1.5",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS PF 1.25 < 1.30",
+        "Regime floor failed (TREND +8.00R / CHOP -5.00R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 138.73,
+        "oos_virtual_delta_usd": 38.73,
+        "oos_virtual_delta_pct": 38.73,
+        "oos_max_dd_usd": 46.59,
+        "is_virtual_equity_usd": 53.22
+      },
+      "oos_metrics": {
+        "trades": 22,
+        "wins": 10,
+        "losses": 12,
+        "harvests": 0,
+        "win_rate_pct": 45.5,
+        "profit_factor": 1.25,
+        "net_r": 3.0,
+        "max_drawdown_r": 5.0,
+        "trend_net_r": 8.0,
+        "chop_net_r": -5.0,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+4.00R / 16T)"
+      },
+      "is_metrics": {
+        "trades": 18,
+        "win_rate_pct": 33.3,
+        "profit_factor": 0.75,
+        "net_r": -3.0,
+        "max_drawdown_r": 6.5
+      },
+      "rank": 14
+    },
+    {
+      "candidate_id": "USTECm_MULTI_SQUEEZE_BRK_LONDON_NY_RR25_STAG",
+      "symbol": "USTECm",
+      "category": "MULTI_STRATEGY",
+      "family": "VOLATILITY_SQUEEZE_BREAKOUT",
+      "rules_summary": "6-bar ATR compression -> >=1.3x ATR expansion breakout | LONDON_NY GST | RR 2.5 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 15 < 20",
+        "OOS WR 35.7% < 40.0%",
+        "OOS PF 1.24 < 1.30"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 107.76,
+        "oos_virtual_delta_usd": 7.76,
+        "oos_virtual_delta_pct": 7.76,
+        "oos_max_dd_usd": 20.77,
+        "is_virtual_equity_usd": 99.37
+      },
+      "oos_metrics": {
+        "trades": 15,
+        "wins": 5,
+        "losses": 9,
+        "harvests": 0,
+        "win_rate_pct": 35.7,
+        "profit_factor": 1.24,
+        "net_r": 2.19,
+        "max_drawdown_r": 5.0,
+        "trend_net_r": 3.05,
+        "chop_net_r": -0.86,
+        "best_session_gst": "NY_AFTERNOON_GST (20:30-00:59) (+2.50R / 1T)"
+      },
+      "is_metrics": {
+        "trades": 14,
+        "win_rate_pct": 20.0,
+        "profit_factor": 0.65,
+        "net_r": -2.8,
+        "max_drawdown_r": 3.9
+      },
+      "rank": 15
+    },
+    {
+      "candidate_id": "XAUUSDm_SCALP_EMA9_21_LONDON_NY_RR18_STAG",
+      "symbol": "XAUUSDm",
+      "category": "EMA_SCALPING",
+      "family": "EMA9_21_MOMENTUM_SCALP",
+      "rules_summary": "H1 EMA20/50 trend + M5 EMA9/21 aligned pullback scalp | LONDON_NY GST | SL>=1.2 ATR | RR 1.8 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS PF 1.07 < 1.30",
+        "OOS Max DD 6.69R > 6.00R",
+        "Regime floor failed (TREND +4.34R / CHOP -3.00R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 107.31,
+        "oos_virtual_delta_usd": 7.31,
+        "oos_virtual_delta_pct": 7.31,
+        "oos_max_dd_usd": 53.87,
+        "is_virtual_equity_usd": 178.39
+      },
+      "oos_metrics": {
+        "trades": 32,
+        "wins": 13,
+        "losses": 19,
+        "harvests": 2,
+        "win_rate_pct": 40.6,
+        "profit_factor": 1.07,
+        "net_r": 1.34,
+        "max_drawdown_r": 6.69,
+        "trend_net_r": 4.34,
+        "chop_net_r": -3.0,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (+4.60R / 15T)"
+      },
+      "is_metrics": {
+        "trades": 28,
+        "win_rate_pct": 46.4,
+        "profit_factor": 1.56,
+        "net_r": 8.4,
+        "max_drawdown_r": 5.2
+      },
+      "rank": 16
+    },
+    {
+      "candidate_id": "BTCUSDm_SCALP_EMA9_21_NY_ONLY_RR20_STAG",
+      "symbol": "BTCUSDm",
+      "category": "EMA_SCALPING",
+      "family": "EMA9_21_MOMENTUM_SCALP",
+      "rules_summary": "H1 EMA20/50 trend + M5 EMA9/21 aligned pullback scalp | NY_ONLY GST | SL>=1.25 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 16 < 20",
+        "OOS WR 37.5% < 40.0%",
+        "OOS PF 1.07 < 1.30"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 108.72,
+        "oos_virtual_delta_usd": 8.72,
+        "oos_virtual_delta_pct": 8.72,
+        "oos_max_dd_usd": 8.13,
+        "is_virtual_equity_usd": 99.12
+      },
+      "oos_metrics": {
+        "trades": 16,
+        "wins": 6,
+        "losses": 10,
+        "harvests": 0,
+        "win_rate_pct": 37.5,
+        "profit_factor": 1.07,
+        "net_r": 0.71,
+        "max_drawdown_r": 5.0,
+        "trend_net_r": -1.29,
+        "chop_net_r": 2.0,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+2.71R / 8T)"
+      },
+      "is_metrics": {
+        "trades": 13,
+        "win_rate_pct": 46.2,
+        "profit_factor": 1.0,
+        "net_r": -0.02,
+        "max_drawdown_r": 4.0
+      },
+      "rank": 17
+    },
+    {
+      "candidate_id": "XAUUSDm_SCALP_EMA12_200_M5_LONDON_NY_RR20_STAG",
+      "symbol": "XAUUSDm",
+      "category": "EMA_SCALPING",
+      "family": "EMA12_200_SCALP_M5",
+      "rules_summary": "H1 EMA20/50 + M5 EMA12/200 pullback scalp >=52% body | LONDON_NY GST | SL>=1.3 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS PF 1.04 < 1.30",
+        "Regime floor failed (TREND +5.68R / CHOP -5.03R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 123.11,
+        "oos_virtual_delta_usd": 23.11,
+        "oos_virtual_delta_pct": 23.11,
+        "oos_max_dd_usd": 46.45,
+        "is_virtual_equity_usd": 128.4
+      },
+      "oos_metrics": {
+        "trades": 33,
+        "wins": 16,
+        "losses": 17,
+        "harvests": 9,
+        "win_rate_pct": 48.5,
+        "profit_factor": 1.04,
+        "net_r": 0.66,
+        "max_drawdown_r": 6.0,
+        "trend_net_r": 5.68,
+        "chop_net_r": -5.03,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (+3.90R / 14T)"
+      },
+      "is_metrics": {
+        "trades": 29,
+        "win_rate_pct": 41.4,
+        "profit_factor": 1.26,
+        "net_r": 4.37,
+        "max_drawdown_r": 8.0
+      },
+      "rank": 18
+    },
+    {
+      "candidate_id": "BTCUSDm_MULTI_SWEEP12_LONDON_NY_RR25_STAG",
+      "symbol": "BTCUSDm",
+      "category": "MULTI_STRATEGY",
+      "family": "SWEEP_RECLAIM_H1_TREND",
+      "rules_summary": "H1 EMA20/50 + 12-bar liquidity sweep & reclaim | LONDON_NY GST | RR 2.5 | BE 1.2R | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 6 < 20",
+        "OOS PF 0.97 < 1.30",
+        "OOS Net R -0.10R <= 0",
+        "Regime floor failed (TREND -2.95R / CHOP +2.85R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 100.3,
+        "oos_virtual_delta_usd": 0.3,
+        "oos_virtual_delta_pct": 0.3,
+        "oos_max_dd_usd": 3.5,
+        "is_virtual_equity_usd": 102.58
+      },
+      "oos_metrics": {
+        "trades": 6,
+        "wins": 2,
+        "losses": 3,
+        "harvests": 1,
+        "win_rate_pct": 40.0,
+        "profit_factor": 0.97,
+        "net_r": -0.1,
+        "max_drawdown_r": 2.0,
+        "trend_net_r": -2.95,
+        "chop_net_r": 2.85,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+1.50R / 2T)"
+      },
+      "is_metrics": {
+        "trades": 6,
+        "win_rate_pct": 60.0,
+        "profit_factor": 1.87,
+        "net_r": 1.74,
+        "max_drawdown_r": 1.95
+      },
+      "rank": 19
+    },
+    {
+      "candidate_id": "XAUUSDm_CAND_EMA12_NY_ONLY_RR20_STAG",
+      "symbol": "XAUUSDm",
+      "category": "EMA_PULLBACK_QUEUE",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "rules_summary": "H1+M15 EMA12/200 + M5 EMA12 pullback >=50% displacement | NY_ONLY GST | SL>=1.4 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 16 < 20",
+        "OOS PF 0.97 < 1.30",
+        "OOS Net R -0.21R <= 0",
+        "Regime floor failed (TREND +2.37R / CHOP -2.58R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 104.9,
+        "oos_virtual_delta_usd": 4.9,
+        "oos_virtual_delta_pct": 4.9,
+        "oos_max_dd_usd": 36.35,
+        "is_virtual_equity_usd": 163.99
+      },
+      "oos_metrics": {
+        "trades": 16,
+        "wins": 9,
+        "losses": 7,
+        "harvests": 7,
+        "win_rate_pct": 56.2,
+        "profit_factor": 0.97,
+        "net_r": -0.21,
+        "max_drawdown_r": 4.0,
+        "trend_net_r": 2.37,
+        "chop_net_r": -2.58,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+2.09R / 10T)"
+      },
+      "is_metrics": {
+        "trades": 21,
+        "win_rate_pct": 47.6,
+        "profit_factor": 1.54,
+        "net_r": 5.97,
+        "max_drawdown_r": 5.0
+      },
+      "rank": 20
+    },
+    {
+      "candidate_id": "BTCUSDm_SCALP_EMA12_200_M5_LONDON_NY_RR20_STAG",
+      "symbol": "BTCUSDm",
+      "category": "EMA_SCALPING",
+      "family": "EMA12_200_SCALP_M5",
+      "rules_summary": "H1 EMA20/50 + M5 EMA12/200 pullback scalp >=52% body | LONDON_NY GST | SL>=1.3 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS WR 37.5% < 40.0%",
+        "OOS PF 0.97 < 1.30",
+        "OOS Net R -0.76R <= 0",
+        "OOS Max DD 14.08R > 6.00R",
+        "Regime floor failed (TREND -2.48R / CHOP +1.72R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 87.4,
+        "oos_virtual_delta_usd": -12.6,
+        "oos_virtual_delta_pct": -12.6,
+        "oos_max_dd_usd": 37.43,
+        "is_virtual_equity_usd": 103.88
+      },
+      "oos_metrics": {
+        "trades": 40,
+        "wins": 15,
+        "losses": 25,
+        "harvests": 3,
+        "win_rate_pct": 37.5,
+        "profit_factor": 0.97,
+        "net_r": -0.76,
+        "max_drawdown_r": 14.08,
+        "trend_net_r": -2.48,
+        "chop_net_r": 1.72,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (+6.57R / 19T)"
+      },
+      "is_metrics": {
+        "trades": 31,
+        "win_rate_pct": 45.2,
+        "profit_factor": 1.32,
+        "net_r": 5.19,
+        "max_drawdown_r": 4.0
+      },
+      "rank": 21
+    },
+    {
+      "candidate_id": "BTCUSDm_MULTI_SQUEEZE_BRK_LONDON_NY_RR25_STAG",
+      "symbol": "BTCUSDm",
+      "category": "MULTI_STRATEGY",
+      "family": "VOLATILITY_SQUEEZE_BREAKOUT",
+      "rules_summary": "6-bar ATR compression -> >=1.3x ATR expansion breakout | LONDON_NY GST | RR 2.5 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 14 < 20",
+        "OOS WR 38.5% < 40.0%",
+        "OOS PF 0.79 < 1.30",
+        "OOS Net R -1.66R <= 0",
+        "Regime floor failed (TREND -3.41R / CHOP +1.75R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 88.52,
+        "oos_virtual_delta_usd": -11.48,
+        "oos_virtual_delta_pct": -11.48,
+        "oos_max_dd_usd": 18.88,
+        "is_virtual_equity_usd": 87.86
+      },
+      "oos_metrics": {
+        "trades": 14,
+        "wins": 5,
+        "losses": 8,
+        "harvests": 3,
+        "win_rate_pct": 38.5,
+        "profit_factor": 0.79,
+        "net_r": -1.66,
+        "max_drawdown_r": 5.66,
+        "trend_net_r": -3.41,
+        "chop_net_r": 1.75,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+1.50R / 2T)"
+      },
+      "is_metrics": {
+        "trades": 11,
+        "win_rate_pct": 12.5,
+        "profit_factor": 0.41,
+        "net_r": -3.81,
+        "max_drawdown_r": 5.31
+      },
+      "rank": 22
+    },
+    {
+      "candidate_id": "USTECm_MULTI_ORB_RETEST_RR20_STAG",
+      "symbol": "USTECm",
+      "category": "MULTI_STRATEGY",
+      "family": "SESSION_ORB_RETEST",
+      "rules_summary": "London (12:00 GST) & NY (17:30 GST) 30m ORB + M5 retest displacement | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 18 < 20",
+        "OOS WR 33.3% < 40.0%",
+        "OOS PF 0.86 < 1.30",
+        "OOS Net R -1.71R <= 0",
+        "Regime floor failed (TREND +4.00R / CHOP -5.71R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 94.47,
+        "oos_virtual_delta_usd": -5.53,
+        "oos_virtual_delta_pct": -5.53,
+        "oos_max_dd_usd": 16.85,
+        "is_virtual_equity_usd": 86.98
+      },
+      "oos_metrics": {
+        "trades": 18,
+        "wins": 6,
+        "losses": 12,
+        "harvests": 1,
+        "win_rate_pct": 33.3,
+        "profit_factor": 0.86,
+        "net_r": -1.71,
+        "max_drawdown_r": 5.71,
+        "trend_net_r": 4.0,
+        "chop_net_r": -5.71,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+1.29R / 6T)"
+      },
+      "is_metrics": {
+        "trades": 14,
+        "win_rate_pct": 21.4,
+        "profit_factor": 0.55,
+        "net_r": -5.0,
+        "max_drawdown_r": 7.0
+      },
+      "rank": 23
+    },
+    {
+      "candidate_id": "BTCUSDm_CAND_EMA12_NY_ONLY_RR20_STAG",
+      "symbol": "BTCUSDm",
+      "category": "EMA_PULLBACK_QUEUE",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "rules_summary": "H1+M15 EMA12/200 + M5 EMA12 pullback >=50% displacement | NY_ONLY GST | SL>=1.4 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS PF 0.84 < 1.30",
+        "OOS Net R -2.08R <= 0",
+        "OOS Max DD 7.42R > 6.00R",
+        "Regime floor failed (TREND +2.57R / CHOP -4.65R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 101.95,
+        "oos_virtual_delta_usd": 1.95,
+        "oos_virtual_delta_pct": 1.95,
+        "oos_max_dd_usd": 12.87,
+        "is_virtual_equity_usd": 110.38
+      },
+      "oos_metrics": {
+        "trades": 22,
+        "wins": 9,
+        "losses": 13,
+        "harvests": 4,
+        "win_rate_pct": 40.9,
+        "profit_factor": 0.84,
+        "net_r": -2.08,
+        "max_drawdown_r": 7.42,
+        "trend_net_r": 2.57,
+        "chop_net_r": -4.65,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+0.01R / 15T)"
+      },
+      "is_metrics": {
+        "trades": 13,
+        "win_rate_pct": 53.8,
+        "profit_factor": 1.81,
+        "net_r": 4.88,
+        "max_drawdown_r": 2.0
+      },
+      "rank": 24
+    },
+    {
+      "candidate_id": "XAUUSDm_MULTI_CHOP_REV_LONDON_NY_RR20_STAG",
+      "symbol": "XAUUSDm",
+      "category": "MULTI_STRATEGY",
+      "family": "CHOP_SWEEP_MEAN_REVERSION",
+      "rules_summary": "18-bar swing sweep + >=48% rejection wick fade | LONDON_NY GST | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS WR 38.1% < 40.0%",
+        "OOS PF 0.86 < 1.30",
+        "OOS Net R -3.66R <= 0",
+        "OOS Max DD 9.09R > 6.00R",
+        "Regime floor failed (TREND -3.61R / CHOP -0.05R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 65.73,
+        "oos_virtual_delta_usd": -34.27,
+        "oos_virtual_delta_pct": -34.27,
+        "oos_max_dd_usd": 71.93,
+        "is_virtual_equity_usd": 58.99
+      },
+      "oos_metrics": {
+        "trades": 42,
+        "wins": 16,
+        "losses": 26,
+        "harvests": 6,
+        "win_rate_pct": 38.1,
+        "profit_factor": 0.86,
+        "net_r": -3.66,
+        "max_drawdown_r": 9.09,
+        "trend_net_r": -3.61,
+        "chop_net_r": -0.05,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (+5.12R / 22T)"
+      },
+      "is_metrics": {
+        "trades": 43,
+        "win_rate_pct": 41.9,
+        "profit_factor": 0.96,
+        "net_r": -1.12,
+        "max_drawdown_r": 8.26
+      },
+      "rank": 25
+    },
+    {
+      "candidate_id": "XAUUSDm_SCALP_EMA9_21_NY_ONLY_RR20_STAG",
+      "symbol": "XAUUSDm",
+      "category": "EMA_SCALPING",
+      "family": "EMA9_21_MOMENTUM_SCALP",
+      "rules_summary": "H1 EMA20/50 trend + M5 EMA9/21 aligned pullback scalp | NY_ONLY GST | SL>=1.25 ATR | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 14 < 20",
+        "OOS WR 35.7% < 40.0%",
+        "OOS PF 0.54 < 1.30",
+        "OOS Net R -4.18R <= 0",
+        "OOS Max DD 7.69R > 6.00R",
+        "Regime floor failed (TREND +0.54R / CHOP -4.72R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 62.75,
+        "oos_virtual_delta_usd": -37.25,
+        "oos_virtual_delta_pct": -37.25,
+        "oos_max_dd_usd": 65.68,
+        "is_virtual_equity_usd": 148.36
+      },
+      "oos_metrics": {
+        "trades": 14,
+        "wins": 5,
+        "losses": 9,
+        "harvests": 3,
+        "win_rate_pct": 35.7,
+        "profit_factor": 0.54,
+        "net_r": -4.18,
+        "max_drawdown_r": 7.69,
+        "trend_net_r": 0.54,
+        "chop_net_r": -4.72,
+        "best_session_gst": "NY_AFTERNOON_GST (20:30-00:59) (+0.28R / 4T)"
+      },
+      "is_metrics": {
+        "trades": 15,
+        "win_rate_pct": 46.7,
+        "profit_factor": 1.75,
+        "net_r": 6.0,
+        "max_drawdown_r": 2.0
+      },
+      "rank": 26
+    },
+    {
+      "candidate_id": "XAUUSDm_MULTI_ORB_RETEST_RR20_STAG",
+      "symbol": "XAUUSDm",
+      "category": "MULTI_STRATEGY",
+      "family": "SESSION_ORB_RETEST",
+      "rules_summary": "London (12:00 GST) & NY (17:30 GST) 30m ORB + M5 retest displacement | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS trades 16 < 20",
+        "OOS WR 18.8% < 40.0%",
+        "OOS PF 0.46 < 1.30",
+        "OOS Net R -7.00R <= 0",
+        "OOS Max DD 12.00R > 6.00R",
+        "Regime floor failed (TREND -2.00R / CHOP -5.00R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 200.0,
+        "spread_px": 0.2,
+        "slippage_px": 0.04,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 49.69,
+        "oos_virtual_delta_usd": -50.31,
+        "oos_virtual_delta_pct": -50.31,
+        "oos_max_dd_usd": 85.38,
+        "is_virtual_equity_usd": 108.46
+      },
+      "oos_metrics": {
+        "trades": 16,
+        "wins": 3,
+        "losses": 13,
+        "harvests": 0,
+        "win_rate_pct": 18.8,
+        "profit_factor": 0.46,
+        "net_r": -7.0,
+        "max_drawdown_r": 12.0,
+        "trend_net_r": -2.0,
+        "chop_net_r": -5.0,
+        "best_session_gst": "LONDON_GST (12:00-17:29) (-1.00R / 7T)"
+      },
+      "is_metrics": {
+        "trades": 10,
+        "win_rate_pct": 40.0,
+        "profit_factor": 1.33,
+        "net_r": 2.0,
+        "max_drawdown_r": 3.0
+      },
+      "rank": 27
+    },
+    {
+      "candidate_id": "BTCUSDm_SCALP_EMA12_200_M5_NY_ONLY_RR15_HOLD",
+      "symbol": "BTCUSDm",
+      "category": "EMA_SCALPING",
+      "family": "EMA12_200_SCALP_M5",
+      "rules_summary": "H1 EMA20/50 + M5 EMA12/200 fast scalp >=52% body | NY_ONLY GST | SL>=1.2 ATR | RR 1.5",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS WR 29.2% < 40.0%",
+        "OOS PF 0.56 < 1.30",
+        "OOS Net R -7.48R <= 0",
+        "OOS Max DD 11.00R > 6.00R",
+        "Regime floor failed (TREND -1.98R / CHOP -5.50R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 82.77,
+        "oos_virtual_delta_usd": -17.23,
+        "oos_virtual_delta_pct": -17.23,
+        "oos_max_dd_usd": 26.19,
+        "is_virtual_equity_usd": 93.27
+      },
+      "oos_metrics": {
+        "trades": 24,
+        "wins": 7,
+        "losses": 17,
+        "harvests": 0,
+        "win_rate_pct": 29.2,
+        "profit_factor": 0.56,
+        "net_r": -7.48,
+        "max_drawdown_r": 11.0,
+        "trend_net_r": -1.98,
+        "chop_net_r": -5.5,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (-0.48R / 12T)"
+      },
+      "is_metrics": {
+        "trades": 18,
+        "win_rate_pct": 38.9,
+        "profit_factor": 0.95,
+        "net_r": -0.5,
+        "max_drawdown_r": 4.5
+      },
+      "rank": 28
+    },
+    {
+      "candidate_id": "BTCUSDm_MULTI_CHOP_REV_LONDON_NY_RR20_STAG",
+      "symbol": "BTCUSDm",
+      "category": "MULTI_STRATEGY",
+      "family": "CHOP_SWEEP_MEAN_REVERSION",
+      "rules_summary": "18-bar swing sweep + >=48% rejection wick fade | LONDON_NY GST | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS WR 28.9% < 40.0%",
+        "OOS PF 0.70 < 1.30",
+        "OOS Net R -9.54R <= 0",
+        "OOS Max DD 16.54R > 6.00R",
+        "Regime floor failed (TREND -3.76R / CHOP -5.79R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 640.0,
+        "spread_px": 6.4,
+        "slippage_px": 1.28,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.01,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 88.9,
+        "oos_virtual_delta_usd": -11.1,
+        "oos_virtual_delta_pct": -11.1,
+        "oos_max_dd_usd": 25.46,
+        "is_virtual_equity_usd": 84.52
+      },
+      "oos_metrics": {
+        "trades": 45,
+        "wins": 13,
+        "losses": 32,
+        "harvests": 2,
+        "win_rate_pct": 28.9,
+        "profit_factor": 0.7,
+        "net_r": -9.54,
+        "max_drawdown_r": 16.54,
+        "trend_net_r": -3.76,
+        "chop_net_r": -5.79,
+        "best_session_gst": "NY_AFTERNOON_GST (20:30-00:59) (-1.00R / 10T)"
+      },
+      "is_metrics": {
+        "trades": 34,
+        "win_rate_pct": 26.5,
+        "profit_factor": 0.72,
+        "net_r": -7.0,
+        "max_drawdown_r": 10.0
+      },
+      "rank": 29
+    },
+    {
+      "candidate_id": "USTECm_MULTI_CHOP_REV_LONDON_NY_RR20_STAG",
+      "symbol": "USTECm",
+      "category": "MULTI_STRATEGY",
+      "family": "CHOP_SWEEP_MEAN_REVERSION",
+      "rules_summary": "18-bar swing sweep + >=48% rejection wick fade | LONDON_NY GST | RR 2.0 | Stagnation Harvest ON",
+      "uses_scoring_system": false,
+      "live_or_demo_execution_enabled": false,
+      "auto_promotion_enabled": false,
+      "ui_badge": "SHADOW_ONLY",
+      "promotion_gate_passed": false,
+      "failed_checks": [
+        "OOS WR 26.8% < 40.0%",
+        "OOS PF 0.59 < 1.30",
+        "OOS Net R -12.31R <= 0",
+        "OOS Max DD 15.31R > 6.00R",
+        "Regime floor failed (TREND -7.13R / CHOP -5.18R)"
+      ],
+      "cost_model": {
+        "avg_spread_points": 90.0,
+        "spread_px": 0.9,
+        "slippage_px": 0.18,
+        "tie_break": "WORST_CASE_SL_FIRST"
+      },
+      "virtual_shadow_account": {
+        "starting_balance_usd": 100.0,
+        "fixed_lot": 0.05,
+        "mixed_into_account_b": false,
+        "oos_virtual_equity_usd": 79.66,
+        "oos_virtual_delta_usd": -20.34,
+        "oos_virtual_delta_pct": -20.34,
+        "oos_max_dd_usd": 32.74,
+        "is_virtual_equity_usd": 98.28
+      },
+      "oos_metrics": {
+        "trades": 41,
+        "wins": 11,
+        "losses": 30,
+        "harvests": 3,
+        "win_rate_pct": 26.8,
+        "profit_factor": 0.59,
+        "net_r": -12.31,
+        "max_drawdown_r": 15.31,
+        "trend_net_r": -7.13,
+        "chop_net_r": -5.18,
+        "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+0.00R / 12T)"
+      },
+      "is_metrics": {
+        "trades": 31,
+        "win_rate_pct": 41.9,
+        "profit_factor": 0.98,
+        "net_r": -0.33,
+        "max_drawdown_r": 5.37
+      },
+      "rank": 30
+    }
+  ]
+}

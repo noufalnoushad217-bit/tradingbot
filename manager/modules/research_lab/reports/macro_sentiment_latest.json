@@ -1,0 +1,60 @@
+{
+  "generated_at_utc": "2026-12-25T06:45:59+00:00",
+  "sources": [
+    "MT5 DXYm (US Dollar Index)",
+    "MT5 USTECm (US100 / Nasdaq) & US500m",
+    "MT5 XAUUSDm Session Volatility Baseline",
+    "Local Economic Calendar (news_calendar_feed.json)"
+  ],
+  "dxy": {
+    "symbol": "DXYm",
+    "available": true,
+    "price": 106.111,
+    "h1_change_pct": 0.021,
+    "d1_change_pct": -0.213,
+    "trend": "BEARISH"
+  },
+  "us100": {
+    "symbol": "USTECm",
+    "available": true,
+    "price": 28028.65,
+    "h1_change_pct": -0.206,
+    "d1_change_pct": 1.305,
+    "trend": "BULLISH"
+  },
+  "us500": {
+    "symbol": "US500m",
+    "available": true,
+    "price": 7440.64,
+    "h1_change_pct": 0.049,
+    "d1_change_pct": 1.365,
+    "trend": "BULLISH"
+  },
+  "xau": {
+    "symbol": "XAUUSDm",
+    "available": true,
+    "price": 3629.923,
+    "h1_change_pct": -0.087,
+    "d1_change_pct": 1.092,
+    "trend": "BULLISH"
+  },
+  "correlations": {
+    "dxy_vs_xau_h1_48": -0.362,
+    "us100_vs_xau_h1_48": 0.828
+  },
+  "risk_sentiment": "RISK_ON",
+  "gold_macro_tailwind": "GOLD_TAILWIND (USD Weak)",
+  "gold_session_volatility": {
+    "symbol": "XAUUSDm",
+    "current_session_utc": "ASIA",
+    "avg_m5_tr_by_session": {
+      "ASIA": 3.733,
+      "LONDON": 3.019,
+      "NEW_YORK": 3.986,
+      "OFF_HOURS": 2.549
+    },
+    "recent_m5_tr": 4.255,
+    "session_vol_ratio": 1.14,
+    "volatility_regime": "NORMAL"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "demo_only": true,
+  "password_storage": "MT5_TERMINAL_OR_LOCAL_ENV_ONLY_NEVER_HARDCODED",
+  "account_a_legacy_readonly": {
+    "label": "Account A · Legacy Demo (Read-Only Monitor)",
+    "login": 472599021,
+    "server": "Exness-MT5Trial16",
+    "role": "LEGACY_READ_ONLY_MONITOR",
+    "allow_execution": false,
+    "allow_modify_or_close": false,
+    "last_verified_snapshot": {
+      "snapshot_at_utc": "2026-12-18T14:39:32Z",
+      "trade_mode": 0,
+      "currency": "USD",
+      "balance": 10004983258.42,
+      "equity": 10006306078.42,
+      "floating_profit": 1322820.0,
+      "open_positions_count": 1,
+      "unmanaged_positions": [
+        {
+          "ticket": 2311439199,
+          "symbol": "XAUUSDm",
+          "side": "BUY",
+          "magic": 0,
+          "volume": 200.0,
+          "price_open": 3568.659,
+          "price_current": 3634.8,
+          "profit": 1322820.0,
+          "opened_gst": "2026-11-26 15:56 GST",
+          "note": "Unmanaged legacy position (read-only; do NOT close or modify)"
+        }
+      ]
+    }
+  },
+  "account_b_primary_target": {
+    "label": "Account B · New Primary Demo Target",
+    "login": 473214462,
+    "server": "Exness-MT5Trial16",
+    "role": "PRIMARY_DEMO_TARGET",
+    "allow_execution": true,
+    "routed_engines": [
+      "AMD_SMC (270001)",
+      "SR_SHIFT (270002)",
+      "EMA_PULL12 (270003)",
+      "TG_SIGNAL (270004)"
+    ],
+    "required_symbols": [
+      "XAUUSDm",
+      "BTCUSDm"
+    ]
+  }
+}

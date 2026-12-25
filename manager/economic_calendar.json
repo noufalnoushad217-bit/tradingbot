@@ -1,0 +1,22 @@
+{
+  "timezone_display": "Oman GST (UTC+4)",
+  "updated_at_utc": "2026-12-15T02:55:00Z",
+  "note": "Editable local economic calendar for Research Lab & Lab HQ. Forecast/Actual values are never fabricated; update from your broker or BLS release.",
+  "events": [
+    {
+      "id": "US_PPI_2026_12_15",
+      "date_utc": "2026-12-15",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "currency": "USD",
+      "title": "US Producer Price Index (PPI m/m & Core PPI m/m)",
+      "impact": "HIGH",
+      "affected_symbols": ["XAUUSDm", "BTCUSDm"],
+      "forecast": "Check live calendar",
+      "previous": "Check live calendar",
+      "actual": "Pending release",
+      "pre_news_risk_note": "Expect spread widening and liquidity sweeps around PDH/PDL and H4/H1 S/R zones 15–30 minutes before 17:30 Oman GST. Keep strict 0.01 Demo lot and 4/day per-engine cap.",
+      "post_news_risk_note": "Wait for M5/M15 candle close after the initial 17:30 GST spike to confirm real displacement direction before trusting breakout continuation. TG_SIGNAL news-time signals remain enabled in DEMO_ONLY mode."
+    }
+  ]
+}

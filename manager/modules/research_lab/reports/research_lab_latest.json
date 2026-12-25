@@ -1,0 +1,2756 @@
+{
+  "module": "RESEARCH_COORDINATOR",
+  "lab": "Deep Research Lab",
+  "status": "completed_with_gaps",
+  "research_completed": false,
+  "command": "Run all research",
+  "symbol": "XAUUSDm",
+  "modules_requested": 8,
+  "modules_with_completed_research": [],
+  "modules_with_data_gaps_or_errors": [
+    "smc_research",
+    "strategy_research"
+  ],
+  "modules_with_cautions_or_partial_results": [
+    "amd_research",
+    "pattern_discovery",
+    "risk_research",
+    "backtest_analysis",
+    "news_research",
+    "market_regime"
+  ],
+  "modules_with_evaluator_blockers": [
+    "smc_research"
+  ],
+  "modules_with_evaluator_cautions": [
+    "amd_research",
+    "pattern_discovery",
+    "risk_research",
+    "strategy_research",
+    "backtest_analysis",
+    "news_research",
+    "market_regime"
+  ],
+  "reports": {
+    "data_ingestion": {
+      "module": "DATA_INGESTION",
+      "status": "inventory_completed",
+      "research_completed": false,
+      "files_found": 33,
+      "files": [
+        {
+          "path": "manager\\agent_training_ui\\Trading_System_Dashboard_Modular_Starter (1)\\Trading_System_Dashboard\\dashboard\\static\\hq\\regime_router_latest.json",
+          "extension": ".json",
+          "size_bytes": 3459
+        },
+        {
+          "path": "manager\\agent_training_ui\\Trading_System_Dashboard_Modular_Starter (1)\\Trading_System_Dashboard\\dashboard\\static\\manifest.json",
+          "extension": ".json",
+          "size_bytes": 611
+        },
+        {
+          "path": "manager\\backtest_trades.csv",
+          "extension": ".csv",
+          "size_bytes": 94842
+        },
+        {
+          "path": "manager\\demo_accounts_config.json",
+          "extension": ".json",
+          "size_bytes": 1473
+        },
+        {
+          "path": "manager\\demo_runner_amd_smc_status.json",
+          "extension": ".json",
+          "size_bytes": 918
+        },
+        {
+          "path": "manager\\demo_runner_ema_pull12_status.json",
+          "extension": ".json",
+          "size_bytes": 921
+        },
+        {
+          "path": "manager\\demo_runner_protection_status.json",
+          "extension": ".json",
+          "size_bytes": 626
+        },
+        {
+          "path": "manager\\demo_runner_status.json",
+          "extension": ".json",
+          "size_bytes": 2013
+        },
+        {
+          "path": "manager\\economic_calendar.json",
+          "extension": ".json",
+          "size_bytes": 1132
+        },
+        {
+          "path": "manager\\engine_backtest_queue_dec25_jan04.json",
+          "extension": ".json",
+          "size_bytes": 2746
+        },
+        {
+          "path": "manager\\evaluation_batch_dec28_jan04.json",
+          "extension": ".json",
+          "size_bytes": 3362
+        },
+        {
+          "path": "manager\\exposure_limits.json",
+          "extension": ".json",
+          "size_bytes": 253
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\briefing_knowledge_latest.json",
+          "extension": ".json",
+          "size_bytes": 13810
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\coordinator_run_20261029T173628_816825Z.json",
+          "extension": ".json",
+          "size_bytes": 83
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\daily_refresh_status.json",
+          "extension": ".json",
+          "size_bytes": 499
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\external_market_intel.json",
+          "extension": ".json",
+          "size_bytes": 5595
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\macro_sentiment_latest.json",
+          "extension": ".json",
+          "size_bytes": 1469
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\news_bias_predictions.json",
+          "extension": ".json",
+          "size_bytes": 5747
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\regime_router_latest.json",
+          "extension": ".json",
+          "size_bytes": 3459
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\research_backtest_leaderboard.json",
+          "extension": ".json",
+          "size_bytes": 53714
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\research_lab_candidates.json",
+          "extension": ".json",
+          "size_bytes": 234811
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\research_lab_latest.json",
+          "extension": ".json",
+          "size_bytes": 104171
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\ustec_shadow_backtest_latest.json",
+          "extension": ".json",
+          "size_bytes": 5711
+        },
+        {
+          "path": "manager\\modules\\research_lab\\reports\\ustec_shadow_backtest_trades.csv",
+          "extension": ".csv",
+          "size_bytes": 37162
+        },
+        {
+          "path": "manager\\news_calendar_feed.json",
+          "extension": ".json",
+          "size_bytes": 2711
+        },
+        {
+          "path": "manager\\research_backtest_leaderboard.json",
+          "extension": ".json",
+          "size_bytes": 53714
+        },
+        {
+          "path": "manager\\research_lab_candidates.json",
+          "extension": ".json",
+          "size_bytes": 234811
+        },
+        {
+          "path": "manager\\research_lab_proposals.json",
+          "extension": ".json",
+          "size_bytes": 17474
+        },
+        {
+          "path": "manager\\stagnation_guard_status.json",
+          "extension": ".json",
+          "size_bytes": 1389
+        },
+        {
+          "path": "manager\\tg_signal_state.json",
+          "extension": ".json",
+          "size_bytes": 9571
+        },
+        {
+          "path": "manager\\tg_signal_status.json",
+          "extension": ".json",
+          "size_bytes": 1895
+        },
+        {
+          "path": "manager\\thermal_status.json",
+          "extension": ".json",
+          "size_bytes": 702
+        },
+        {
+          "path": "manager\\watchdog_status.json",
+          "extension": ".json",
+          "size_bytes": 2740
+        }
+      ],
+      "message": "Inventory completed. File contents and data quality must be validated before research use.",
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "live_trading_approved": false,
+      "command": "inventory existing research data",
+      "strategy_changed": false,
+      "backtest_rerun": false
+    },
+    "amd_research": {
+      "module": "AMD_RESEARCH",
+      "status": "completed",
+      "research_completed": true,
+      "source": "manager\\backtest_trades.csv",
+      "command": "analyze existing AMD backtest results",
+      "strategy": "AMD",
+      "trade_records": 388,
+      "resolved_trades": 385,
+      "unresolved_or_other_outcomes": 3,
+      "wins": 138,
+      "losses": 247,
+      "breakeven": 0,
+      "win_rate_pct": 35.84,
+      "win_rate_tp_sl_only_pct": 35.84,
+      "outcome_counts": {
+        "SL": 247,
+        "TP": 138,
+        "AMBIGUOUS": 3
+      },
+      "unknown_core_rows": 0,
+      "records_with_valid_r": 385,
+      "resolved_records_missing_r": 0,
+      "r_coverage_pct": 100.0,
+      "net_r": -40.0,
+      "average_r": -0.1039,
+      "average_positive_r": 1.5,
+      "average_negative_r": -1.0,
+      "gross_profit_r": 207.0,
+      "gross_loss_r": 247.0,
+      "profit_factor": 0.838,
+      "profit_factor_note": "Calculated from recorded R-multiples.",
+      "max_drawdown_r": 52.5,
+      "drawdown_chronology_reliable": true,
+      "by_symbol": {
+        "UNKNOWN": {
+          "resolved_trades": 385,
+          "records_with_valid_r": 385,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -40.0,
+          "average_r": -0.1039,
+          "average_positive_r": 1.5,
+          "average_negative_r": -1.0,
+          "gross_profit_r": 207.0,
+          "gross_loss_r": 247.0,
+          "profit_factor": 0.838,
+          "profit_factor_note": "Calculated from recorded R-multiples.",
+          "max_drawdown_r": 52.5,
+          "drawdown_chronology_reliable": true,
+          "trade_records": 388,
+          "outcome_counts": {
+            "SL": 247,
+            "TP": 138,
+            "AMBIGUOUS": 3
+          },
+          "wins": 138,
+          "losses": 247,
+          "breakeven": 0,
+          "win_rate_pct": 35.84,
+          "win_rate_tp_sl_only_pct": 35.84
+        }
+      },
+      "by_direction": {
+        "BUY": {
+          "resolved_trades": 203,
+          "records_with_valid_r": 203,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -28.0,
+          "average_r": -0.1379,
+          "average_positive_r": 1.5,
+          "average_negative_r": -1.0,
+          "gross_profit_r": 105.0,
+          "gross_loss_r": 133.0,
+          "profit_factor": 0.789,
+          "profit_factor_note": "Calculated from recorded R-multiples.",
+          "max_drawdown_r": 33.5,
+          "drawdown_chronology_reliable": true,
+          "trade_records": 205,
+          "outcome_counts": {
+            "SL": 133,
+            "TP": 70,
+            "AMBIGUOUS": 2
+          },
+          "wins": 70,
+          "losses": 133,
+          "breakeven": 0,
+          "win_rate_pct": 34.48,
+          "win_rate_tp_sl_only_pct": 34.48
+        },
+        "SELL": {
+          "resolved_trades": 182,
+          "records_with_valid_r": 182,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -12.0,
+          "average_r": -0.0659,
+          "average_positive_r": 1.5,
+          "average_negative_r": -1.0,
+          "gross_profit_r": 102.0,
+          "gross_loss_r": 114.0,
+          "profit_factor": 0.895,
+          "profit_factor_note": "Calculated from recorded R-multiples.",
+          "max_drawdown_r": 25.5,
+          "drawdown_chronology_reliable": true,
+          "trade_records": 183,
+          "outcome_counts": {
+            "TP": 68,
+            "SL": 114,
+            "AMBIGUOUS": 1
+          },
+          "wins": 68,
+          "losses": 114,
+          "breakeven": 0,
+          "win_rate_pct": 37.36,
+          "win_rate_tp_sl_only_pct": 37.36
+        }
+      },
+      "by_confidence": {
+        "70.0": {
+          "resolved_trades": 356,
+          "records_with_valid_r": 356,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -33.5,
+          "average_r": -0.0941,
+          "average_positive_r": 1.5,
+          "average_negative_r": -1.0,
+          "gross_profit_r": 193.5,
+          "gross_loss_r": 227.0,
+          "profit_factor": 0.852,
+          "profit_factor_note": "Calculated from recorded R-multiples.",
+          "max_drawdown_r": 45.5,
+          "drawdown_chronology_reliable": true,
+          "trade_records": 359,
+          "outcome_counts": {
+            "SL": 227,
+            "TP": 129,
+            "AMBIGUOUS": 3
+          },
+          "wins": 129,
+          "losses": 227,
+          "breakeven": 0,
+          "win_rate_pct": 36.24,
+          "win_rate_tp_sl_only_pct": 36.24
+        },
+        "80.0": {
+          "resolved_trades": 29,
+          "records_with_valid_r": 29,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -6.5,
+          "average_r": -0.2241,
+          "average_positive_r": 1.5,
+          "average_negative_r": -1.0,
+          "gross_profit_r": 13.5,
+          "gross_loss_r": 20.0,
+          "profit_factor": 0.675,
+          "profit_factor_note": "Calculated from recorded R-multiples.",
+          "max_drawdown_r": 13.5,
+          "drawdown_chronology_reliable": true,
+          "trade_records": 29,
+          "outcome_counts": {
+            "SL": 20,
+            "TP": 9
+          },
+          "wins": 9,
+          "losses": 20,
+          "breakeven": 0,
+          "win_rate_pct": 31.03,
+          "win_rate_tp_sl_only_pct": 31.03
+        }
+      },
+      "by_month": {
+        "2026-09": {
+          "resolved_trades": 124,
+          "records_with_valid_r": 124,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -14.0,
+          "average_r": -0.1129,
+          "average_positive_r": 1.5,
+          "average_negative_r": -1.0,
+          "gross_profit_r": 66.0,
+          "gross_loss_r": 80.0,
+          "profit_factor": 0.825,
+          "profit_factor_note": "Calculated from recorded R-multiples.",
+          "max_drawdown_r": 24.5,
+          "drawdown_chronology_reliable": true,
+          "trade_records": 126,
+          "outcome_counts": {
+            "SL": 80,
+            "TP": 44,
+            "AMBIGUOUS": 2
+          },
+          "wins": 44,
+          "losses": 80,
+          "breakeven": 0,
+          "win_rate_pct": 35.48,
+          "win_rate_tp_sl_only_pct": 35.48
+        },
+        "2026-10": {
+          "resolved_trades": 261,
+          "records_with_valid_r": 261,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -26.0,
+          "average_r": -0.0996,
+          "average_positive_r": 1.5,
+          "average_negative_r": -1.0,
+          "gross_profit_r": 141.0,
+          "gross_loss_r": 167.0,
+          "profit_factor": 0.844,
+          "profit_factor_note": "Calculated from recorded R-multiples.",
+          "max_drawdown_r": 41.0,
+          "drawdown_chronology_reliable": true,
+          "trade_records": 262,
+          "outcome_counts": {
+            "SL": 167,
+            "TP": 94,
+            "AMBIGUOUS": 1
+          },
+          "wins": 94,
+          "losses": 167,
+          "breakeven": 0,
+          "win_rate_pct": 36.02,
+          "win_rate_tp_sl_only_pct": 36.02
+        }
+      },
+      "data_quality": {
+        "records_missing_timestamp": 0,
+        "r_multiple_column_available": true,
+        "timestamp_columns_available": true,
+        "costs_included": false
+      },
+      "costs_included": false,
+      "backtest_rerun": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "research_only": true,
+      "notes": [
+        "Only existing AMD records were analyzed.",
+        "TP, SL, and BE (breakeven) are treated as resolved outcomes; TP/SL-only win rate is also reported.",
+        "Missing R-multiples are not estimated or fabricated.",
+        "Costs and slippage are not included unless already reflected in recorded R.",
+        "Subgroup results are descriptive and may be affected by small samples.",
+        "Historical results do not guarantee future performance."
+      ],
+      "live_trading_approved": false,
+      "message": ""
+    },
+    "smc_research": {
+      "module": "SMC_RESEARCH",
+      "status": "completed_with_gaps",
+      "research_completed": true,
+      "message": "Existing SMC records and saved threshold experiments were reviewed.",
+      "backtest_rerun": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "command": "summarize existing SMC research results",
+      "existing_csv_analysis": {
+        "source": "manager\\backtest_trades.csv",
+        "file_available": true,
+        "total_records": 388,
+        "strategy_counts": {
+          "AMD": 388
+        },
+        "smc_records": 0,
+        "smc_outcomes": {},
+        "smc_valid_r_records": 0,
+        "smc_net_r": null,
+        "smc_average_r": null,
+        "costs_included": false,
+        "smc_r_records_missing_or_invalid": 0,
+        "r_multiple_column_available": true,
+        "interpretation": "No SMC trade records exist in this CSV. This dataset cannot establish SMC performance."
+      },
+      "previous_threshold_experiments": {
+        "dataset": "XAUUSDm M5, 5000 candles",
+        "results": [
+          {
+            "threshold": 30,
+            "trade_records": 501,
+            "tp": 153,
+            "sl": 345,
+            "ambiguous": 0,
+            "unresolved": 3,
+            "win_rate_pct": 30.72,
+            "net_r": -39.0,
+            "average_r": -0.078,
+            "evidence_type": "previously_saved_result",
+            "interpretation": "Negative recorded net R; not profitable in this sample."
+          },
+          {
+            "threshold": 40,
+            "trade_records": 151,
+            "tp": 45,
+            "sl": 104,
+            "ambiguous": 0,
+            "unresolved": 2,
+            "win_rate_pct": 30.2,
+            "net_r": -14.0,
+            "average_r": -0.094,
+            "evidence_type": "previously_saved_result",
+            "interpretation": "Negative recorded net R; not profitable in this sample."
+          },
+          {
+            "threshold": 50,
+            "trade_records": 144,
+            "tp": 42,
+            "sl": 101,
+            "ambiguous": 0,
+            "unresolved": 1,
+            "win_rate_pct": 29.37,
+            "net_r": -17.0,
+            "average_r": -0.119,
+            "evidence_type": "previously_saved_result",
+            "interpretation": "Negative recorded net R; not profitable in this sample."
+          },
+          {
+            "threshold": 60,
+            "trade_records": 0,
+            "tp": 0,
+            "sl": 0,
+            "ambiguous": 0,
+            "unresolved": 0,
+            "win_rate_pct": null,
+            "net_r": null,
+            "average_r": null,
+            "evidence_type": "previously_saved_result",
+            "interpretation": "No trades were recorded; performance is not assessable. Do not interpret this as a profitable zero drawdown result."
+          }
+        ],
+        "new_backtest_run": false,
+        "costs_included": false
+      },
+      "previous_stability_analysis": {
+        "results": [
+          {
+            "threshold": 30,
+            "period_1_net_r": -18.0,
+            "period_2_net_r": -19.0,
+            "period_3_net_r": -6.0
+          },
+          {
+            "threshold": 40,
+            "period_1_net_r": -8.0,
+            "period_2_net_r": -9.0,
+            "period_3_net_r": 2.0
+          },
+          {
+            "threshold": 50,
+            "period_1_net_r": -11.0,
+            "period_2_net_r": -9.0,
+            "period_3_net_r": 2.0
+          },
+          {
+            "threshold": 60,
+            "period_1_net_r": 0.0,
+            "period_2_net_r": 0.0,
+            "period_3_net_r": 0.0
+          }
+        ],
+        "independent_out_of_sample": false,
+        "interpretation": "Threshold 30 was negative in all three periods. Thresholds 40 and 50 were negative in the first two periods and positive in the third. These are splits of the same historical dataset, not independent OOS proof."
+      },
+      "conclusion": "None of the tested thresholds showed consistently positive results across all three recorded periods. Do not change the production SMC threshold based on these results alone.",
+      "limitations": [
+        "Threshold experiments are historical results, not newly run tests.",
+        "Threshold experiments used the same historical dataset and are not independent out-of-sample evidence.",
+        "Trading costs and slippage were not included in the saved threshold results.",
+        "Historical performance does not guarantee future results.",
+        "No production threshold or SMC strategy rule is changed by this module."
+      ],
+      "live_trading_approved": false
+    },
+    "pattern_discovery": {
+      "module": "PATTERN_DISCOVERY",
+      "module_version": "2.0.0",
+      "status": "completed",
+      "research_completed": true,
+      "command": "analyze existing trade patterns",
+      "source": "manager\\backtest_trades.csv",
+      "records_analyzed": 388,
+      "invalid_outcome_rows": 0,
+      "strategy_counts": {
+        "records": 388,
+        "tp": 138,
+        "sl": 247,
+        "ambiguous": 3,
+        "open": 0,
+        "unknown_outcomes": 0,
+        "resolved_trades": 385,
+        "win_rate_pct": 35.84,
+        "valid_r_trades": 385,
+        "net_r": -40.0,
+        "average_r": -0.1039,
+        "r_coverage_pct": 100.0,
+        "sample_warning": null,
+        "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+      },
+      "grouped_patterns": {
+        "strategy": {
+          "AMD": {
+            "records": 388,
+            "tp": 138,
+            "sl": 247,
+            "ambiguous": 3,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 385,
+            "win_rate_pct": 35.84,
+            "valid_r_trades": 385,
+            "net_r": -40.0,
+            "average_r": -0.1039,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          }
+        },
+        "direction": {
+          "BUY": {
+            "records": 205,
+            "tp": 70,
+            "sl": 133,
+            "ambiguous": 2,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 203,
+            "win_rate_pct": 34.48,
+            "valid_r_trades": 203,
+            "net_r": -28.0,
+            "average_r": -0.1379,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "SELL": {
+            "records": 183,
+            "tp": 68,
+            "sl": 114,
+            "ambiguous": 1,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 182,
+            "win_rate_pct": 37.36,
+            "valid_r_trades": 182,
+            "net_r": -12.0,
+            "average_r": -0.0659,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          }
+        },
+        "confidence_band": {
+          "60-79": {
+            "records": 359,
+            "tp": 129,
+            "sl": 227,
+            "ambiguous": 3,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 356,
+            "win_rate_pct": 36.24,
+            "valid_r_trades": 356,
+            "net_r": -33.5,
+            "average_r": -0.0941,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "80-100": {
+            "records": 29,
+            "tp": 9,
+            "sl": 20,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 29,
+            "win_rate_pct": 31.03,
+            "valid_r_trades": 29,
+            "net_r": -6.5,
+            "average_r": -0.2241,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          }
+        },
+        "holding_bars": {
+          "0-3": {
+            "records": 203,
+            "tp": 56,
+            "sl": 144,
+            "ambiguous": 3,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 200,
+            "win_rate_pct": 28.0,
+            "valid_r_trades": 200,
+            "net_r": -60.0,
+            "average_r": -0.3,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "16+": {
+            "records": 28,
+            "tp": 14,
+            "sl": 14,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 28,
+            "win_rate_pct": 50.0,
+            "valid_r_trades": 28,
+            "net_r": 7.0,
+            "average_r": 0.25,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "4-8": {
+            "records": 123,
+            "tp": 53,
+            "sl": 70,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 123,
+            "win_rate_pct": 43.09,
+            "valid_r_trades": 123,
+            "net_r": 9.5,
+            "average_r": 0.0772,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "9-15": {
+            "records": 34,
+            "tp": 15,
+            "sl": 19,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 34,
+            "win_rate_pct": 44.12,
+            "valid_r_trades": 34,
+            "net_r": 3.5,
+            "average_r": 0.1029,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          }
+        },
+        "entry_hour_as_recorded": {
+          "00:00": {
+            "records": 21,
+            "tp": 6,
+            "sl": 15,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 21,
+            "win_rate_pct": 28.57,
+            "valid_r_trades": 21,
+            "net_r": -6.0,
+            "average_r": -0.2857,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "01:00": {
+            "records": 26,
+            "tp": 12,
+            "sl": 13,
+            "ambiguous": 1,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 25,
+            "win_rate_pct": 48.0,
+            "valid_r_trades": 25,
+            "net_r": 5.0,
+            "average_r": 0.2,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "02:00": {
+            "records": 13,
+            "tp": 2,
+            "sl": 11,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 13,
+            "win_rate_pct": 15.38,
+            "valid_r_trades": 13,
+            "net_r": -8.0,
+            "average_r": -0.6154,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "03:00": {
+            "records": 11,
+            "tp": 3,
+            "sl": 8,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 11,
+            "win_rate_pct": 27.27,
+            "valid_r_trades": 11,
+            "net_r": -3.5,
+            "average_r": -0.3182,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "04:00": {
+            "records": 17,
+            "tp": 2,
+            "sl": 15,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 17,
+            "win_rate_pct": 11.76,
+            "valid_r_trades": 17,
+            "net_r": -12.0,
+            "average_r": -0.7059,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "05:00": {
+            "records": 21,
+            "tp": 5,
+            "sl": 16,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 21,
+            "win_rate_pct": 23.81,
+            "valid_r_trades": 21,
+            "net_r": -8.5,
+            "average_r": -0.4048,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "06:00": {
+            "records": 14,
+            "tp": 5,
+            "sl": 9,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 14,
+            "win_rate_pct": 35.71,
+            "valid_r_trades": 14,
+            "net_r": -1.5,
+            "average_r": -0.1071,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "07:00": {
+            "records": 17,
+            "tp": 4,
+            "sl": 13,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 17,
+            "win_rate_pct": 23.53,
+            "valid_r_trades": 17,
+            "net_r": -7.0,
+            "average_r": -0.4118,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "08:00": {
+            "records": 21,
+            "tp": 7,
+            "sl": 13,
+            "ambiguous": 1,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 20,
+            "win_rate_pct": 35.0,
+            "valid_r_trades": 20,
+            "net_r": -2.5,
+            "average_r": -0.125,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "09:00": {
+            "records": 20,
+            "tp": 8,
+            "sl": 12,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 20,
+            "win_rate_pct": 40.0,
+            "valid_r_trades": 20,
+            "net_r": 0.0,
+            "average_r": 0.0,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "10:00": {
+            "records": 16,
+            "tp": 7,
+            "sl": 9,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 16,
+            "win_rate_pct": 43.75,
+            "valid_r_trades": 16,
+            "net_r": 1.5,
+            "average_r": 0.0938,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "11:00": {
+            "records": 19,
+            "tp": 7,
+            "sl": 12,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 19,
+            "win_rate_pct": 36.84,
+            "valid_r_trades": 19,
+            "net_r": -1.5,
+            "average_r": -0.0789,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "12:00": {
+            "records": 20,
+            "tp": 12,
+            "sl": 7,
+            "ambiguous": 1,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 19,
+            "win_rate_pct": 63.16,
+            "valid_r_trades": 19,
+            "net_r": 11.0,
+            "average_r": 0.5789,
+            "r_coverage_pct": 100.0,
+            "sample_warning": null,
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "13:00": {
+            "records": 14,
+            "tp": 3,
+            "sl": 11,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 14,
+            "win_rate_pct": 21.43,
+            "valid_r_trades": 14,
+            "net_r": -6.5,
+            "average_r": -0.4643,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "14:00": {
+            "records": 15,
+            "tp": 3,
+            "sl": 12,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 15,
+            "win_rate_pct": 20.0,
+            "valid_r_trades": 15,
+            "net_r": -7.5,
+            "average_r": -0.5,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "15:00": {
+            "records": 19,
+            "tp": 7,
+            "sl": 12,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 19,
+            "win_rate_pct": 36.84,
+            "valid_r_trades": 19,
+            "net_r": -1.5,
+            "average_r": -0.0789,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "16:00": {
+            "records": 10,
+            "tp": 2,
+            "sl": 8,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 10,
+            "win_rate_pct": 20.0,
+            "valid_r_trades": 10,
+            "net_r": -5.0,
+            "average_r": -0.5,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "17:00": {
+            "records": 15,
+            "tp": 6,
+            "sl": 9,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 15,
+            "win_rate_pct": 40.0,
+            "valid_r_trades": 15,
+            "net_r": 0.0,
+            "average_r": 0.0,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "18:00": {
+            "records": 19,
+            "tp": 9,
+            "sl": 10,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 19,
+            "win_rate_pct": 47.37,
+            "valid_r_trades": 19,
+            "net_r": 3.5,
+            "average_r": 0.1842,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "19:00": {
+            "records": 14,
+            "tp": 4,
+            "sl": 10,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 14,
+            "win_rate_pct": 28.57,
+            "valid_r_trades": 14,
+            "net_r": -4.0,
+            "average_r": -0.2857,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "20:00": {
+            "records": 12,
+            "tp": 5,
+            "sl": 7,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 12,
+            "win_rate_pct": 41.67,
+            "valid_r_trades": 12,
+            "net_r": 0.5,
+            "average_r": 0.0417,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "22:00": {
+            "records": 18,
+            "tp": 10,
+            "sl": 8,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 18,
+            "win_rate_pct": 55.56,
+            "valid_r_trades": 18,
+            "net_r": 7.0,
+            "average_r": 0.3889,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          },
+          "23:00": {
+            "records": 16,
+            "tp": 9,
+            "sl": 7,
+            "ambiguous": 0,
+            "open": 0,
+            "unknown_outcomes": 0,
+            "resolved_trades": 16,
+            "win_rate_pct": 56.25,
+            "valid_r_trades": 16,
+            "net_r": 6.5,
+            "average_r": 0.4062,
+            "r_coverage_pct": 100.0,
+            "sample_warning": "Small sample: fewer than 20 records.",
+            "interpretation": "Descriptive historical statistics only; not proof of future profitability."
+          }
+        }
+      },
+      "candidate_observations": [
+        {
+          "dimension": "confidence_band",
+          "group": "60-79",
+          "records": 359,
+          "resolved_trades": 356,
+          "valid_r_trades": 356,
+          "win_rate_pct": 36.24,
+          "net_r": -33.5,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "confidence_band",
+          "group": "80-100",
+          "records": 29,
+          "resolved_trades": 29,
+          "valid_r_trades": 29,
+          "win_rate_pct": 31.03,
+          "net_r": -6.5,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "direction",
+          "group": "BUY",
+          "records": 205,
+          "resolved_trades": 203,
+          "valid_r_trades": 203,
+          "win_rate_pct": 34.48,
+          "net_r": -28.0,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "direction",
+          "group": "SELL",
+          "records": 183,
+          "resolved_trades": 182,
+          "valid_r_trades": 182,
+          "win_rate_pct": 37.36,
+          "net_r": -12.0,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "entry_hour_as_recorded",
+          "group": "01:00",
+          "records": 26,
+          "resolved_trades": 25,
+          "valid_r_trades": 25,
+          "win_rate_pct": 48.0,
+          "net_r": 5.0,
+          "finding_type": "positive_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "entry_hour_as_recorded",
+          "group": "00:00",
+          "records": 21,
+          "resolved_trades": 21,
+          "valid_r_trades": 21,
+          "win_rate_pct": 28.57,
+          "net_r": -6.0,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "entry_hour_as_recorded",
+          "group": "05:00",
+          "records": 21,
+          "resolved_trades": 21,
+          "valid_r_trades": 21,
+          "win_rate_pct": 23.81,
+          "net_r": -8.5,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "entry_hour_as_recorded",
+          "group": "08:00",
+          "records": 21,
+          "resolved_trades": 20,
+          "valid_r_trades": 20,
+          "win_rate_pct": 35.0,
+          "net_r": -2.5,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "entry_hour_as_recorded",
+          "group": "09:00",
+          "records": 20,
+          "resolved_trades": 20,
+          "valid_r_trades": 20,
+          "win_rate_pct": 40.0,
+          "net_r": 0.0,
+          "finding_type": "neutral_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "holding_bars",
+          "group": "0-3",
+          "records": 203,
+          "resolved_trades": 200,
+          "valid_r_trades": 200,
+          "win_rate_pct": 28.0,
+          "net_r": -60.0,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "holding_bars",
+          "group": "4-8",
+          "records": 123,
+          "resolved_trades": 123,
+          "valid_r_trades": 123,
+          "win_rate_pct": 43.09,
+          "net_r": 9.5,
+          "finding_type": "positive_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "holding_bars",
+          "group": "9-15",
+          "records": 34,
+          "resolved_trades": 34,
+          "valid_r_trades": 34,
+          "win_rate_pct": 44.12,
+          "net_r": 3.5,
+          "finding_type": "positive_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "holding_bars",
+          "group": "16+",
+          "records": 28,
+          "resolved_trades": 28,
+          "valid_r_trades": 28,
+          "win_rate_pct": 50.0,
+          "net_r": 7.0,
+          "finding_type": "positive_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        },
+        {
+          "dimension": "strategy",
+          "group": "AMD",
+          "records": 388,
+          "resolved_trades": 385,
+          "valid_r_trades": 385,
+          "win_rate_pct": 35.84,
+          "net_r": -40.0,
+          "finding_type": "negative_historical_group",
+          "interpretation": "Descriptive observation only. This does not establish causation, statistical significance, out-of-sample validity, or a recommended filter."
+        }
+      ],
+      "backtest_rerun": false,
+      "costs_included": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "limitations": [
+        "Findings are descriptive and do not establish causation.",
+        "Small groups are not promoted to candidate observations.",
+        "Candidate observations require complete R coverage.",
+        "Costs and slippage are not inferred when absent from source data.",
+        "Entry-hour labels use the timestamp as recorded in the CSV.",
+        "No out-of-sample validation is performed by this module.",
+        "Historical patterns do not guarantee future performance."
+      ],
+      "live_trading_approved": false,
+      "message": ""
+    },
+    "risk_research": {
+      "module": "RISK_RESEARCH",
+      "status": "completed",
+      "research_completed": true,
+      "message": "Risk metrics calculated from existing recorded trades.",
+      "backtest_rerun": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "command": "analyze recorded trading risk",
+      "source": "manager\\backtest_trades.csv",
+      "overall": {
+        "trade_records": 388,
+        "outcome_counts": {
+          "SL": 247,
+          "TP": 138,
+          "AMBIGUOUS": 3
+        },
+        "resolved_trades": 385,
+        "unresolved_or_other_outcomes": 3,
+        "wins": 138,
+        "losses": 247,
+        "win_rate_pct": 35.84,
+        "records_with_r_multiple": 385,
+        "resolved_records_missing_r": 0,
+        "r_coverage_pct": 100.0,
+        "net_r": -40.0,
+        "average_r": -0.1039,
+        "average_win_r": 1.5,
+        "average_loss_r": -1.0,
+        "profit_factor_r": 0.838,
+        "profit_factor_note": "Calculated from recorded R-values.",
+        "max_drawdown_r": 52.5,
+        "drawdown_chronology_reliable": true,
+        "max_consecutive_losses": 9,
+        "losing_streak_chronology_reliable": true,
+        "average_reward_risk_ratio": 1.5,
+        "average_bars_held": 5.79,
+        "costs_included": false,
+        "limitations": [
+          "R-metrics use recorded values only.",
+          "Drawdown is measured in cumulative R, not account equity.",
+          "Missing R-values are excluded, not treated as zero.",
+          "Drawdown and losing streak require reliable timestamps.",
+          "Reward/risk ratio uses entry, SL and TP prices when available."
+        ]
+      },
+      "by_strategy": {
+        "AMD": {
+          "trade_records": 388,
+          "outcome_counts": {
+            "SL": 247,
+            "TP": 138,
+            "AMBIGUOUS": 3
+          },
+          "resolved_trades": 385,
+          "unresolved_or_other_outcomes": 3,
+          "wins": 138,
+          "losses": 247,
+          "win_rate_pct": 35.84,
+          "records_with_r_multiple": 385,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -40.0,
+          "average_r": -0.1039,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "profit_factor_r": 0.838,
+          "profit_factor_note": "Calculated from recorded R-values.",
+          "max_drawdown_r": 52.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 9,
+          "losing_streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "average_bars_held": 5.79,
+          "costs_included": false,
+          "limitations": [
+            "R-metrics use recorded values only.",
+            "Drawdown is measured in cumulative R, not account equity.",
+            "Missing R-values are excluded, not treated as zero.",
+            "Drawdown and losing streak require reliable timestamps.",
+            "Reward/risk ratio uses entry, SL and TP prices when available."
+          ]
+        }
+      },
+      "data_quality": {
+        "total_csv_rows": 388,
+        "records_with_timestamp": 388,
+        "records_without_timestamp": 0,
+        "r_multiple_column_available": true,
+        "costs_included": false
+      },
+      "notes": [
+        "Historical performance does not guarantee future results.",
+        "Costs and slippage are not included unless reflected in the source values.",
+        "This report is for research, not automatic risk approval."
+      ],
+      "live_trading_approved": false
+    },
+    "strategy_research": {
+      "module": "STRATEGY_RESEARCH",
+      "status": "completed_with_gaps",
+      "research_completed": true,
+      "command": "compare available AMD and SMC results",
+      "source": "manager\\backtest_trades.csv",
+      "total_records": 388,
+      "strategy_counts": {
+        "AMD": 388
+      },
+      "csv_results_by_strategy": {
+        "AMD": {
+          "trade_records": 388,
+          "outcome_counts": {
+            "SL": 247,
+            "TP": 138,
+            "AMBIGUOUS": 3
+          },
+          "resolved_trades": 385,
+          "unresolved_or_unrecognized_trades": 3,
+          "wins": 138,
+          "losses": 247,
+          "win_rate_pct": 35.84,
+          "records_with_r_multiple": 385,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -40.0,
+          "average_r": -0.1039,
+          "gross_profit_r": 207.0,
+          "gross_loss_r": 247.0,
+          "profit_factor_r": 0.838,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "costs_included": false
+        }
+      },
+      "csv_comparison": {
+        "amd_records_available": true,
+        "smc_records_available": false,
+        "direct_comparison_complete": false,
+        "conclusion": "AMD records exist, but SMC records are absent from this CSV. A direct comparison from this CSV is incomplete."
+      },
+      "previous_smc_threshold_research": {
+        "dataset": "XAUUSDm M5, 5000 candles",
+        "source_type": "Previously recorded experiment",
+        "results": [
+          {
+            "threshold": 30,
+            "records": 501,
+            "tp": 153,
+            "sl": 345,
+            "ambiguous": 0,
+            "unresolved": 3,
+            "win_rate_pct": 30.72,
+            "net_r": -39.0,
+            "average_r": -0.078
+          },
+          {
+            "threshold": 40,
+            "records": 151,
+            "tp": 45,
+            "sl": 104,
+            "ambiguous": 0,
+            "unresolved": 2,
+            "win_rate_pct": 30.2,
+            "net_r": -14.0,
+            "average_r": -0.094
+          },
+          {
+            "threshold": 50,
+            "records": 144,
+            "tp": 42,
+            "sl": 101,
+            "ambiguous": 0,
+            "unresolved": 1,
+            "win_rate_pct": 29.37,
+            "net_r": -17.0,
+            "average_r": -0.119
+          },
+          {
+            "threshold": 60,
+            "records": 0,
+            "tp": 0,
+            "sl": 0,
+            "ambiguous": 0,
+            "unresolved": 0,
+            "win_rate_pct": null,
+            "net_r": 0.0,
+            "average_r": null
+          }
+        ],
+        "costs_and_slippage_included": false,
+        "conclusion": "Previously saved SMC threshold experiments with negative net R: [30, 40, 50]. Threshold 60 generated no trades, so its performance cannot be assessed. Costs and slippage were excluded. These findings do not establish that AMD or SMC is superior."
+      },
+      "previous_smc_stability_research": {
+        "dataset": "Same historical research dataset",
+        "source_type": "Previously recorded period splits",
+        "results": [
+          {
+            "threshold": 30,
+            "period_net_r": [
+              -18.0,
+              -19.0,
+              -6.0
+            ]
+          },
+          {
+            "threshold": 40,
+            "period_net_r": [
+              -8.0,
+              -9.0,
+              2.0
+            ]
+          },
+          {
+            "threshold": 50,
+            "period_net_r": [
+              -11.0,
+              -9.0,
+              2.0
+            ]
+          },
+          {
+            "threshold": 60,
+            "period_net_r": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "independent_out_of_sample_test": false,
+        "conclusion": "Period splits are diagnostic evidence, not independent out-of-sample proof. Costs and slippage were excluded."
+      },
+      "overall_comparison": {
+        "direct_same_dataset_comparison_complete": false,
+        "note": "The CSV does not contain both AMD and SMC records. Saved SMC experiments are shown separately and do not replace missing strategy records. A fully comparable AMD-versus-SMC evaluation remains incomplete.",
+        "strategy_superiority_established": false
+      },
+      "backtest_rerun": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "research_only": true,
+      "limitations": [
+        "CSV statistics use existing records only.",
+        "Saved SMC experiments are not newly calculated.",
+        "Saved SMC experiments used XAUUSDm M5 with 5000 candles.",
+        "AMD and SMC comparability has not been independently verified.",
+        "Costs and slippage were excluded from saved research.",
+        "Period splits are not independent out-of-sample validation.",
+        "Historical results do not guarantee future performance."
+      ],
+      "live_trading_approved": false,
+      "message": ""
+    },
+    "backtest_analysis": {
+      "module": "BACKTEST_ANALYSIS",
+      "status": "completed",
+      "research_completed": true,
+      "command": "analyze existing backtest records",
+      "source": "manager\\backtest_trades.csv",
+      "total_records": 388,
+      "invalid_or_unknown_core_labels": 0,
+      "records_missing_timestamp": 0,
+      "resolved_records_missing_r": 0,
+      "overall": {
+        "trade_records": 388,
+        "outcome_counts": {
+          "SL": 247,
+          "TP": 138,
+          "AMBIGUOUS": 3
+        },
+        "resolved_trades": 385,
+        "unresolved_or_other_outcomes": 3,
+        "wins": 138,
+        "losses": 247,
+        "breakeven": 0,
+        "win_rate_pct": 35.84,
+        "win_rate_tp_sl_only_pct": 35.84,
+        "records_with_r_multiple": 385,
+        "resolved_records_missing_r": 0,
+        "r_coverage_pct": 100.0,
+        "net_r": -40.0,
+        "average_r": -0.1039,
+        "average_win_r": 1.5,
+        "average_loss_r": -1.0,
+        "gross_profit_r": 207.0,
+        "gross_loss_r": 247.0,
+        "profit_factor_r": 0.838,
+        "profit_factor_note": "Calculated from recorded positive and negative R.",
+        "max_drawdown_r": 52.5,
+        "drawdown_chronology_reliable": true,
+        "max_consecutive_losses": 9,
+        "streak_chronology_reliable": true,
+        "average_reward_risk_ratio": 1.5,
+        "records_with_reward_risk_ratio": 388,
+        "average_bars_held": 5.79,
+        "records_with_bars_held": 388,
+        "costs_included": false
+      },
+      "by_strategy": {
+        "AMD": {
+          "trade_records": 388,
+          "outcome_counts": {
+            "SL": 247,
+            "TP": 138,
+            "AMBIGUOUS": 3
+          },
+          "resolved_trades": 385,
+          "unresolved_or_other_outcomes": 3,
+          "wins": 138,
+          "losses": 247,
+          "breakeven": 0,
+          "win_rate_pct": 35.84,
+          "win_rate_tp_sl_only_pct": 35.84,
+          "records_with_r_multiple": 385,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -40.0,
+          "average_r": -0.1039,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 207.0,
+          "gross_loss_r": 247.0,
+          "profit_factor_r": 0.838,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 52.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 9,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 388,
+          "average_bars_held": 5.79,
+          "records_with_bars_held": 388,
+          "costs_included": false
+        }
+      },
+      "by_direction": {
+        "BUY": {
+          "trade_records": 205,
+          "outcome_counts": {
+            "SL": 133,
+            "TP": 70,
+            "AMBIGUOUS": 2
+          },
+          "resolved_trades": 203,
+          "unresolved_or_other_outcomes": 2,
+          "wins": 70,
+          "losses": 133,
+          "breakeven": 0,
+          "win_rate_pct": 34.48,
+          "win_rate_tp_sl_only_pct": 34.48,
+          "records_with_r_multiple": 203,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -28.0,
+          "average_r": -0.1379,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 105.0,
+          "gross_loss_r": 133.0,
+          "profit_factor_r": 0.789,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 33.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 11,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 205,
+          "average_bars_held": 6.02,
+          "records_with_bars_held": 205,
+          "costs_included": false
+        },
+        "SELL": {
+          "trade_records": 183,
+          "outcome_counts": {
+            "TP": 68,
+            "SL": 114,
+            "AMBIGUOUS": 1
+          },
+          "resolved_trades": 182,
+          "unresolved_or_other_outcomes": 1,
+          "wins": 68,
+          "losses": 114,
+          "breakeven": 0,
+          "win_rate_pct": 37.36,
+          "win_rate_tp_sl_only_pct": 37.36,
+          "records_with_r_multiple": 182,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -12.0,
+          "average_r": -0.0659,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 102.0,
+          "gross_loss_r": 114.0,
+          "profit_factor_r": 0.895,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 25.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 8,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 183,
+          "average_bars_held": 5.52,
+          "records_with_bars_held": 183,
+          "costs_included": false
+        }
+      },
+      "by_confidence": {
+        "70.0": {
+          "trade_records": 359,
+          "outcome_counts": {
+            "SL": 227,
+            "TP": 129,
+            "AMBIGUOUS": 3
+          },
+          "resolved_trades": 356,
+          "unresolved_or_other_outcomes": 3,
+          "wins": 129,
+          "losses": 227,
+          "breakeven": 0,
+          "win_rate_pct": 36.24,
+          "win_rate_tp_sl_only_pct": 36.24,
+          "records_with_r_multiple": 356,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -33.5,
+          "average_r": -0.0941,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 193.5,
+          "gross_loss_r": 227.0,
+          "profit_factor_r": 0.852,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 45.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 9,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 359,
+          "average_bars_held": 5.86,
+          "records_with_bars_held": 359,
+          "costs_included": false
+        },
+        "80.0": {
+          "trade_records": 29,
+          "outcome_counts": {
+            "SL": 20,
+            "TP": 9
+          },
+          "resolved_trades": 29,
+          "unresolved_or_other_outcomes": 0,
+          "wins": 9,
+          "losses": 20,
+          "breakeven": 0,
+          "win_rate_pct": 31.03,
+          "win_rate_tp_sl_only_pct": 31.03,
+          "records_with_r_multiple": 29,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -6.5,
+          "average_r": -0.2241,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 13.5,
+          "gross_loss_r": 20.0,
+          "profit_factor_r": 0.675,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 13.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 11,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 29,
+          "average_bars_held": 4.86,
+          "records_with_bars_held": 29,
+          "costs_included": false
+        }
+      },
+      "by_strategy_and_direction": {
+        "AMD|BUY": {
+          "trade_records": 205,
+          "outcome_counts": {
+            "SL": 133,
+            "TP": 70,
+            "AMBIGUOUS": 2
+          },
+          "resolved_trades": 203,
+          "unresolved_or_other_outcomes": 2,
+          "wins": 70,
+          "losses": 133,
+          "breakeven": 0,
+          "win_rate_pct": 34.48,
+          "win_rate_tp_sl_only_pct": 34.48,
+          "records_with_r_multiple": 203,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -28.0,
+          "average_r": -0.1379,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 105.0,
+          "gross_loss_r": 133.0,
+          "profit_factor_r": 0.789,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 33.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 11,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 205,
+          "average_bars_held": 6.02,
+          "records_with_bars_held": 205,
+          "costs_included": false
+        },
+        "AMD|SELL": {
+          "trade_records": 183,
+          "outcome_counts": {
+            "TP": 68,
+            "SL": 114,
+            "AMBIGUOUS": 1
+          },
+          "resolved_trades": 182,
+          "unresolved_or_other_outcomes": 1,
+          "wins": 68,
+          "losses": 114,
+          "breakeven": 0,
+          "win_rate_pct": 37.36,
+          "win_rate_tp_sl_only_pct": 37.36,
+          "records_with_r_multiple": 182,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -12.0,
+          "average_r": -0.0659,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 102.0,
+          "gross_loss_r": 114.0,
+          "profit_factor_r": 0.895,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 25.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 8,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 183,
+          "average_bars_held": 5.52,
+          "records_with_bars_held": 183,
+          "costs_included": false
+        }
+      },
+      "by_month": {
+        "2026-09": {
+          "trade_records": 126,
+          "outcome_counts": {
+            "SL": 80,
+            "TP": 44,
+            "AMBIGUOUS": 2
+          },
+          "resolved_trades": 124,
+          "unresolved_or_other_outcomes": 2,
+          "wins": 44,
+          "losses": 80,
+          "breakeven": 0,
+          "win_rate_pct": 35.48,
+          "win_rate_tp_sl_only_pct": 35.48,
+          "records_with_r_multiple": 124,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -14.0,
+          "average_r": -0.1129,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 66.0,
+          "gross_loss_r": 80.0,
+          "profit_factor_r": 0.825,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 24.5,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 9,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 126,
+          "average_bars_held": 5.87,
+          "records_with_bars_held": 126,
+          "costs_included": false
+        },
+        "2026-10": {
+          "trade_records": 262,
+          "outcome_counts": {
+            "SL": 167,
+            "TP": 94,
+            "AMBIGUOUS": 1
+          },
+          "resolved_trades": 261,
+          "unresolved_or_other_outcomes": 1,
+          "wins": 94,
+          "losses": 167,
+          "breakeven": 0,
+          "win_rate_pct": 36.02,
+          "win_rate_tp_sl_only_pct": 36.02,
+          "records_with_r_multiple": 261,
+          "resolved_records_missing_r": 0,
+          "r_coverage_pct": 100.0,
+          "net_r": -26.0,
+          "average_r": -0.0996,
+          "average_win_r": 1.5,
+          "average_loss_r": -1.0,
+          "gross_profit_r": 141.0,
+          "gross_loss_r": 167.0,
+          "profit_factor_r": 0.844,
+          "profit_factor_note": "Calculated from recorded positive and negative R.",
+          "max_drawdown_r": 41.0,
+          "drawdown_chronology_reliable": true,
+          "max_consecutive_losses": 8,
+          "streak_chronology_reliable": true,
+          "average_reward_risk_ratio": 1.5,
+          "records_with_reward_risk_ratio": 262,
+          "average_bars_held": 5.75,
+          "records_with_bars_held": 262,
+          "costs_included": false
+        }
+      },
+      "data_quality": {
+        "strategy_column_available": true,
+        "outcome_column_available": true,
+        "r_multiple_column_available": true,
+        "direction_column_available": true,
+        "confidence_column_available": true,
+        "timestamp_columns_available": true,
+        "costs_included": false
+      },
+      "backtest_rerun": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "research_only": true,
+      "notes": [
+        "This module analyzes existing CSV records only.",
+        "No backtest was rerun and no trading orders were sent.",
+        "R metrics use the recorded r_multiple values.",
+        "Costs and slippage are not independently calculated.",
+        "Monthly grouping uses exit_time, then entry_time, then signal_time.",
+        "Missing timestamps can make drawdown and losing streak unavailable.",
+        "Grouping fields absent from the CSV are reported as UNKNOWN.",
+        "Historical backtest performance does not guarantee future results."
+      ],
+      "live_trading_approved": false,
+      "message": ""
+    },
+    "news_research": {
+      "module": "NEWS_RESEARCH",
+      "symbol": "XAUUSDm",
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "backtest_rerun": false,
+      "status": "completed",
+      "research_completed": true,
+      "command": "analyze historical news impact on XAUUSDm",
+      "window_minutes": 30,
+      "lookback_minutes": 60,
+      "candle_interval_minutes": 5,
+      "events_file": null,
+      "event_source": "XOOMAR Economic Calendar API",
+      "event_timestamp_type": "scheduled_release_time",
+      "event_source_error": null,
+      "candle_source": "MT5:XAUUSDm:M5",
+      "candle_source_type": "MT5",
+      "candles_available": 500,
+      "candles_rejected": 0,
+      "events_found": 2,
+      "events_analyzed": 2,
+      "events_skipped": 0,
+      "skip_reasons": {},
+      "both_sides_swept_count": 2,
+      "buy_side_only_count": 0,
+      "sell_side_only_count": 0,
+      "event_results": [
+        {
+          "event": "Personal Income and Outlays (PCE)",
+          "event_time_utc": "2026-12-23T13:30:00+00:00",
+          "symbol": "XAUUSDm",
+          "window_minutes": 30,
+          "lookback_minutes": 60,
+          "pre_candles_used": 12,
+          "post_candles_used": 6,
+          "reference_close": 3602.826,
+          "ending_close": 3578.072,
+          "close_change_pct": -0.68707,
+          "max_up_move_pct": 0.15979,
+          "max_down_move_pct": -0.74944,
+          "buy_side_liquidity_swept": true,
+          "sell_side_liquidity_swept": true,
+          "both_sides_swept": true,
+          "first_post_candle_time": "2026-12-23T13:30:00+00:00",
+          "last_post_candle_time": "2026-12-23T13:55:00+00:00",
+          "coverage_note": "Uses available fully closed candles. The event time does not need to align exactly with an M5 candle boundary."
+        },
+        {
+          "event": "Initial Jobless Claims",
+          "event_time_utc": "2026-12-23T13:30:00+00:00",
+          "symbol": "XAUUSDm",
+          "window_minutes": 30,
+          "lookback_minutes": 60,
+          "pre_candles_used": 12,
+          "post_candles_used": 6,
+          "reference_close": 3602.826,
+          "ending_close": 3578.072,
+          "close_change_pct": -0.68707,
+          "max_up_move_pct": 0.15979,
+          "max_down_move_pct": -0.74944,
+          "buy_side_liquidity_swept": true,
+          "sell_side_liquidity_swept": true,
+          "both_sides_swept": true,
+          "first_post_candle_time": "2026-12-23T13:30:00+00:00",
+          "last_post_candle_time": "2026-12-23T13:55:00+00:00",
+          "coverage_note": "Uses available fully closed candles. The event time does not need to align exactly with an M5 candle boundary."
+        }
+      ],
+      "event_source_note": "XOOMAR provides high-impact US economic calendar schedules. scheduled_release_time is not independently verified actual publication time.",
+      "interpretation_warning": "Descriptive historical analysis only. It does not prove news caused the movement or establish a valid trading signal. Only completed candles are used. Events with insufficient candle coverage are skipped.",
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "message": ""
+    },
+    "market_regime": {
+      "module": "MARKET_REGIME",
+      "status": "completed",
+      "research_completed": true,
+      "symbol": "XAUUSDm",
+      "command": "analyze available market regime for XAUUSDm",
+      "candles_analyzed": 500,
+      "latest_candle_time": "2026-12-24T18:35:00+00:00",
+      "latest_close": 3638.696,
+      "trend": "MIXED",
+      "market_condition": "TRANSITION",
+      "momentum_lookback_candles": 5,
+      "momentum": "BULLISH",
+      "close_change_pct_5_candles": 0.16999,
+      "volatility": "NORMAL",
+      "atr": 2.91257143,
+      "atr_percent": 0.080044,
+      "volatility_reference": {
+        "lookback_candles": 100,
+        "lower_quartile_atr_percent": 0.073556,
+        "upper_quartile_atr_percent": 0.120641,
+        "excludes_latest_candle": true
+      },
+      "ema": {
+        "fast": 3634.37020485,
+        "medium": 3635.57935172,
+        "slow": 3636.11577102
+      },
+      "rules": {
+        "ema_fast_period": 20,
+        "ema_medium_period": 50,
+        "ema_slow_period": 200,
+        "atr_period": 14,
+        "trend_method": "EMA alignment and fast EMA slope",
+        "range_method": "Mixed EMA alignment, spread below 0.5 ATR, and fast EMA slope below 0.15 ATR",
+        "volatility_method": "Current ATR percentage compared with historical 25th and 75th percentiles"
+      },
+      "limitations": [
+        "Classification is heuristic, not a price prediction.",
+        "The caller must supply completed candles only.",
+        "Timestamp ordering is checked only when a time column exists.",
+        "This module cannot independently verify candle closure.",
+        "No MT5 connection, order execution or strategy change occurs."
+      ],
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "backtest_rerun": false,
+      "message": "",
+      "source": "MT5:XAUUSDm:M5"
+    },
+    "knowledge_base": {
+      "module": "KNOWLEDGE_BASE",
+      "status": "completed",
+      "research_completed": true,
+      "query": "backtest overfitting risk management economic news MT5",
+      "results_found": 9,
+      "results": [
+        {
+          "id": "CME_POSITION_RISK_MANAGEMENT",
+          "title": "Position and Risk Management",
+          "organization": "CME Group",
+          "url": "https://www.cmegroup.com/education/courses/things-to-know-before-trading-cme-futures/position-and-risk-management",
+          "category": "RISK_MANAGEMENT",
+          "source_type": "exchange_education",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 28,
+          "matched_terms": [
+            "management",
+            "risk"
+          ],
+          "principles": [
+            "Risk depends on the instrument, position size and stop placement.",
+            "Different instruments can have materially different tick values and volatility.",
+            "Position size should be considered against the account's risk capacity rather than maximum available margin.",
+            "Margin requirements and market exposure are related but are not identical measures of risk."
+          ],
+          "research_use": "Risk Research can review position exposure, stop placement and margin-related risk.",
+          "limitations": [
+            "CME futures margin rules are not identical to every retail broker's CFD or forex margin rules.",
+            "Exchange education does not verify the user's broker settings."
+          ]
+        },
+        {
+          "id": "BACKTEST_OVERFITTING",
+          "title": "The Probability of Backtest Overfitting",
+          "organization": "Bailey, Borwein, Lopez de Prado and Zhu",
+          "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2326253",
+          "category": "BACKTEST_METHODOLOGY",
+          "source_type": "academic_research",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 25,
+          "matched_terms": [
+            "backtest",
+            "overfitting"
+          ],
+          "principles": [
+            "Trying many strategy configurations can produce apparently strong historical results through overfitting.",
+            "Do not select a strategy solely because it performed best on the dataset used to develop it.",
+            "Use separate evaluation data and document how candidate configurations were selected.",
+            "Treat repeated optimization on the same sample cautiously.",
+            "Consider methods designed to estimate backtest overfitting."
+          ],
+          "research_use": "Guide Research Evaluator and Strategy Research when reviewing proposed strategy changes and historical results.",
+          "limitations": [
+            "A study's methodology must be applied appropriately to the actual research design.",
+            "A historical result is not a guarantee of future performance.",
+            "The paper does not establish that a specific AMD or SMC strategy is profitable."
+          ]
+        },
+        {
+          "id": "DEFLATED_SHARPE_RATIO",
+          "title": "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality",
+          "organization": "David H. Bailey and Marcos Lopez de Prado",
+          "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551",
+          "category": "BACKTEST_METHODOLOGY",
+          "source_type": "academic_research",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 21,
+          "matched_terms": [
+            "backtest",
+            "overfitting"
+          ],
+          "principles": [
+            "Repeatedly testing alternative strategies can inflate the apparent quality of the best historical result.",
+            "Selection bias should be considered when many candidate strategies or parameter combinations have been tested.",
+            "Non-normal return distributions can affect the interpretation of conventional Sharpe ratios.",
+            "A strong historical Sharpe ratio alone is not sufficient evidence of a robust strategy."
+          ],
+          "research_use": "Research Evaluator can use this reference when assessing performance claims after repeated strategy testing.",
+          "limitations": [
+            "The Deflated Sharpe Ratio requires appropriate return data and assumptions.",
+            "It does not replace out-of-sample validation.",
+            "It does not guarantee future performance."
+          ]
+        },
+        {
+          "id": "CME_PROPER_POSITION_SIZE",
+          "title": "Proper Position Size",
+          "organization": "CME Group",
+          "url": "https://www.cmegroup.com/education/courses/trade-and-risk-management/proper-position-size",
+          "category": "RISK_MANAGEMENT",
+          "source_type": "exchange_education",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 19,
+          "matched_terms": [
+            "management",
+            "risk"
+          ],
+          "principles": [
+            "Position size should reflect the distance to the stop and the amount of account capital at risk.",
+            "Stop placement should be based on a logical invalidation level rather than an arbitrary price distance.",
+            "Calculate the monetary risk using the instrument's actual tick or contract value.",
+            "Do not increase position size merely because the broker allows a larger position."
+          ],
+          "research_use": "Risk Research can assess whether historical position sizes were consistent with stop distance and account risk.",
+          "limitations": [
+            "CME futures contract examples may not directly match a broker's XAUUSDm CFD contract specifications.",
+            "The examples are educational and are not a universal recommended risk percentage.",
+            "Broker contract size, tick value and margin rules must be checked separately."
+          ]
+        },
+        {
+          "id": "CFTC_TRADING_RISK",
+          "title": "Customer Advisory: Risks of Forex Trading",
+          "organization": "U.S. Commodity Futures Trading Commission",
+          "url": "https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/CustomerAdvisory_MustKnowForex.html",
+          "category": "RISK_MANAGEMENT",
+          "source_type": "regulatory_guidance",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 18,
+          "matched_terms": [
+            "management",
+            "risk"
+          ],
+          "principles": [
+            "Leverage can amplify both gains and losses.",
+            "Trading costs, commissions and financing charges can materially affect performance.",
+            "Evaluate the risks and terms associated with the broker and trading account.",
+            "Avoid treating projected returns as guaranteed outcomes.",
+            "Risk evaluation should include the possibility of losses."
+          ],
+          "research_use": "Risk Research should account for trading costs and consider account, leverage and broker risks.",
+          "limitations": [
+            "This is general regulatory guidance, not an assessment of the user's specific broker or account.",
+            "Applicable protections depend on jurisdiction and product."
+          ]
+        },
+        {
+          "id": "BLS_CPI",
+          "title": "Consumer Price Index",
+          "organization": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/cpi/",
+          "category": "ECONOMIC_NEWS",
+          "source_type": "official_economic_data",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 16,
+          "matched_terms": [
+            "economic",
+            "news"
+          ],
+          "principles": [
+            "Use official release information to identify CPI data and release details.",
+            "Store the release timestamp and timezone explicitly.",
+            "Record actual, forecast and previous values separately when reliable sources provide them.",
+            "Measure observed price behaviour around the release instead of assuming a direction in advance."
+          ],
+          "research_use": "News Research can use the official release as a reference when studying historical CPI reactions.",
+          "limitations": [
+            "The official CPI page is not a complete historical market-price dataset.",
+            "Observed movement around a release does not prove causation."
+          ]
+        },
+        {
+          "id": "BLS_EMPLOYMENT",
+          "title": "The Employment Situation",
+          "organization": "U.S. Bureau of Labor Statistics",
+          "url": "https://www.bls.gov/news.release/empsit.htm",
+          "category": "ECONOMIC_NEWS",
+          "source_type": "official_economic_data",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 16,
+          "matched_terms": [
+            "economic",
+            "news"
+          ],
+          "principles": [
+            "Use official employment releases to verify the published release details.",
+            "Record the release timestamp, event name and published values with source information.",
+            "Compare market behaviour around the event using timestamp-aligned price data."
+          ],
+          "research_use": "News Research can use this reference for employment-report event studies.",
+          "limitations": [
+            "Employment data alone does not establish a BUY or SELL signal.",
+            "Forecast values may require a separate reliable source."
+          ]
+        },
+        {
+          "id": "FED_MONETARY_POLICY",
+          "title": "Federal Reserve FOMC Calendars and Information",
+          "organization": "Board of Governors of the Federal Reserve System",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+          "category": "ECONOMIC_NEWS",
+          "source_type": "official_central_bank",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 16,
+          "matched_terms": [
+            "economic",
+            "news"
+          ],
+          "principles": [
+            "Use official Federal Reserve information to identify scheduled FOMC meetings and statements.",
+            "Store event timestamps and distinguish scheduled meetings from the publication time of a specific statement.",
+            "Study observed price reaction without assuming that every announcement causes the same response."
+          ],
+          "research_use": "News Research can use official meeting information to organize historical event studies.",
+          "limitations": [
+            "Meeting dates alone do not provide the complete event-related market data.",
+            "Scheduled meeting dates are not necessarily the exact publication timestamp of every related announcement."
+          ]
+        },
+        {
+          "id": "MT5_PYTHON_INTEGRATION",
+          "title": "MetaTrader 5 Python Integration",
+          "organization": "MetaQuotes / MQL5 Reference",
+          "url": "https://www.mql5.com/en/docs/python_metatrader5",
+          "category": "MT5_DATA",
+          "source_type": "official_documentation",
+          "reviewed_date": "2026-10-30",
+          "relevance_score": 11,
+          "matched_terms": [
+            "mt5"
+          ],
+          "principles": [
+            "Use the official Python integration to communicate with the installed MT5 terminal.",
+            "Check connection results and error information.",
+            "Validate returned market data before analysis.",
+            "Verify account information before any execution attempt.",
+            "MT5 bar indexing starts with zero for the current bar.",
+            "Use the correct bar index when excluding an unfinished candle."
+          ],
+          "research_use": "Guidance for data ingestion, connection diagnostics, closed-candle handling and MT5 integration.",
+          "limitations": [
+            "This documentation does not validate the user's local code.",
+            "A successful connection does not prove a strategy is profitable.",
+            "Available history depends on the terminal's chart history settings."
+          ]
+        }
+      ],
+      "catalog_source_count": 9,
+      "catalog_reviewed": "2026-10-30",
+      "network_access": false,
+      "note": "Search uses the local curated catalog. External source pages are not fetched or revalidated during this search.",
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "backtest_rerun": false,
+      "message": ""
+    }
+  },
+  "evaluations": {
+    "amd_research": {
+      "module": "RESEARCH_EVALUATOR",
+      "status": "completed_with_cautions",
+      "research_completed": true,
+      "source_module": "amd_research",
+      "command": "Run all research",
+      "source_status": "completed",
+      "assessment": "LIMITED",
+      "score": 80,
+      "findings": [
+        "The source module reports completed research.",
+        "Research data source(s) identified: manager\\backtest_trades.csv",
+        "Large reported sample: 385 records.",
+        "Numerical metrics available: average_r, max_drawdown_r, net_r, profit_factor, win_rate_pct",
+        "Recorded net R is negative. This is a performance finding, not a data-quality failure.",
+        "Reported profit factor is below 1.",
+        "6 limitation(s) or caveat(s) are documented.",
+        "Independent out-of-sample validation is not established.",
+        "Transaction-cost inclusion has not been established."
+      ],
+      "blockers": [],
+      "recommendations": [
+        "Validate proposed improvements on data that was not used to develop or select the candidate.",
+        "Evaluate spread, commission, slippage and financing costs before drawing profitability conclusions."
+      ],
+      "identified_sources": [
+        "manager\\backtest_trades.csv"
+      ],
+      "sample_size": 385,
+      "metrics_identified": {
+        "win_rate_pct": 35.84,
+        "net_r": -40.0,
+        "average_r": -0.1039,
+        "profit_factor": 0.838,
+        "max_drawdown_r": 52.5
+      },
+      "limitations_identified": [
+        "Only existing AMD records were analyzed.",
+        "TP, SL, and BE (breakeven) are treated as resolved outcomes; TP/SL-only win rate is also reported.",
+        "Missing R-multiples are not estimated or fabricated.",
+        "Costs and slippage are not included unless already reflected in recorded R.",
+        "Subgroup results are descriptive and may be affected by small samples.",
+        "Historical results do not guarantee future performance."
+      ],
+      "independent_out_of_sample": false,
+      "transaction_costs_included": false,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "warning": "This is a rule-based research-quality assessment. It is not proof of profitability, statistical significance or permission to trade."
+    },
+    "smc_research": {
+      "module": "RESEARCH_EVALUATOR",
+      "status": "completed_with_blockers",
+      "research_completed": true,
+      "source_module": "smc_research",
+      "command": "Run all research",
+      "source_status": "completed_with_gaps",
+      "assessment": "INSUFFICIENT",
+      "score": 20,
+      "findings": [
+        "The module completed partially, but its report contains gaps or cautions.",
+        "No standard numerical performance metrics were identified.",
+        "5 limitation(s) or caveat(s) are documented.",
+        "Independent out-of-sample validation is not established.",
+        "Transaction-cost inclusion has not been established."
+      ],
+      "blockers": [
+        "The report does not identify a usable data source.",
+        "The report contains zero analyzed records."
+      ],
+      "recommendations": [
+        "Resolve the reported data gaps before treating the findings as complete.",
+        "Include suitable numerical metrics where the research module supports them.",
+        "Validate proposed improvements on data that was not used to develop or select the candidate.",
+        "Evaluate spread, commission, slippage and financing costs before drawing profitability conclusions."
+      ],
+      "identified_sources": [],
+      "sample_size": 0,
+      "metrics_identified": {},
+      "limitations_identified": [
+        "Threshold experiments are historical results, not newly run tests.",
+        "Threshold experiments used the same historical dataset and are not independent out-of-sample evidence.",
+        "Trading costs and slippage were not included in the saved threshold results.",
+        "Historical performance does not guarantee future results.",
+        "No production threshold or SMC strategy rule is changed by this module."
+      ],
+      "independent_out_of_sample": false,
+      "transaction_costs_included": false,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "warning": "This is a rule-based research-quality assessment. It is not proof of profitability, statistical significance or permission to trade."
+    },
+    "pattern_discovery": {
+      "module": "RESEARCH_EVALUATOR",
+      "status": "completed_with_cautions",
+      "research_completed": true,
+      "source_module": "pattern_discovery",
+      "command": "Run all research",
+      "source_status": "completed",
+      "assessment": "LIMITED",
+      "score": 65,
+      "findings": [
+        "The source module reports completed research.",
+        "Research data source(s) identified: manager\\backtest_trades.csv",
+        "Large reported sample: 388 records.",
+        "No standard numerical performance metrics were identified.",
+        "7 limitation(s) or caveat(s) are documented.",
+        "Independent out-of-sample validation is not established.",
+        "Transaction-cost inclusion has not been established."
+      ],
+      "blockers": [],
+      "recommendations": [
+        "Include suitable numerical metrics where the research module supports them.",
+        "Validate proposed improvements on data that was not used to develop or select the candidate.",
+        "Evaluate spread, commission, slippage and financing costs before drawing profitability conclusions."
+      ],
+      "identified_sources": [
+        "manager\\backtest_trades.csv"
+      ],
+      "sample_size": 388,
+      "metrics_identified": {},
+      "limitations_identified": [
+        "Findings are descriptive and do not establish causation.",
+        "Small groups are not promoted to candidate observations.",
+        "Candidate observations require complete R coverage.",
+        "Costs and slippage are not inferred when absent from source data.",
+        "Entry-hour labels use the timestamp as recorded in the CSV.",
+        "No out-of-sample validation is performed by this module.",
+        "Historical patterns do not guarantee future performance."
+      ],
+      "independent_out_of_sample": false,
+      "transaction_costs_included": false,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "warning": "This is a rule-based research-quality assessment. It is not proof of profitability, statistical significance or permission to trade."
+    },
+    "risk_research": {
+      "module": "RESEARCH_EVALUATOR",
+      "status": "completed_with_cautions",
+      "research_completed": true,
+      "source_module": "risk_research",
+      "command": "Run all research",
+      "source_status": "completed",
+      "assessment": "LIMITED",
+      "score": 80,
+      "findings": [
+        "The source module reports completed research.",
+        "Research data source(s) identified: manager\\backtest_trades.csv",
+        "Large reported sample: 385 records.",
+        "Numerical metrics available: average_r, max_drawdown_r, net_r, profit_factor_r, win_rate_pct",
+        "Recorded net R is negative. This is a performance finding, not a data-quality failure.",
+        "Reported profit factor is below 1.",
+        "3 limitation(s) or caveat(s) are documented.",
+        "Independent out-of-sample validation is not established.",
+        "Transaction-cost inclusion has not been established."
+      ],
+      "blockers": [],
+      "recommendations": [
+        "Validate proposed improvements on data that was not used to develop or select the candidate.",
+        "Evaluate spread, commission, slippage and financing costs before drawing profitability conclusions."
+      ],
+      "identified_sources": [
+        "manager\\backtest_trades.csv"
+      ],
+      "sample_size": 385,
+      "metrics_identified": {
+        "win_rate_pct": 35.84,
+        "net_r": -40.0,
+        "average_r": -0.1039,
+        "profit_factor_r": 0.838,
+        "max_drawdown_r": 52.5
+      },
+      "limitations_identified": [
+        "Historical performance does not guarantee future results.",
+        "Costs and slippage are not included unless reflected in the source values.",
+        "This report is for research, not automatic risk approval."
+      ],
+      "independent_out_of_sample": false,
+      "transaction_costs_included": false,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "warning": "This is a rule-based research-quality assessment. It is not proof of profitability, statistical significance or permission to trade."
+    },
+    "strategy_research": {
+      "module": "RESEARCH_EVALUATOR",
+      "status": "completed_with_cautions",
+      "research_completed": true,
+      "source_module": "strategy_research",
+      "command": "Run all research",
+      "source_status": "completed_with_gaps",
+      "assessment": "LIMITED",
+      "score": 70,
+      "findings": [
+        "The module completed partially, but its report contains gaps or cautions.",
+        "Research data source(s) identified: manager\\backtest_trades.csv",
+        "Large reported sample: 388 records.",
+        "Numerical metrics available: average_r, net_r, profit_factor_r, win_rate_pct",
+        "Recorded net R is negative. This is a performance finding, not a data-quality failure.",
+        "Reported profit factor is below 1.",
+        "7 limitation(s) or caveat(s) are documented.",
+        "Independent out-of-sample validation is not established.",
+        "Transaction-cost inclusion has not been established."
+      ],
+      "blockers": [],
+      "recommendations": [
+        "Resolve the reported data gaps before treating the findings as complete.",
+        "Validate proposed improvements on data that was not used to develop or select the candidate.",
+        "Evaluate spread, commission, slippage and financing costs before drawing profitability conclusions."
+      ],
+      "identified_sources": [
+        "manager\\backtest_trades.csv"
+      ],
+      "sample_size": 388,
+      "metrics_identified": {
+        "win_rate_pct": 35.84,
+        "net_r": -40.0,
+        "average_r": -0.1039,
+        "profit_factor_r": 0.838
+      },
+      "limitations_identified": [
+        "CSV statistics use existing records only.",
+        "Saved SMC experiments are not newly calculated.",
+        "Saved SMC experiments used XAUUSDm M5 with 5000 candles.",
+        "AMD and SMC comparability has not been independently verified.",
+        "Costs and slippage were excluded from saved research.",
+        "Period splits are not independent out-of-sample validation.",
+        "Historical results do not guarantee future performance."
+      ],
+      "independent_out_of_sample": false,
+      "transaction_costs_included": false,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "warning": "This is a rule-based research-quality assessment. It is not proof of profitability, statistical significance or permission to trade."
+    },
+    "backtest_analysis": {
+      "module": "RESEARCH_EVALUATOR",
+      "status": "completed_with_cautions",
+      "research_completed": true,
+      "source_module": "backtest_analysis",
+      "command": "Run all research",
+      "source_status": "completed",
+      "assessment": "LIMITED",
+      "score": 80,
+      "findings": [
+        "The source module reports completed research.",
+        "Research data source(s) identified: manager\\backtest_trades.csv",
+        "Large reported sample: 388 records.",
+        "Existing historical results were reused; no new backtest run is reported.",
+        "Numerical metrics available: average_r, max_drawdown_r, net_r, profit_factor_r, win_rate_pct",
+        "Recorded net R is negative. This is a performance finding, not a data-quality failure.",
+        "Reported profit factor is below 1.",
+        "8 limitation(s) or caveat(s) are documented.",
+        "Independent out-of-sample validation is not established.",
+        "Transaction-cost inclusion has not been established."
+      ],
+      "blockers": [],
+      "recommendations": [
+        "Validate proposed improvements on data that was not used to develop or select the candidate.",
+        "Evaluate spread, commission, slippage and financing costs before drawing profitability conclusions."
+      ],
+      "identified_sources": [
+        "manager\\backtest_trades.csv"
+      ],
+      "sample_size": 388,
+      "metrics_identified": {
+        "win_rate_pct": 35.84,
+        "net_r": -40.0,
+        "average_r": -0.1039,
+        "profit_factor_r": 0.838,
+        "max_drawdown_r": 52.5
+      },
+      "limitations_identified": [
+        "This module analyzes existing CSV records only.",
+        "No backtest was rerun and no trading orders were sent.",
+        "R metrics use the recorded r_multiple values.",
+        "Costs and slippage are not independently calculated.",
+        "Monthly grouping uses exit_time, then entry_time, then signal_time.",
+        "Missing timestamps can make drawdown and losing streak unavailable.",
+        "Grouping fields absent from the CSV are reported as UNKNOWN.",
+        "Historical backtest performance does not guarantee future results."
+      ],
+      "independent_out_of_sample": false,
+      "transaction_costs_included": false,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "warning": "This is a rule-based research-quality assessment. It is not proof of profitability, statistical significance or permission to trade."
+    },
+    "news_research": {
+      "module": "RESEARCH_EVALUATOR",
+      "status": "completed_with_cautions",
+      "research_completed": true,
+      "source_module": "news_research",
+      "command": "Run all research",
+      "source_status": "completed",
+      "assessment": "PRELIMINARY",
+      "score": 40,
+      "findings": [
+        "The source module reports completed research.",
+        "Research data source(s) identified: MT5:XAUUSDm:M5, XOOMAR Economic Calendar API",
+        "Small sample: 2 records.",
+        "News event coverage: 2 analyzed out of 2 found; 0 skipped.",
+        "News timestamps represent scheduled release times, not verified actual publication times.",
+        "Liquidity sweep observations are descriptive and do not establish news causation.",
+        "No standard numerical performance metrics were identified.",
+        "Independent out-of-sample validation is not established.",
+        "Transaction-cost inclusion has not been established."
+      ],
+      "blockers": [],
+      "recommendations": [
+        "Treat the findings as preliminary because the sample is small.",
+        "Use verified actual publication timestamps when available.",
+        "Include suitable numerical metrics where the research module supports them.",
+        "Document assumptions, data limitations, unresolved outcomes and research caveats.",
+        "Validate proposed improvements on data that was not used to develop or select the candidate.",
+        "Evaluate spread, commission, slippage and financing costs before drawing profitability conclusions."
+      ],
+      "identified_sources": [
+        "MT5:XAUUSDm:M5",
+        "XOOMAR Economic Calendar API"
+      ],
+      "sample_size": 2,
+      "metrics_identified": {},
+      "limitations_identified": [],
+      "independent_out_of_sample": false,
+      "transaction_costs_included": false,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "warning": "This is a rule-based research-quality assessment. It is not proof of profitability, statistical significance or permission to trade."
+    },
+    "market_regime": {
+      "module": "RESEARCH_EVALUATOR",
+      "status": "completed_with_cautions",
+      "research_completed": true,
+      "source_module": "market_regime",
+      "command": "Run all research",
+      "source_status": "completed",
+      "assessment": "LIMITED",
+      "score": 65,
+      "findings": [
+        "The source module reports completed research.",
+        "Research data source(s) identified: MT5:XAUUSDm:M5",
+        "Large reported sample: 500 records.",
+        "No standard numerical performance metrics were identified.",
+        "5 limitation(s) or caveat(s) are documented.",
+        "Independent out-of-sample validation is not established.",
+        "Transaction-cost inclusion has not been established."
+      ],
+      "blockers": [],
+      "recommendations": [
+        "Include suitable numerical metrics where the research module supports them.",
+        "Validate proposed improvements on data that was not used to develop or select the candidate.",
+        "Evaluate spread, commission, slippage and financing costs before drawing profitability conclusions."
+      ],
+      "identified_sources": [
+        "MT5:XAUUSDm:M5"
+      ],
+      "sample_size": 500,
+      "metrics_identified": {},
+      "limitations_identified": [
+        "Classification is heuristic, not a price prediction.",
+        "The caller must supply completed candles only.",
+        "Timestamp ordering is checked only when a time column exists.",
+        "This module cannot independently verify candle closure.",
+        "No MT5 connection, order execution or strategy change occurs."
+      ],
+      "independent_out_of_sample": false,
+      "transaction_costs_included": false,
+      "live_trading_approved": false,
+      "strategy_changed": false,
+      "trading_enabled": false,
+      "orders_sent": 0,
+      "warning": "This is a rule-based research-quality assessment. It is not proof of profitability, statistical significance or permission to trade."
+    }
+  },
+  "backtest_rerun": false,
+  "strategy_changed": false,
+  "trading_enabled": false,
+  "orders_sent": 0,
+  "live_trading_approved": false,
+  "notes": [
+    "The coordinator does not place trading orders.",
+    "Missing data and module errors are reported as gaps.",
+    "Inventory and the knowledge catalogue are retained as supporting outputs, not counted as completed research modules.",
+    "A module counts as complete only when both its report and evaluator assessment are complete.",
+    "Evaluator blockers and insufficient evidence prevent a module from counting as complete.",
+    "Evaluator cautions are reported separately from completed research.",
+    "Existing historical results are reused; backtests are not rerun.",
+    "Research evaluation is not live-trading approval.",
+    "The latest coordinated report is persisted locally with a timestamped backup."
+  ],
+  "research_only": true,
+  "saved_at_utc": "2026-12-25T00:12:28.971288+00:00",
+  "report_saved_to": "manager\\modules\\research_lab\\reports\\research_lab_latest.json",
+  "report_persistence": {
+    "status": "saved",
+    "backup_created": true,
+    "backup_path": "manager\\modules\\research_lab\\reports\\research_lab_latest.backup_20261225T001228_971401Z.json"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "NOUFAL Trading Command",
+  "short_name": "NOUFAL",
+  "description": "NOUFAL MT5 Demo Trading Command Deck, Live Chart, 4-Engine Monitor & Voice Briefing",
+  "start_url": "/mobile",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D0A09",
+  "theme_color": "#0D0A09",
+  "icons": [
+    {
+      "src": "/static/icon-noufal.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/hero_robot.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "timezone_display": "Oman GST (UTC+4)",
+  "updated_at_utc": "2026-12-15T03:33:36+00:00",
+  "note": "Upcoming high-impact macro news feed for NOUFAL Self-Predicting News & Market Bias Engine. Enter Previous, Forecast, and Actual via Research Lab Quick Input Panel anytime.",
+  "events": [
+    {
+      "id": "US_PPI_MM",
+      "event_type": "PPI",
+      "title": "US Producer Price Index (PPI m/m)",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "2026-12-15",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "%",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    },
+    {
+      "id": "US_CORE_PPI_MM",
+      "event_type": "PPI",
+      "title": "US Core PPI (Ex Food & Energy m/m)",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "2026-12-15",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "%",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    },
+    {
+      "id": "US_CPI_MM",
+      "event_type": "CPI",
+      "title": "US Consumer Price Index (CPI m/m)",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "%",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    },
+    {
+      "id": "US_NFP",
+      "event_type": "NFP",
+      "title": "US Non-Farm Payrolls (NFP)",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "",
+      "time_utc": "13:30",
+      "time_gst": "17:30 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "K",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    },
+    {
+      "id": "US_FOMC_RATE",
+      "event_type": "FOMC",
+      "title": "US Federal Reserve FOMC Rate Decision",
+      "currency": "USD",
+      "impact": "HIGH",
+      "date_utc": "",
+      "time_utc": "19:00",
+      "time_gst": "23:00 GST (Oman UTC+4)",
+      "previous": null,
+      "forecast": null,
+      "actual": null,
+      "unit": "%",
+      "higher_is_usd_bullish": true,
+      "affected_symbols": [
+        "XAUUSDm",
+        "BTCUSDm"
+      ]
+    }
+  ]
+}

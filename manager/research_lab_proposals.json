@@ -1,0 +1,500 @@
+{
+  "generated_at_utc": "2026-12-25T00:12:31+00:00",
+  "mode": "ADVISORY_ONLY_NO_AUTO_MUTATION",
+  "demo_only_enforced": true,
+  "daily_caps_untouched": true,
+  "applied_manually_count": 2,
+  "requires_manual_approval": true,
+  "lookback_days": 7,
+  "sources_aggregated": {
+    "research_lab_latest": "C:\\Users\\User\\OneDrive\\Desktop\\tradingbot\\manager\\modules\\research_lab\\reports\\research_lab_latest.json",
+    "research_lab_saved_at": "2026-12-25T00:12:28.971288+00:00",
+    "research_lab_candidates_at": "2026-12-25T00:12:31+00:00",
+    "research_lab_candidates_tested": 108,
+    "research_lab_candidates_ready": 2,
+    "external_market_intel_at": "2026-12-25T00:12:17+00:00",
+    "external_cot_report_date": "2026-12-21",
+    "external_rss_headlines": 24,
+    "coordinator_runs_count": 1,
+    "briefing_snapshots_count": 219,
+    "briefing_latest_at": "2026-12-24T17:56:28+00:00",
+    "backtest_csv_rows": 388,
+    "mt5_closed_trades_analyzed": 57,
+    "mt5_open_positions": 0,
+    "tg_journal_events": 203,
+    "tg_executed_count": 14,
+    "ceo_decisions_scanned": 300
+  },
+  "external_macro_context": {
+    "flags": {
+      "dual_dxy_us10y_gold_headwind": false,
+      "dual_dxy_us10y_gold_tailwind": false,
+      "extreme_vix_panic": false,
+      "vix_level": 14.82,
+      "institutional_cot_bias": "INSTITUTIONAL_NET_LONG",
+      "rss_catalyst_tone": "GOLD_BEARISH_NEWS",
+      "calendar_shock_state": "NONE"
+    },
+    "cftc_cot_gold": {
+      "available": true,
+      "source": "cftc_public_api",
+      "contract": "GOLD (COMEX 088691)",
+      "report_date": "2026-12-21",
+      "noncomm_long": 219516,
+      "noncomm_short": 49703,
+      "net_positioning": 169813,
+      "wow_net_change": 1256,
+      "long_pct": 81.5,
+      "institutional_bias": "INSTITUTIONAL_NET_LONG"
+    },
+    "rss_catalyst_tone": "GOLD_BEARISH_NEWS"
+  },
+  "engine_performance": [
+    {
+      "magic": 270001,
+      "engine": "AMD_SMC",
+      "label": "Legacy AMD / SMC (270001)",
+      "closed": 17,
+      "wins": 6,
+      "losses": 11,
+      "be": 0,
+      "gross_win": 42.26,
+      "gross_loss": 26.06,
+      "net_pnl": 16.2,
+      "win_rate_pct": 35.3,
+      "profit_factor": 1.62,
+      "be_rate_pct": 0.0
+    },
+    {
+      "magic": 270002,
+      "engine": "SR_SHIFT",
+      "label": "SR_SHIFT Option A (270002)",
+      "closed": 10,
+      "wins": 6,
+      "losses": 4,
+      "be": 0,
+      "gross_win": 65.31,
+      "gross_loss": 26.69,
+      "net_pnl": 38.62,
+      "win_rate_pct": 60.0,
+      "profit_factor": 2.45,
+      "be_rate_pct": 0.0
+    },
+    {
+      "magic": 270003,
+      "engine": "EMA_PULL12",
+      "label": "EMA_PULL12 Pullback (270003)",
+      "closed": 23,
+      "wins": 8,
+      "losses": 14,
+      "be": 1,
+      "gross_win": 63.23,
+      "gross_loss": 64.09,
+      "net_pnl": -0.85,
+      "win_rate_pct": 36.4,
+      "profit_factor": 0.99,
+      "be_rate_pct": 4.3
+    },
+    {
+      "magic": 270004,
+      "engine": "TG_SIGNAL",
+      "label": "Telegram @XAUUSDGOLDMASTER64 (270004)",
+      "closed": 7,
+      "wins": 3,
+      "losses": 4,
+      "be": 0,
+      "gross_win": 14.53,
+      "gross_loss": 60.66,
+      "net_pnl": -46.13,
+      "win_rate_pct": 42.9,
+      "profit_factor": 0.24,
+      "be_rate_pct": 0.0
+    }
+  ],
+  "forensic_diagnostics": {
+    "AMD_SMC": {
+      "magic": 270001,
+      "closed": 17,
+      "be_count": 0,
+      "be_rate_pct": 0.0,
+      "fast_be_under_15m": 0,
+      "avg_be_duration_min": 0.0,
+      "fast_sl_under_15m": 4,
+      "avg_loss_duration_min": 27.9,
+      "avg_win_duration_min": 77.9,
+      "avg_win_usd": 7.04,
+      "avg_loss_usd": 2.37,
+      "asia_offhours_losses": 4
+    },
+    "SR_SHIFT": {
+      "magic": 270002,
+      "closed": 10,
+      "be_count": 0,
+      "be_rate_pct": 0.0,
+      "fast_be_under_15m": 0,
+      "avg_be_duration_min": 0.0,
+      "fast_sl_under_15m": 1,
+      "avg_loss_duration_min": 119.8,
+      "avg_win_duration_min": 151.2,
+      "avg_win_usd": 10.88,
+      "avg_loss_usd": 6.67,
+      "asia_offhours_losses": 0
+    },
+    "EMA_PULL12": {
+      "magic": 270003,
+      "closed": 23,
+      "be_count": 1,
+      "be_rate_pct": 4.3,
+      "fast_be_under_15m": 0,
+      "avg_be_duration_min": 99.6,
+      "fast_sl_under_15m": 3,
+      "avg_loss_duration_min": 90.1,
+      "avg_win_duration_min": 265.8,
+      "avg_win_usd": 7.9,
+      "avg_loss_usd": 4.58,
+      "asia_offhours_losses": 0
+    },
+    "TG_SIGNAL": {
+      "magic": 270004,
+      "closed": 7,
+      "be_count": 0,
+      "be_rate_pct": 0.0,
+      "fast_be_under_15m": 0,
+      "avg_be_duration_min": 0.0,
+      "fast_sl_under_15m": 0,
+      "avg_loss_duration_min": 84.3,
+      "avg_win_duration_min": 67.0,
+      "avg_win_usd": 4.84,
+      "avg_loss_usd": 15.16,
+      "asia_offhours_losses": 3
+    }
+  },
+  "symbol_engine_breakdown": [
+    {
+      "engine": "EMA_PULL12",
+      "symbol": "BTCUSDm",
+      "closed": 16,
+      "wins": 6,
+      "losses": 10,
+      "be": 0,
+      "net_pnl": -3.46
+    },
+    {
+      "engine": "AMD_SMC",
+      "symbol": "BTCUSDm",
+      "closed": 12,
+      "wins": 3,
+      "losses": 9,
+      "be": 0,
+      "net_pnl": -8.83
+    },
+    {
+      "engine": "SR_SHIFT",
+      "symbol": "BTCUSDm",
+      "closed": 2,
+      "wins": 1,
+      "losses": 1,
+      "be": 0,
+      "net_pnl": 4.14
+    },
+    {
+      "engine": "TG_SIGNAL",
+      "symbol": "XAUUSDm",
+      "closed": 7,
+      "wins": 3,
+      "losses": 4,
+      "be": 0,
+      "net_pnl": -46.13
+    },
+    {
+      "engine": "EMA_PULL12",
+      "symbol": "XAUUSDm",
+      "closed": 7,
+      "wins": 2,
+      "losses": 4,
+      "be": 1,
+      "net_pnl": 2.61
+    },
+    {
+      "engine": "AMD_SMC",
+      "symbol": "XAUUSDm",
+      "closed": 5,
+      "wins": 3,
+      "losses": 2,
+      "be": 0,
+      "net_pnl": 25.03
+    },
+    {
+      "engine": "SR_SHIFT",
+      "symbol": "XAUUSDm",
+      "closed": 8,
+      "wins": 5,
+      "losses": 3,
+      "be": 0,
+      "net_pnl": 34.48
+    }
+  ],
+  "session_breakdown": [
+    {
+      "session": "LONDON (07-13 UTC)",
+      "closed": 27,
+      "wins": 15,
+      "losses": 12,
+      "be": 0,
+      "net_pnl": 58.51
+    },
+    {
+      "session": "NEW_YORK (13-21 UTC)",
+      "closed": 22,
+      "wins": 7,
+      "losses": 14,
+      "be": 1,
+      "net_pnl": -2.63
+    },
+    {
+      "session": "ASIA (00-07 UTC)",
+      "closed": 6,
+      "wins": 1,
+      "losses": 5,
+      "be": 0,
+      "net_pnl": -30.55
+    },
+    {
+      "session": "OFF_HOURS (21-00 UTC)",
+      "closed": 2,
+      "wins": 0,
+      "losses": 2,
+      "be": 0,
+      "net_pnl": -17.49
+    }
+  ],
+  "winning_edges": [
+    {
+      "engine": "AMD_SMC",
+      "magic": 270001,
+      "net_pnl": 16.2,
+      "win_rate_pct": 35.3,
+      "profit_factor": 1.62,
+      "avg_win_duration_min": 77.9,
+      "note": "AMD_SMC (270001) is net positive (+$16.20, 6W/11L/0BE; avg winner $7.04 held 77.9m vs avg loss $2.37)."
+    },
+    {
+      "engine": "SR_SHIFT",
+      "magic": 270002,
+      "net_pnl": 38.62,
+      "win_rate_pct": 60.0,
+      "profit_factor": 2.45,
+      "avg_win_duration_min": 151.2,
+      "note": "SR_SHIFT (270002) is net positive (+$38.62, 6W/4L/0BE; avg winner $10.88 held 151.2m vs avg loss $6.67)."
+    }
+  ],
+  "sl_and_loss_patterns": [
+    {
+      "pattern": "PREMATURE_ENTRY_FAST_SL",
+      "pillar": "ENTRY_AND_CONFIRMATION",
+      "engine": "AMD_SMC",
+      "detail": "AMD_SMC suffered 4/11 losses within 15 minutes (fastest SL in 0.2m)."
+    },
+    {
+      "pattern": "ASIA_OFFHOURS_CONTEXT_TRAP",
+      "pillar": "DATA_AND_MARKET_CONTEXT",
+      "engine": "AMD_SMC",
+      "detail": "AMD_SMC took 4 SL hits during thin Asia/Off-Hours (21:00–05:00 UTC) totaling $-6.70."
+    },
+    {
+      "pattern": "PREMATURE_ENTRY_FAST_SL",
+      "pillar": "ENTRY_AND_CONFIRMATION",
+      "engine": "EMA_PULL12",
+      "detail": "EMA_PULL12 suffered 3/14 losses within 15 minutes (fastest SL in 10.8m)."
+    },
+    {
+      "pattern": "ASIA_OFFHOURS_CONTEXT_TRAP",
+      "pillar": "DATA_AND_MARKET_CONTEXT",
+      "engine": "TG_SIGNAL",
+      "detail": "TG_SIGNAL took 3 SL hits during thin Asia/Off-Hours (21:00–05:00 UTC) totaling $-42.95."
+    }
+  ],
+  "candidate_strategy_proposals": [
+    {
+      "id": "PROP_CANDIDATE_USTECm_CAND_EMA12_LONDON_NY_RR20_HOLD",
+      "candidate_id": "USTECm_CAND_EMA12_LONDON_NY_RR20_HOLD",
+      "priority": "P2_NEW_CANDIDATE",
+      "pillar": "AUTONOMOUS_STRATEGY_DISCOVERY",
+      "target_engine": "NEW_SHADOW_CANDIDATE (USTECm)",
+      "category": "NEW_CANDIDATE_STRATEGY",
+      "symbol": "USTECm",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "best_session_gst": "NY_AFTERNOON_GST (20:30-00:59) (+9.00R / 6T)",
+      "oos_trades": 30,
+      "win_rate_pct": 53.3,
+      "profit_factor": 2.29,
+      "net_r": 18.0,
+      "max_drawdown_r": 4.0,
+      "trend_net_r": 8.0,
+      "chop_net_r": 10.0,
+      "rules_summary": "H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY GST | SL>=1.4 ATR | RR 2.0",
+      "finding": "Passed strict OOS promotion gate on USTECm: 30 OOS trades, WR 53.3%, PF 2.29, Net +18.00R, Max DD 4.00R (TREND +8.00R / CHOP +10.00R). Best session: NY_AFTERNOON_GST (20:30-00:59) (+9.00R / 6T).",
+      "recommended_adjustment": "Manual review only: evaluate adding USTECm_CAND_EMA12_LONDON_NY_RR20_HOLD as an isolated shadow/demo engine on Account B (H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY GST | SL>=1.4 ATR | RR 2.0). Never auto-deployed.",
+      "status": "READY_FOR_DEMO_REVIEW",
+      "auto_applied": false,
+      "applied_manually": false,
+      "requires_manual_approval": true
+    },
+    {
+      "id": "PROP_CANDIDATE_USTECm_CAND_EMA12_LONDON_NY_RR20_STAG",
+      "candidate_id": "USTECm_CAND_EMA12_LONDON_NY_RR20_STAG",
+      "priority": "P2_NEW_CANDIDATE",
+      "pillar": "AUTONOMOUS_STRATEGY_DISCOVERY",
+      "target_engine": "NEW_SHADOW_CANDIDATE (USTECm)",
+      "category": "NEW_CANDIDATE_STRATEGY",
+      "symbol": "USTECm",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+10.18R / 9T)",
+      "oos_trades": 32,
+      "win_rate_pct": 53.1,
+      "profit_factor": 1.85,
+      "net_r": 12.69,
+      "max_drawdown_r": 4.0,
+      "trend_net_r": 7.17,
+      "chop_net_r": 5.52,
+      "rules_summary": "H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY GST | SL>=1.4 ATR | RR 2.0 | Stagnation Profit-Harvest ON",
+      "finding": "Passed strict OOS promotion gate on USTECm: 32 OOS trades, WR 53.1%, PF 1.85, Net +12.69R, Max DD 4.00R (TREND +7.17R / CHOP +5.52R). Best session: NY_OPEN_GST (17:30-20:29) (+10.18R / 9T).",
+      "recommended_adjustment": "Manual review only: evaluate adding USTECm_CAND_EMA12_LONDON_NY_RR20_STAG as an isolated shadow/demo engine on Account B (H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY GST | SL>=1.4 ATR | RR 2.0 | Stagnation Profit-Harvest ON). Never auto-deployed.",
+      "status": "READY_FOR_DEMO_REVIEW",
+      "auto_applied": false,
+      "applied_manually": false,
+      "requires_manual_approval": true
+    }
+  ],
+  "proposals": [
+    {
+      "id": "PROP_AMD_SMC_ENTRY_CONFIRMATION",
+      "priority": "P1_HIGH",
+      "pillar": "ENTRY_AND_CONFIRMATION",
+      "target_engine": "AMD_SMC (270001)",
+      "category": "ENTRY_TIMING_AND_STRUCTURE",
+      "finding": "4 of 11 losses on AMD_SMC hit SL within 15 minutes (fastest in 0.2m, avg loss duration 27.9m). This indicates entries firing inside M5 wick noise or with stops tighter than normal spread/ATR.",
+      "recommended_adjustment": "Add two pure-rule confirmation gates (no scoring) to AMD_SMC: (1) require a closed M5 displacement candle beyond the swept swing + H1 trend/structure alignment, and (2) enforce a minimum structural SL floor (>= 1.2x M5 ATR) so stops are never placed inside spread noise.",
+      "auto_applied": false,
+      "requires_manual_approval": false,
+      "status": "APPLIED_MANUALLY",
+      "applied_manually": true,
+      "applied_at_utc": "2026-12-25T00:12:31+00:00",
+      "implementation_summary": "Applied in system_manager.py & demo_engine_worker.py: pure-rule M5 displacement candle + H1 EMA20/50 structure confirmation (zero scoring) + minimum 1.2x M5 ATR structural SL floor."
+    },
+    {
+      "id": "PROP_AMD_SMC_CONTEXT_SESSION",
+      "priority": "P2_MEDIUM",
+      "pillar": "DATA_AND_MARKET_CONTEXT",
+      "target_engine": "AMD_SMC (270001)",
+      "category": "SESSION_VOLATILITY_CONTEXT",
+      "finding": "4 of 11 losses on AMD_SMC occurred during thin Asia/Off-Hours (21:00–05:00 UTC), accounting for $-6.70 (including XAUUSDm -$16.71 at 01:00 UTC). Meanwhile London (07–13 UTC) generated +$40.86 across engines.",
+      "recommended_adjustment": "Gate AMD_SMC on XAUUSDm to active London/New York liquidity windows (07:00–20:00 UTC) and block entries when price sits directly against an opposing H4 S/R zone (keep daily cap untouched).",
+      "auto_applied": false,
+      "requires_manual_approval": false,
+      "status": "APPLIED_MANUALLY",
+      "applied_manually": true,
+      "applied_at_utc": "2026-12-25T00:12:31+00:00",
+      "implementation_summary": "Applied in system_manager.py & demo_engine_worker.py: XAUUSDm gated to active London/NY liquidity (07:00-20:00 UTC) + opposing H4 S/R zone proximity gate; daily caps untouched."
+    },
+    {
+      "id": "PROP_EMA_PULL12_ENTRY_CONFIRMATION",
+      "priority": "P1_HIGH",
+      "pillar": "ENTRY_AND_CONFIRMATION",
+      "target_engine": "EMA_PULL12 (270003)",
+      "category": "ENTRY_TIMING_AND_STRUCTURE",
+      "finding": "3 of 14 losses on EMA_PULL12 hit SL within 15 minutes (fastest in 10.8m, avg loss duration 90.1m). This indicates entries firing inside M5 wick noise or with stops tighter than normal spread/ATR.",
+      "recommended_adjustment": "Add two pure-rule confirmation gates (no scoring) to EMA_PULL12: (1) require a closed M5 displacement candle beyond the swept swing + H1 trend/structure alignment, and (2) enforce a minimum structural SL floor (>= 1.2x M5 ATR) so stops are never placed inside spread noise.",
+      "auto_applied": false,
+      "requires_manual_approval": true,
+      "status": "PENDING_REVIEW",
+      "applied_manually": false
+    },
+    {
+      "id": "PROP_TG_SIGNAL_CONTEXT_SESSION",
+      "priority": "P2_MEDIUM",
+      "pillar": "DATA_AND_MARKET_CONTEXT",
+      "target_engine": "TG_SIGNAL (270004)",
+      "category": "SESSION_VOLATILITY_CONTEXT",
+      "finding": "3 of 4 losses on TG_SIGNAL occurred during thin Asia/Off-Hours (21:00–05:00 UTC), accounting for $-42.95 (including XAUUSDm -$16.71 at 01:00 UTC). Meanwhile London (07–13 UTC) generated +$40.86 across engines.",
+      "recommended_adjustment": "Gate TG_SIGNAL on XAUUSDm to active London/New York liquidity windows (07:00–20:00 UTC) and block entries when price sits directly against an opposing H4 S/R zone (keep daily cap untouched).",
+      "auto_applied": false,
+      "requires_manual_approval": true,
+      "status": "PENDING_REVIEW",
+      "applied_manually": false
+    },
+    {
+      "id": "PROP_EDGE_SR_SHIFT",
+      "priority": "P3_INFO",
+      "pillar": "EXECUTION_AND_MANAGEMENT",
+      "target_engine": "SR_SHIFT (270002)",
+      "category": "WINNING_EDGE_BENCHMARK",
+      "finding": "SR_SHIFT (270002) is net positive (+$38.62, 6W/4L/0BE; avg winner $10.88 held 151.2m vs avg loss $6.67).",
+      "recommended_adjustment": "Use SR_SHIFT & EMA_PULL12's trade-breathing profile (zero early BE choke-outs, structural SL/TP) as the benchmark template while keeping their rules untouched in DEMO_ONLY mode.",
+      "auto_applied": false,
+      "requires_manual_approval": true,
+      "status": "PENDING_REVIEW",
+      "applied_manually": false
+    },
+    {
+      "id": "PROP_CANDIDATE_USTECm_CAND_EMA12_LONDON_NY_RR20_HOLD",
+      "candidate_id": "USTECm_CAND_EMA12_LONDON_NY_RR20_HOLD",
+      "priority": "P2_NEW_CANDIDATE",
+      "pillar": "AUTONOMOUS_STRATEGY_DISCOVERY",
+      "target_engine": "NEW_SHADOW_CANDIDATE (USTECm)",
+      "category": "NEW_CANDIDATE_STRATEGY",
+      "symbol": "USTECm",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "best_session_gst": "NY_AFTERNOON_GST (20:30-00:59) (+9.00R / 6T)",
+      "oos_trades": 30,
+      "win_rate_pct": 53.3,
+      "profit_factor": 2.29,
+      "net_r": 18.0,
+      "max_drawdown_r": 4.0,
+      "trend_net_r": 8.0,
+      "chop_net_r": 10.0,
+      "rules_summary": "H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY GST | SL>=1.4 ATR | RR 2.0",
+      "finding": "Passed strict OOS promotion gate on USTECm: 30 OOS trades, WR 53.3%, PF 2.29, Net +18.00R, Max DD 4.00R (TREND +8.00R / CHOP +10.00R). Best session: NY_AFTERNOON_GST (20:30-00:59) (+9.00R / 6T).",
+      "recommended_adjustment": "Manual review only: evaluate adding USTECm_CAND_EMA12_LONDON_NY_RR20_HOLD as an isolated shadow/demo engine on Account B (H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY GST | SL>=1.4 ATR | RR 2.0). Never auto-deployed.",
+      "status": "READY_FOR_DEMO_REVIEW",
+      "auto_applied": false,
+      "applied_manually": false,
+      "requires_manual_approval": true
+    },
+    {
+      "id": "PROP_CANDIDATE_USTECm_CAND_EMA12_LONDON_NY_RR20_STAG",
+      "candidate_id": "USTECm_CAND_EMA12_LONDON_NY_RR20_STAG",
+      "priority": "P2_NEW_CANDIDATE",
+      "pillar": "AUTONOMOUS_STRATEGY_DISCOVERY",
+      "target_engine": "NEW_SHADOW_CANDIDATE (USTECm)",
+      "category": "NEW_CANDIDATE_STRATEGY",
+      "symbol": "USTECm",
+      "family": "EMA12_200_DISPLACEMENT_PULLBACK",
+      "best_session_gst": "NY_OPEN_GST (17:30-20:29) (+10.18R / 9T)",
+      "oos_trades": 32,
+      "win_rate_pct": 53.1,
+      "profit_factor": 1.85,
+      "net_r": 12.69,
+      "max_drawdown_r": 4.0,
+      "trend_net_r": 7.17,
+      "chop_net_r": 5.52,
+      "rules_summary": "H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY GST | SL>=1.4 ATR | RR 2.0 | Stagnation Profit-Harvest ON",
+      "finding": "Passed strict OOS promotion gate on USTECm: 32 OOS trades, WR 53.1%, PF 1.85, Net +12.69R, Max DD 4.00R (TREND +7.17R / CHOP +5.52R). Best session: NY_OPEN_GST (17:30-20:29) (+10.18R / 9T).",
+      "recommended_adjustment": "Manual review only: evaluate adding USTECm_CAND_EMA12_LONDON_NY_RR20_STAG as an isolated shadow/demo engine on Account B (H1+M15 EMA12/200 trend + M5 EMA12 pullback & >=50% displacement reclaim | LONDON_NY GST | SL>=1.4 ATR | RR 2.0 | Stagnation Profit-Harvest ON). Never auto-deployed.",
+      "status": "READY_FOR_DEMO_REVIEW",
+      "auto_applied": false,
+      "applied_manually": false,
+      "requires_manual_approval": true
+    }
+  ],
+  "backtest_reference": {
+    "AMD": {
+      "trades": 388,
+      "tp": 138,
+      "sl": 247,
+      "be": 0,
+      "net_r": -40.0,
+      "wr_pct": 35.8
+    }
+  }
+}

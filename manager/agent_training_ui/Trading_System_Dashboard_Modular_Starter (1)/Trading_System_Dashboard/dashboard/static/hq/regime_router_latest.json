@@ -1,0 +1,109 @@
+{
+  "generated_at_utc": "2026-12-25T06:45:59.125492+00:00",
+  "mode": "LOG_ONLY_SHADOW",
+  "auto_mutate_weights_or_caps": false,
+  "demo_only_enforced": true,
+  "symbols": {
+    "XAUUSDm": {
+      "symbol": "XAUUSDm",
+      "regime": "CHOP",
+      "direction": "NEUTRAL",
+      "htf_aligned": false,
+      "metrics": {
+        "d1_range": 56.186,
+        "avg_6d_range": 61.756,
+        "d1_range_ratio": 0.91,
+        "d1_body_ratio": 0.35,
+        "h1_atr_6": 11.777,
+        "h1_atr_24": 11.246,
+        "h1_atr_ratio": 1.047,
+        "h1_flips_12bars": 4,
+        "h1_flip_ratio": 0.364,
+        "h1_structure": "BULLISH",
+        "h4_structure": "MIXED",
+        "h1_levels": {
+          "close": 3636.682,
+          "ema20": 3634.506,
+          "ema50": 3625.152
+        },
+        "h4_levels": {
+          "close": 3636.682,
+          "ema20": 3627.148,
+          "ema50": 3647.173
+        }
+      },
+      "failed_trend_rules": [
+        "HTF_NOT_ALIGNED (H1=BULLISH, H4=MIXED)",
+        "WICK_HEAVY_D1 (d1_body_ratio=0.35 < 0.35)"
+      ],
+      "engine_routing": {
+        "best_match": [
+          "SR_SHIFT (270002)",
+          "TG_SIGNAL (270004)"
+        ],
+        "short_tag": "SR_SHIFT/TG",
+        "secondary": [],
+        "always_independent": [
+          "TG_SIGNAL (270004)"
+        ],
+        "caution": [
+          "EMA_PULL12 (270003)",
+          "AMD_SMC (270001)"
+        ],
+        "rationale": "XAUUSDm is in CHOP / compressed or conflicting HTF structure; pure S/R zone + structure-shift reactions (SR_SHIFT) and TG_SIGNAL fit best, while trend-continuation engines (EMA_PULL12, AMD_SMC) face higher whipsaw risk."
+      }
+    },
+    "BTCUSDm": {
+      "symbol": "BTCUSDm",
+      "regime": "CHOP",
+      "direction": "BULLISH",
+      "htf_aligned": true,
+      "metrics": {
+        "d1_range": 761.33,
+        "avg_6d_range": 2605.88,
+        "d1_range_ratio": 0.292,
+        "d1_body_ratio": 0.637,
+        "h1_atr_6": 308.705,
+        "h1_atr_24": 466.506,
+        "h1_atr_ratio": 0.662,
+        "h1_flips_12bars": 3,
+        "h1_flip_ratio": 0.273,
+        "h1_structure": "BULLISH",
+        "h4_structure": "BULLISH",
+        "h1_levels": {
+          "close": 49665.97,
+          "ema20": 48983.064,
+          "ema50": 48114.599
+        },
+        "h4_levels": {
+          "close": 49665.97,
+          "ema20": 47706.583,
+          "ema50": 46888.754
+        }
+      },
+      "failed_trend_rules": [
+        "RANGE_ATR_COMPRESSED (d1_range_ratio=0.29 < 0.70 & h1_atr_ratio=0.66 < 1.05)"
+      ],
+      "engine_routing": {
+        "best_match": [
+          "SR_SHIFT (270002)",
+          "TG_SIGNAL (270004)"
+        ],
+        "short_tag": "SR_SHIFT/TG",
+        "secondary": [],
+        "always_independent": [
+          "TG_SIGNAL (270004)"
+        ],
+        "caution": [
+          "EMA_PULL12 (270003)",
+          "AMD_SMC (270001)"
+        ],
+        "rationale": "BTCUSDm is in CHOP / compressed or conflicting HTF structure; pure S/R zone + structure-shift reactions (SR_SHIFT) and TG_SIGNAL fit best, while trend-continuation engines (EMA_PULL12, AMD_SMC) face higher whipsaw risk."
+      }
+    }
+  },
+  "error": null,
+  "mt5_server": "Exness-MT5Trial16",
+  "mt5_trade_mode": 0,
+  "banner_text": "REGIME: XAU CHOP (SR_SHIFT/TG) • BTC CHOP (SR_SHIFT/TG)"
+}

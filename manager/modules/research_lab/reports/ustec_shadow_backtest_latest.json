@@ -1,0 +1,228 @@
+{
+  "generated_at_utc": "2026-12-25T00:13:42+00:00",
+  "mode": "STRICT_BACKTEST_LOG_ONLY_SHADOW",
+  "live_or_demo_execution_enabled": false,
+  "demo_only_enforced": true,
+  "symbol_specs": {
+    "symbol": "USTECm",
+    "visible": true,
+    "digits": 2,
+    "point": 0.01,
+    "tick_size": 0.01,
+    "tick_value": 0.01,
+    "contract_size": 1.0,
+    "min_lot": 0.05,
+    "lot_step": 0.01,
+    "max_lot": 500.0,
+    "stops_level": 0,
+    "live_spread_points": 90,
+    "avg_spread_points_500": 90.0,
+    "typical_spread_index_pts": 0.9,
+    "usd_per_index_pt_at_min_lot": 0.05,
+    "bid": 27997.4,
+    "ask": 27998.3,
+    "bars_available": {
+      "M5": 5000,
+      "M15": 2000,
+      "H1": 1000
+    }
+  },
+  "backtest_window": {
+    "start_utc": "2026-12-11T16:45:00+00:00",
+    "end_utc": "2026-12-24T18:10:00+00:00",
+    "m5_bars_evaluated": 2500,
+    "trading_days": 12,
+    "spread_assumed_idx_pts": 0.9,
+    "slippage_assumed_idx_pts": 0.18,
+    "zero_lookahead": true,
+    "non_overlapping_positions": true
+  },
+  "engines": {
+    "EMA_PULL12": {
+      "engine": "EMA_PULL12",
+      "total_trades": 20,
+      "trades_per_day": 1.67,
+      "tp": 7,
+      "sl": 11,
+      "be": 0,
+      "ambiguous": 0,
+      "timeout": 2,
+      "win_rate_pct": 38.9,
+      "net_r": 11.15,
+      "conservative_r": 11.15,
+      "max_drawdown_r": 4.0,
+      "est_net_usd_at_min_lot_005": 49.6,
+      "best_session_gst": "NY_OPEN_GST (17:30-20:29)",
+      "session_breakdown_gst": {
+        "ASIA_GST (04:00-11:59)": {
+          "trades": 4,
+          "tp": 2,
+          "sl": 2,
+          "win_rate_pct": 50.0,
+          "net_r": 3.89
+        },
+        "LONDON_GST (12:00-17:29)": {
+          "trades": 5,
+          "tp": 1,
+          "sl": 4,
+          "win_rate_pct": 20.0,
+          "net_r": -1.08
+        },
+        "NY_AFTERNOON_GST (20:30-00:59)": {
+          "trades": 4,
+          "tp": 1,
+          "sl": 2,
+          "win_rate_pct": 33.3,
+          "net_r": 0.52
+        },
+        "NY_OPEN_GST (17:30-20:29)": {
+          "trades": 7,
+          "tp": 3,
+          "sl": 3,
+          "win_rate_pct": 50.0,
+          "net_r": 7.82
+        }
+      }
+    },
+    "SR_SHIFT": {
+      "engine": "SR_SHIFT",
+      "total_trades": 7,
+      "trades_per_day": 0.58,
+      "tp": 3,
+      "sl": 1,
+      "be": 2,
+      "ambiguous": 0,
+      "timeout": 1,
+      "win_rate_pct": 75.0,
+      "net_r": 6.65,
+      "conservative_r": 6.65,
+      "max_drawdown_r": 1.0,
+      "est_net_usd_at_min_lot_005": 44.29,
+      "best_session_gst": "NY_OPEN_GST (17:30-20:29)",
+      "session_breakdown_gst": {
+        "ASIA_GST (04:00-11:59)": {
+          "trades": 1,
+          "tp": 1,
+          "sl": 0,
+          "win_rate_pct": 100.0,
+          "net_r": 2.45
+        },
+        "LONDON_GST (12:00-17:29)": {
+          "trades": 1,
+          "tp": 0,
+          "sl": 0,
+          "win_rate_pct": 0.0,
+          "net_r": 0.05
+        },
+        "NY_AFTERNOON_GST (20:30-00:59)": {
+          "trades": 2,
+          "tp": 0,
+          "sl": 1,
+          "win_rate_pct": 0.0,
+          "net_r": -0.95
+        },
+        "NY_OPEN_GST (17:30-20:29)": {
+          "trades": 3,
+          "tp": 2,
+          "sl": 0,
+          "win_rate_pct": 100.0,
+          "net_r": 5.11
+        }
+      }
+    },
+    "AMD_SMC": {
+      "engine": "AMD_SMC",
+      "total_trades": 194,
+      "trades_per_day": 16.17,
+      "tp": 67,
+      "sl": 113,
+      "be": 11,
+      "ambiguous": 1,
+      "timeout": 2,
+      "win_rate_pct": 37.0,
+      "net_r": -15.23,
+      "conservative_r": -15.23,
+      "max_drawdown_r": 19.27,
+      "est_net_usd_at_min_lot_005": -24.58,
+      "best_session_gst": "LONDON_GST (12:00-17:29)",
+      "session_breakdown_gst": {
+        "ASIA_GST (04:00-11:59)": {
+          "trades": 62,
+          "tp": 20,
+          "sl": 38,
+          "win_rate_pct": 34.5,
+          "net_r": -8.08
+        },
+        "LONDON_GST (12:00-17:29)": {
+          "trades": 52,
+          "tp": 22,
+          "sl": 26,
+          "win_rate_pct": 45.8,
+          "net_r": 6.42
+        },
+        "NY_AFTERNOON_GST (20:30-00:59)": {
+          "trades": 35,
+          "tp": 9,
+          "sl": 23,
+          "win_rate_pct": 28.1,
+          "net_r": -9.69
+        },
+        "NY_OPEN_GST (17:30-20:29)": {
+          "trades": 32,
+          "tp": 11,
+          "sl": 19,
+          "win_rate_pct": 36.7,
+          "net_r": -3.28
+        },
+        "OFF_HOURS_GST (01:00-03:59)": {
+          "trades": 13,
+          "tp": 5,
+          "sl": 8,
+          "win_rate_pct": 38.5,
+          "net_r": -0.59
+        }
+      }
+    }
+  },
+  "ny_session_comparison": {
+    "window_gst": "17:30-23:30 Oman GST",
+    "SR_SHIFT": {
+      "unfiltered": {
+        "trades": 7,
+        "win_rate_pct": 75.0,
+        "net_r": 6.65,
+        "max_drawdown_r": 1.0
+      },
+      "ny_only": {
+        "trades": 1,
+        "tp": 0,
+        "sl": 0,
+        "be": 1,
+        "win_rate_pct": 0.0,
+        "net_r": 0.05,
+        "conservative_r": 0.05,
+        "max_drawdown_r": 0.0,
+        "est_net_usd_at_min_lot_005": 0.29
+      }
+    },
+    "EMA_PULL12": {
+      "unfiltered": {
+        "trades": 20,
+        "win_rate_pct": 38.9,
+        "net_r": 11.15,
+        "max_drawdown_r": 4.0
+      },
+      "ny_only": {
+        "trades": 12,
+        "tp": 6,
+        "sl": 4,
+        "be": 0,
+        "win_rate_pct": 60.0,
+        "net_r": 15.16,
+        "conservative_r": 15.16,
+        "max_drawdown_r": 2.0,
+        "est_net_usd_at_min_lot_005": 67.49
+      }
+    }
+  }
+}

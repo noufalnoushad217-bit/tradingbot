@@ -1,0 +1,49 @@
+# === SECRETS, CREDENTIALS & AUTH SESSIONS (NEVER COMMIT) ===
+.env
+.env.*
+*.session
+*.session-journal
+*.key
+*.pem
+*.p12
+*secret*.json
+*credentials*.json
+
+# === PYTHON ENVIRONMENTS & CACHE ===
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# === RUNTIME LOCKS, PIDS, LOGS & LIVE JOURNALS ===
+*.lock
+*.pid
+*.log
+*.jsonl
+*.tmp
+*.bak
+*.backup_*
+log_master_scalper.txt
+manager/*_status.json
+manager/tg_signal_state.json
+
+# === LARGE BINARIES, MEDIA & ARCHIVES ===
+*.exe
+*.mp4
+*.mov
+*.zip
+*.7z
+*.lnk
+_archive_cleanup_review/
+_hold_for_review/
+backups/
+data_backups/
+
+# === OS / IDE ===
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

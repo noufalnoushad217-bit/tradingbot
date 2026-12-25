@@ -1,0 +1,19 @@
+{
+  "schedule": "AUTOMATIC_DAILY_UTC_AND_30M_INTRADAY",
+  "daemon_active": true,
+  "last_run_date_utc": "2026-12-25",
+  "last_run_at_utc": "2026-12-25T00:13:42+00:00",
+  "duration_sec": 85.43,
+  "steps_completed": [
+    "external_market_feeds",
+    "macro_sentiment_feed",
+    "news_bias_predictions",
+    "regime_router",
+    "research_coordinator",
+    "strategy_discovery_sandbox",
+    "self_learning_advisor",
+    "ustec_shadow_backtest"
+  ],
+  "errors": [],
+  "status": "OK"
+}

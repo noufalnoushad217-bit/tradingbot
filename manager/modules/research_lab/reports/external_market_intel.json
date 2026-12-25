@@ -1,0 +1,177 @@
+{
+  "generated_at_utc": "2026-12-25T06:45:47+00:00",
+  "mode": "PURE_RULE_EXTERNAL_INTEL_NO_SCORING",
+  "cross_asset_drivers": {
+    "DXY": {
+      "ticker": "DX-Y.NYB",
+      "available": true,
+      "source": "yahoo_finance",
+      "price": 106.064,
+      "prev_close": 106.16,
+      "d1_change_pct": -0.09,
+      "h1_change_pct": 0.0,
+      "direction": "FLAT"
+    },
+    "US10Y": {
+      "ticker": "^TNX",
+      "available": true,
+      "source": "yahoo_finance",
+      "price": 5.028,
+      "prev_close": 4.979,
+      "d1_change_pct": 0.984,
+      "h1_change_pct": -0.079,
+      "direction": "UP"
+    },
+    "VIX": {
+      "ticker": "^VIX",
+      "available": true,
+      "source": "yahoo_finance",
+      "price": 14.82,
+      "prev_close": 17.39,
+      "d1_change_pct": -14.779,
+      "h1_change_pct": 0.0,
+      "direction": "SURGING_DOWN"
+    },
+    "GLD": {
+      "ticker": "GLD",
+      "available": true,
+      "source": "yahoo_finance",
+      "price": 332.44,
+      "prev_close": 339.19,
+      "d1_change_pct": -1.99,
+      "h1_change_pct": 0.201,
+      "direction": "SURGING_DOWN"
+    },
+    "SILVER": {
+      "ticker": "SI=F",
+      "available": true,
+      "source": "yahoo_finance",
+      "price": 42.753,
+      "prev_close": 41.925,
+      "d1_change_pct": 1.975,
+      "h1_change_pct": 0.253,
+      "direction": "SURGING_UP"
+    },
+    "MT5_CROSS": {
+      "EURUSD_MT5": {
+        "symbol": "EURUSDm",
+        "available": true,
+        "source": "mt5_fallback",
+        "price": 1.0703,
+        "d1_change_pct": 0.284,
+        "h1_change_pct": -0.025,
+        "direction": "UP"
+      },
+      "USDJPY_MT5": {
+        "symbol": "USDJPYm",
+        "available": true,
+        "source": "mt5_fallback",
+        "price": 161.913,
+        "d1_change_pct": 0.036,
+        "h1_change_pct": -0.011,
+        "direction": "FLAT"
+      }
+    }
+  },
+  "cftc_cot_gold": {
+    "available": true,
+    "source": "cftc_public_api",
+    "contract": "GOLD (COMEX 088691)",
+    "report_date": "2026-12-21",
+    "noncomm_long": 219516,
+    "noncomm_short": 49703,
+    "net_positioning": 169813,
+    "wow_net_change": 1256,
+    "long_pct": 81.5,
+    "institutional_bias": "INSTITUTIONAL_NET_LONG"
+  },
+  "rss_news_sentiment": {
+    "available": true,
+    "sources_fetched": [
+      "GoogleNews_Gold_USD",
+      "FXStreet_News",
+      "Investing_Commodities"
+    ],
+    "headline_count": 24,
+    "gold_bullish_hits": 0,
+    "gold_bearish_hits": 4,
+    "catalyst_tone": "GOLD_BEARISH_NEWS",
+    "headlines": [
+      {
+        "source": "GoogleNews_Gold_USD",
+        "title": "What to Expect from Gold in 2027 - Morningstar",
+        "published": "Wed, 23 Dec 2026 08:08:43 GMT",
+        "tone": "NEUTRAL"
+      },
+      {
+        "source": "GoogleNews_Gold_USD",
+        "title": "Gold Price Forecast — XAU/USD ($3,635) $3,854 Upside Target on Triple $3,567 Hold and 106.17 Dollar Dip - TradingNEWS",
+        "published": "Thu, 24 Dec 2026 17:18:34 GMT",
+        "tone": "NEUTRAL"
+      },
+      {
+        "source": "GoogleNews_Gold_USD",
+        "title": "Gold Bears May Be Running Out of Road Ahead of US PCE - www.stonex.com",
+        "published": "Mon, 21 Dec 2026 23:01:00 GMT",
+        "tone": "NEUTRAL"
+      },
+      {
+        "source": "GoogleNews_Gold_USD",
+        "title": "Gold Price Forecast: XAU/USD looks vulnerable to further fall below $3,600 - FXStreet",
+        "published": "Tue, 22 Dec 2026 03:42:38 GMT",
+        "tone": "NEUTRAL"
+      },
+      {
+        "source": "GoogleNews_Gold_USD",
+        "title": "Gold slips to near three-week low as rate-hike bets lift yields - CNBC",
+        "published": "Mon, 21 Dec 2026 03:06:00 GMT",
+        "tone": "GOLD_BEARISH_CATALYST"
+      },
+      {
+        "source": "GoogleNews_Gold_USD",
+        "title": "Gold News: Spot Gold Buyers Return, but Firm Yields Test the Rally - FXEmpire",
+        "published": "Thu, 24 Dec 2026 13:44:07 GMT",
+        "tone": "NEUTRAL"
+      },
+      {
+        "source": "GoogleNews_Gold_USD",
+        "title": "Gold Price Analysis Today | Forex Gold Analysis | XAU/USD Analysis - December 23, 2026 - Mitrade",
+        "published": "Wed, 23 Dec 2026 03:54:12 GMT",
+        "tone": "NEUTRAL"
+      },
+      {
+        "source": "GoogleNews_Gold_USD",
+        "title": "Gold falls toward $3,600, silver loses nearly 2% as Treasury yields breach 5%, Wall Street extends rally – Kitco PM Report - Kitco",
+        "published": "Mon, 21 Dec 2026 22:12:38 GMT",
+        "tone": "GOLD_BEARISH_CATALYST"
+      },
+      {
+        "source": "FXStreet_News",
+        "title": "Japanese Yen underperforms amid wide interest rate differentials",
+        "published": "Thu, 24 Dec 2026 16:07:51 GMT",
+        "tone": "NEUTRAL"
+      },
+      {
+        "source": "FXStreet_News",
+        "title": "Gold gains ground above $3,600 but hawkish Fed outlook remains a headwind",
+        "published": "Thu, 24 Dec 2026 11:06:39 GMT",
+        "tone": "GOLD_BEARISH_CATALYST"
+      }
+    ]
+  },
+  "calendar_surprise": {
+    "available": true,
+    "shock_state": "NONE",
+    "recent_shock_minutes": null,
+    "event": null
+  },
+  "deterministic_macro_flags": {
+    "dual_dxy_us10y_gold_headwind": false,
+    "dual_dxy_us10y_gold_tailwind": false,
+    "extreme_vix_panic": false,
+    "vix_level": 14.82,
+    "institutional_cot_bias": "INSTITUTIONAL_NET_LONG",
+    "rss_catalyst_tone": "GOLD_BEARISH_NEWS",
+    "calendar_shock_state": "NONE"
+  }
+}

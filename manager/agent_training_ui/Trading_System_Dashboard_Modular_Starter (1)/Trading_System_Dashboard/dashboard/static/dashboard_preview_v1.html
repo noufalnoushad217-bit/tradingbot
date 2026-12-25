@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOUFAL Trading System — AI Research & Trading Headquarters</title>
+<style>
+:root{
+  --bg:#050a12; --panel:rgba(7,17,30,.94); --line:rgba(91,177,224,.34);
+  --text:#eaf5ff; --muted:#8ca7bd; --gold:#ffc45c; --cyan:#54d7ff;
+  --green:#27f0b0; --red:#ff657a; --amber:#ffd166; --purple:#b69cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+body{background:
+ radial-gradient(ellipse at 50% 0%,rgba(20,78,115,.28),transparent 45%),
+ linear-gradient(180deg,#07111d 0%,#03070d 100%); overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.topbar{height:70px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(3,8,15,.96);position:sticky;top:0;z-index:10;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:11px;min-width:270px}
+.logo{width:42px;height:42px;border:2px solid var(--gold);clip-path:polygon(50% 0,94% 20%,88% 76%,50% 100%,12% 76%,6% 20%);display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:22px}
+.brand-title{font-weight:850;letter-spacing:.8px;color:var(--gold);font-size:16px}.brand-sub{font-size:9px;color:#9bb1c5;letter-spacing:1.7px;margin-top:4px}
+.nav{display:flex;gap:5px;flex:1;justify-content:center}.nav button{background:transparent;border:1px solid transparent;border-radius:9px;padding:10px 13px;color:#a8bed1;font-size:12px;white-space:nowrap}.nav button.active,.nav button:hover{color:#fff;background:linear-gradient(180deg,rgba(48,112,157,.32),rgba(8,26,43,.72));border-color:#33749a}
+.system-state{white-space:nowrap;font-size:12px;color:var(--green);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;display:inline-block}
+.clock{border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:#c6d8e8;font-size:11px;white-space:nowrap}
+main{padding:14px 18px 20px;max-width:1800px;margin:auto}
+.office-scene{height:520px;border:1px solid rgba(95,182,226,.45);border-radius:16px;overflow:hidden;position:relative;background:#071320;box-shadow:0 20px 55px rgba(0,0,0,.35),inset 0 0 60px rgba(29,111,157,.15)}
+.city{position:absolute;inset:0 0 37% 0;background:
+ linear-gradient(180deg,rgba(6,17,31,.02),rgba(4,12,22,.82)),
+ repeating-linear-gradient(90deg,transparent 0 48px,rgba(80,169,224,.08) 49px 50px),
+ linear-gradient(125deg,#132e49,#101e32 45%,#392b37 73%,#0c2032)}
+.skyline{position:absolute;bottom:36%;left:0;right:0;height:34%;display:flex;align-items:end;gap:5px;opacity:.65;padding:0 12px}
+.building{flex:1;max-width:70px;background:linear-gradient(90deg,#0a1b2d,#16314a,#081525);border:1px solid rgba(91,169,220,.28);position:relative}
+.building:after{content:"";position:absolute;inset:8px 5px;background:repeating-linear-gradient(0deg,transparent 0 11px,rgba(87,208,255,.32) 12px 14px),repeating-linear-gradient(90deg,transparent 0 8px,rgba(87,208,255,.15) 9px 10px)}
+.sunset{position:absolute;right:8%;top:6%;width:210px;height:120px;background:radial-gradient(ellipse,rgba(255,168,102,.26),transparent 68%);filter:blur(8px)}
+.office-shell{position:absolute;left:22%;right:22%;top:5%;height:52%;border:3px solid rgba(92,194,255,.75);border-bottom:8px solid rgba(255,193,91,.85);border-radius:48% 48% 12px 12px/22% 22% 12px 12px;background:linear-gradient(180deg,rgba(11,34,53,.55),rgba(4,14,24,.9));box-shadow:0 0 25px rgba(62,187,255,.22),inset 0 0 35px rgba(60,183,255,.08);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.office-title{position:absolute;top:5%;left:50%;transform:translateX(-50%);z-index:2;border:1px solid rgba(255,196,92,.65);background:rgba(20,21,26,.88);padding:8px 26px;color:var(--gold);letter-spacing:2px;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 0 18px rgba(255,190,85,.13)}
+.manager{position:absolute;top:15%;left:30%;right:30%;height:36%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wall-screens{display:flex;gap:8px;width:100%;height:68%;align-items:stretch}
+.screen{flex:1;border:1px solid rgba(74,191,255,.6);background:linear-gradient(135deg,rgba(5,20,36,.98),rgba(8,44,61,.93));padding:8px;min-width:0;box-shadow:0 0 16px rgba(0,170,255,.1);position:relative;overflow:hidden}
+.screen h4{margin:0 0 6px;font-size:10px;color:#cfeeff;letter-spacing:1px}.screen strong{font-size:18px;color:var(--green)}.screen small{display:block;color:#83a8c0;font-size:9px;margin-top:3px}
+.spark{height:30px;margin-top:8px;background:linear-gradient(180deg,transparent,rgba(39,240,176,.1));position:relative}
+.spark:before{content:"";position:absolute;inset:3px 0 5px;background:linear-gradient(165deg,transparent 0 13%,#36edb2 14% 16%,transparent 17% 26%,#36edb2 27% 29%,transparent 30% 42%,#36edb2 43% 45%,transparent 46% 55%,#36edb2 56% 58%,transparent 59% 67%,#36edb2 68% 70%,transparent 71%);opacity:.9}
+.manager-person{width:36px;height:52px;margin-top:6px;position:relative}
+.manager-person:before{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#101723;border:1px solid #6ca5c5;left:9px;top:0}
+.manager-person:after{content:"";position:absolute;left:3px;top:17px;width:30px;height:35px;background:linear-gradient(90deg,#0c1724,#29435a,#0b1520);clip-path:polygon(25% 0,75% 0,100% 100%,0 100%);border-top:2px solid var(--gold)}
+.floor-glow{position:absolute;left:0;right:0;top:53%;height:9%;background:linear-gradient(180deg,rgba(255,188,83,.32),rgba(53,169,220,.07));border-top:2px solid rgba(255,190,91,.85);border-bottom:2px solid rgba(80,192,255,.35);transform:perspective(150px) rotateX(-4deg)}
+.lab-floor{position:absolute;left:0;right:0;bottom:0;height:42%;display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:13px 10px 10px;background:linear-gradient(180deg,rgba(7,21,34,.4),rgba(4,10,18,.98))}
+.lab{position:relative;border:1px solid var(--lab-color);border-radius:7px;background:linear-gradient(180deg,rgba(11,28,43,.95),rgba(4,13,23,.98));box-shadow:inset 0 0 18px color-mix(in srgb,var(--lab-color) 14%,transparent);padding:10px 8px;overflow:hidden}
+.lab h3{margin:0 -1px 9px;padding:7px 8px;border-radius:4px;background:color-mix(in srgb,var(--lab-color) 19%,#07101b);color:var(--lab-color);font-size:10px;letter-spacing:.5px;border-bottom:1px solid var(--lab-color)}
+.lab-screens{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
+.mini-screen{height:34px;border:1px solid rgba(75,159,203,.42);background:linear-gradient(135deg,#07101b,#102a3c);position:relative;overflow:hidden}
+.mini-screen:after{content:"";position:absolute;inset:8px 3px;background:linear-gradient(160deg,transparent 0 25%,var(--lab-color) 27% 30%,transparent 32% 45%,var(--lab-color) 47% 50%,transparent 52%);opacity:.8}
+.robot-row{display:flex;justify-content:center;gap:9px;margin:8px 0 5px}
+.robot{width:17px;height:24px;position:relative;animation:bob 2.5s ease-in-out infinite}
+.robot:before{content:"";position:absolute;width:10px;height:10px;left:3px;top:0;border:1px solid #8ddfff;border-radius:3px;background:linear-gradient(135deg,#d8f7ff,#527f9b);box-shadow:0 0 7px rgba(80,215,255,.45)}
+.robot:after{content:"";position:absolute;width:14px;height:12px;left:1px;top:11px;border-radius:3px 3px 5px 5px;background:linear-gradient(90deg,#a8d9ef,#2d5a76,#b4eaff);border:1px solid #5e9fbc}
+.robot:nth-child(2){animation-delay:.3s}.robot:nth-child(3){animation-delay:.7s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.lab-status{font-size:9px;color:var(--green);display:flex;align-items:center;gap:5px;margin-top:5px}.lab-task{font-size:9px;color:#b2c7d8;margin-top:4px;line-height:1.4}
+.scene-overlay{position:absolute;z-index:3;top:16px;left:16px;width:205px}
+.widget{background:rgba(4,13,24,.92);border:1px solid var(--line);border-radius:9px;padding:12px;box-shadow:0 8px 20px rgba(0,0,0,.22);backdrop-filter:blur(8px)}
+.widget h3{margin:0 0 10px;font-size:11px;color:#9edcff;letter-spacing:.8px}
+.market-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(95,164,203,.12);font-size:10px}.market-row:last-child{border:0}.up{color:var(--green)}.down{color:var(--red)}
+.system-widget{position:absolute;right:16px;top:16px;width:215px;z-index:3}
+.sys-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:10px;border-bottom:1px solid rgba(95,164,203,.12)}.sys-row:last-child{border:0}
+.content-grid{display:grid;grid-template-columns:1.05fr 1.22fr 1.1fr;gap:10px;margin-top:12px}
+.panel{border:1px solid var(--line);border-radius:11px;background:linear-gradient(180deg,rgba(8,20,34,.97),rgba(4,11,20,.99));padding:13px;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.panel h2{font-size:12px;color:#a6ddf7;letter-spacing:.9px;margin:0 0 11px}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:10px;white-space:nowrap}th{text-align:left;color:#8ca8bf;background:rgba(26,54,75,.4);font-weight:600}th,td{padding:7px 6px;border-bottom:1px solid rgba(93,148,181,.13)}td{color:#d5e5f2}.tag{font-weight:800}.tp{color:var(--green)}.sl{color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.metric{padding:10px 8px;border:1px solid rgba(92,157,195,.24);border-radius:7px;background:rgba(11,28,43,.6);min-width:0}.metric span{display:block;font-size:9px;color:#9bb3c7;margin-bottom:8px}.metric strong{font-size:17px}.metric .green{color:var(--green)}.metric .red{color:var(--red)}
+.chart{height:120px;margin-top:11px;border:1px solid rgba(92,157,195,.18);border-radius:7px;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,transparent 0 29px,rgba(102,157,190,.13) 30px),repeating-linear-gradient(90deg,transparent 0 50px,rgba(102,157,190,.1) 51px)}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.report-row{display:grid;grid-template-columns:1fr auto;gap:4px;padding:9px 0;border-bottom:1px solid rgba(93,148,181,.13);font-size:10px}.report-row:last-child{border:0}.report-name{color:#dcecf7}.report-detail{color:#8da9bd;font-size:9px;margin-top:4px}.status-complete{color:var(--green)}.status-running{color:var(--amber)}.status-pending{color:var(--cyan)}
+.module-strip{display:grid;grid-template-columns:repeat(15,minmax(75px,1fr));gap:5px;margin-top:10px;overflow-x:auto;padding-bottom:3px}
+.module-card{border:1px solid rgba(81,161,203,.3);border-radius:8px;background:linear-gradient(180deg,#0b1c2a,#06101b);padding:9px 7px;min-height:68px;min-width:75px}.module-icon{font-size:16px;color:var(--cyan);margin-bottom:6px}.module-name{font-size:9px;line-height:1.25;color:#d3e5f2}.module-light{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;box-shadow:0 0 6px var(--green)}
+.notice{margin-top:10px;color:#8da6b9;font-size:10px;line-height:1.5;padding:10px 12px;border:1px dashed rgba(97,158,194,.25);border-radius:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:11px 16px;background:#0b2637;border:1px solid var(--cyan);border-radius:8px;color:#eafaff;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.toast.show{opacity:1}
+
+.manager{top:10%;height:42%;justify-content:flex-start}
+.manager-badge{display:flex;align-items:center;gap:9px;width:100%;padding:7px 11px;margin-bottom:8px;border:1px solid rgba(255,196,92,.65);border-radius:7px;background:rgba(7,16,27,.94);box-shadow:0 0 15px rgba(255,196,92,.12)}
+.manager-avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--gold);color:var(--gold);font-weight:900;background:radial-gradient(circle,#26384b,#09121c)}
+.manager-badge b{display:block;color:var(--gold);font-size:10px;letter-spacing:.7px}.manager-badge small{display:block;color:#9cb7ca;font-size:8px;margin-top:3px}.decision-pill{margin-left:auto;font-size:7px;color:var(--amber);border:1px solid rgba(255,209,102,.45);padding:5px;border-radius:5px}
+.manager .wall-screens{height:58%}
+.scene-launch{position:absolute;z-index:4;top:17px;border:1px solid rgba(84,215,255,.55);border-radius:9px;padding:12px;background:rgba(4,13,24,.92);color:#bceeff;text-align:left;box-shadow:0 5px 18px rgba(0,0,0,.25);font-size:10px;letter-spacing:.5px}
+.scene-launch span{display:block;color:#789db5;font-size:9px;margin-top:5px}
+.markets-launch{left:16px}.system-launch{right:16px}
+.team-floor{position:absolute;z-index:2;left:8%;right:8%;top:55%;height:14%;padding:5px 8px;background:rgba(4,13,22,.9);border:1px solid rgba(255,196,92,.35);border-radius:7px;box-shadow:0 0 18px rgba(0,0,0,.3)}
+.team-heading{font-size:9px;color:var(--gold);letter-spacing:.8px;margin:0 0 5px}.team-heading span{float:right;color:#8ca7bd;font-size:8px;letter-spacing:0}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.team-card{min-width:0;border:1px solid rgba(83,165,205,.35);border-radius:5px;padding:6px 7px;background:linear-gradient(135deg,rgba(14,34,49,.95),rgba(5,13,22,.96))}.team-card b{display:block;font-size:8px;color:#d8edfb;letter-spacing:.25px}.team-card small{display:block;font-size:8px;color:#89a7bd;margin-top:4px;line-height:1.25}.team-card em{display:block;font-style:normal;font-size:7px;color:var(--green);margin-top:4px}.team-card.coordinator{border-color:rgba(255,196,92,.6);box-shadow:inset 0 0 12px rgba(255,196,92,.07)}
+.lab-floor{height:30%;grid-template-columns:repeat(5,1fr);top:70%;padding-top:8px}.lab h3{font-size:9px;margin-bottom:6px;padding:5px}.lab-screens .mini-screen{height:23px}.robot-row{margin:5px 0 3px}.robot{transform:scale(.8);transform-origin:top center}.lab-task{font-size:8px}
+.popup-backdrop{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(1,5,11,.76);backdrop-filter:blur(9px)}
+.popup-backdrop.open{display:flex}.popup-card{width:min(760px,96vw);max-height:86vh;overflow:auto;border:1px solid rgba(84,215,255,.55);border-radius:15px;background:linear-gradient(160deg,#0b1e2e,#040a12);box-shadow:0 25px 90px rgba(0,0,0,.6),0 0 35px rgba(84,215,255,.12);padding:20px}
+.popup-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(84,215,255,.22);padding-bottom:13px;margin-bottom:15px}.popup-kicker{font-size:9px;color:var(--cyan);letter-spacing:1.6px}.popup-head h2{font-size:18px;letter-spacing:1px;color:var(--gold);margin:6px 0 0}.popup-close{border:1px solid var(--line);border-radius:8px;background:#0d2537;font-size:24px;width:38px;height:38px}.popup-foot{font-size:10px;color:#829eb3;margin-top:16px;border-top:1px solid rgba(84,215,255,.18);padding-top:12px}
+.popup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.popup-stat{border:1px solid rgba(91,177,224,.27);border-radius:8px;background:rgba(9,28,43,.75);padding:12px}.popup-stat span{display:block;color:#90afc5;font-size:10px}.popup-stat strong{display:block;color:#e7f5ff;font-size:20px;margin-top:8px}.popup-list{margin-top:12px;border:1px solid rgba(91,177,224,.2);border-radius:8px;padding:4px 12px}.popup-list .market-row,.popup-list .sys-row{font-size:12px;padding:11px 2px}.popup-callout{margin-top:12px;padding:12px;border-left:3px solid var(--gold);background:rgba(255,196,92,.06);color:#b5cbdc;font-size:11px;line-height:1.6}
+
+@media(max-width:1200px){.brand{min-width:220px}.nav button{padding:9px 8px}.scene-overlay{width:175px}.system-widget{width:185px}.office-shell{left:24%;right:24%}.manager{left:31%;right:31%}.content-grid{grid-template-columns:1fr 1fr}.content-grid .panel:last-child{grid-column:1/-1}.metrics{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:850px){.topbar{height:auto;flex-wrap:wrap;padding:10px}.brand{min-width:unset;flex:1}.nav{order:3;flex-basis:100%;overflow:auto;justify-content:flex-start}.clock{display:none}.office-scene{height:760px}.scene-overlay{top:12px;left:12px;width:45%}.system-widget{top:12px;right:12px;width:45%}.office-shell{top:24%;left:8%;right:8%;height:30%}.office-title{top:22%;font-size:10px}.manager{top:28%;left:20%;right:20%;height:23%}.floor-glow{top:55%}.lab-floor{height:42%;grid-template-columns:repeat(2,1fr);overflow:auto}.lab:last-child{grid-column:1/-1}.content-grid{grid-template-columns:1fr}.content-grid .panel:last-child{grid-column:auto}.metrics{grid-template-columns:repeat(3,1fr)}.module-strip{grid-template-columns:repeat(15,85px)}}
+
+.page-view{min-height:68vh;padding:12px 2px 28px}
+.page-heading{font-size:22px;letter-spacing:1.2px;color:var(--gold);margin:10px 0 20px}
+.page-heading small{display:block;font-size:11px;letter-spacing:.3px;color:var(--muted);font-weight:400;margin-top:7px}
+.page-view[hidden]{display:none!important}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.panel h2{font-size:15px;color:#dff5ff;margin:0 0 14px}
+.panel p,.panel li{font-size:13px;line-height:1.7;color:#bfd0df}
+.panel table{width:100%;border-collapse:collapse;font-size:12px}
+.panel th,.panel td{text-align:left;padding:11px;border-bottom:1px solid rgba(91,177,224,.18)}
+.panel th{color:#8ecde9;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:15px;background:linear-gradient(145deg,rgba(12,35,53,.9),rgba(5,14,24,.96));min-width:0}
+.metric span,.metric small{display:block;color:var(--muted);font-size:11px}
+.metric strong{display:block;color:var(--cyan);font-size:22px;margin:10px 0 7px}
+.content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.content-grid .panel{margin:0}
+.content-grid .panel:last-child:nth-child(odd){grid-column:1/-1}
+.status-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(91,177,224,.16);font-size:12px;color:#c4d8e8}
+.status-row b{color:var(--green)}
+.warn{color:var(--amber)!important}
+.notice{border-left:3px solid var(--gold);padding:10px 12px;background:rgba(255,196,92,.06);color:#e6d7b6!important}
+.decision-box{padding:14px;border:1px solid var(--gold);color:var(--gold);border-radius:8px;font-weight:800;text-align:center;margin:14px 0}
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.module-card{padding:13px;border:1px solid var(--line);border-radius:8px;background:rgba(10,29,45,.8);font-size:12px;color:#d6edff}
+.action-btn{border:1px solid var(--line);border-radius:7px;background:#102b40;padding:10px 14px}
+@media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-heading{font-size:18px}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">N</div><div><div class="brand-title">NOUFAL TRADING SYSTEM</div><div class="brand-sub">AI RESEARCH &amp; TRADING HEADQUARTERS</div></div></div>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="active" data-view="Rooftop">⌂ &nbsp; Rooftop</button><button data-popup="marketsPopup">◉ &nbsp; Global Markets</button><button data-popup="systemPopup">▦ &nbsp; System Overview</button><button data-view="Command Center">◈ &nbsp; Command Center</button><button data-view="Live Trading">◉ &nbsp; Live Trading</button><button data-view="Research Lab">♧ &nbsp; Research Lab</button><button data-view="Backtest">▣ &nbsp; Backtest</button><button data-view="Reports">▤ &nbsp; Reports</button><button data-view="Settings">⚙ &nbsp; Settings</button>
+  </nav>
+  <div class="system-state"><span class="dot"></span> DEMO PREVIEW</div><div class="clock" id="clock">LOCAL PREVIEW</div>
+</header>
+<div class="popup-backdrop" id="popupBackdrop">
+  <section class="popup-card" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div class="popup-head"><div><div class="popup-kicker">HEADQUARTERS INTELLIGENCE PANEL</div><h2 id="popupTitle">GLOBAL MARKETS</h2></div><button class="popup-close" id="popupClose" aria-label="Close">×</button></div>
+    <div id="popupBody"></div>
+    <div class="popup-foot">Preview mode · Live feed is not connected yet; no market values are fabricated.</div>
+  </section>
+</div>
+<main>
+<section class="office-scene" aria-label="Virtual trading office preview">
+  <div class="city"></div><div class="sunset"></div>
+  <div class="skyline" id="skyline"></div>
+  <div class="office-shell"></div>
+  <div class="office-title">MANAGER &amp; FINAL DECISION ROOM</div>
+  <div class="manager">
+    <div class="manager-badge"><div class="manager-avatar">M</div><div><b>TRADING MANAGER</b><small>Final Confirmation &amp; Risk Gate</small></div><span class="decision-pill">CEO APPROVAL REQUIRED</span></div>
+    <div class="wall-screens">
+      <div class="screen"><h4>AMD ENGINE</h4><strong>—</strong><small>Signal feed not connected</small><div class="spark"></div></div>
+      <div class="screen"><h4>MARKET INTELLIGENCE</h4><strong style="color:var(--cyan)">COMMAND</strong><small>AMD · SMC · MT5</small><div class="spark" style="filter:hue-rotate(55deg)"></div></div>
+      <div class="screen"><h4>SMC ENGINE</h4><strong style="color:var(--red)">—</strong><small>Signal feed not connected</small><div class="spark" style="filter:hue-rotate(140deg)"></div></div>
+    </div>
+  </div>
+  <div class="floor-glow"></div>
+  <div class="team-floor">
+    <div class="team-heading">MANAGER'S DIRECT TEAM <span>Research Coordinator → consolidated evidence report → Manager</span></div>
+    <div class="team-grid">
+      <div class="team-card coordinator"><b>◎ RESEARCH COORDINATOR</b><small>Collects all Lab reports · flags missing evidence</small><em>REPORT AGGREGATION</em></div>
+      <div class="team-card"><b>AMD / SMC ANALYSTS</b><small>Strategy signals &amp; cross-checks</small><em>STRATEGY REVIEW</em></div>
+      <div class="team-card"><b>RISK &amp; TRADE CONTROL</b><small>Risk checks · trade permission gate</small><em>SAFETY CHECK</em></div>
+      <div class="team-card"><b>FINAL CONFIRMATION</b><small>Manager reviews evidence before any action</small><em>NO AUTO-EXECUTION</em></div>
+    </div>
+  </div>
+  <button class="scene-launch markets-launch" data-popup="marketsPopup">◉ &nbsp; GLOBAL MARKETS <span>Open panel ↗</span></button>
+  <button class="scene-launch system-launch" data-popup="systemPopup">▦ &nbsp; SYSTEM OVERVIEW <span>Open panel ↗</span></button>
+  <div class="lab-floor" id="labFloor"></div>
+</section>
+<section class="content-grid rooftop-lower">
+  <div class="panel"><h2>TODAY'S TRADES (AMD)</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Time</th><th>Type</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th></tr></thead><tbody id="trades">
+  <tr><td colspan="7" style="color:#8ca7bd;text-align:center;padding:25px">Connect the existing Backtest report to load real trades.</td></tr>
+  </tbody></table></div><div class="notice">Trade rows are intentionally empty in this preview so sample numbers are not mistaken for verified live results.</div></div>
+  <div class="panel"><h2>PERFORMANCE SUMMARY (AMD)</h2><div class="metrics"><div class="metric"><span>Total Trades</span><strong>—</strong></div><div class="metric"><span>Win Rate</span><strong>—</strong></div><div class="metric"><span>TP</span><strong class="green">—</strong></div><div class="metric"><span>SL</span><strong class="red">—</strong></div><div class="metric"><span>Net Result</span><strong>—</strong></div></div><h2 style="margin-top:14px">EQUITY CURVE (R)</h2><div class="chart"><svg viewBox="0 0 600 140" preserveAspectRatio="none"><path d="M0,55 L600,55" stroke="rgba(120,160,190,.3)" stroke-width="1" stroke-dasharray="4 4" fill="none"/><text x="300" y="73" text-anchor="middle" fill="#6d8da6" font-size="12">Waiting for verified Backtest data</text></svg></div></div>
+  <div class="panel"><h2>RESEARCH LAB REPORTS</h2><div id="reports">
+    <div class="report-row"><div><div class="report-name">Market Structure Analyst</div><div class="report-detail">No report loaded</div></div><div class="status-pending">WAITING</div></div>
+    <div class="report-row"><div><div class="report-name">SL Failure Analyst</div><div class="report-detail">Needs historical trade + candle data</div></div><div class="status-pending">WAITING</div></div>
+    <div class="report-row"><div><div class="report-name">Pattern Recognition</div><div class="report-detail">No analysis run</div></div><div class="status-pending">WAITING</div></div>
+    <div class="report-row"><div><div class="report-name">Risk Optimizer</div><div class="report-detail">No verified output</div></div><div class="status-pending">WAITING</div></div>
+    <div class="report-row"><div><div class="report-name">Research Coordinator</div><div class="report-detail">Awaiting module reports</div></div><div class="status-pending">WAITING</div></div>
+  </div></div>
+</section>
+<section class="module-strip" id="moduleStrip"></section>
+<div class="notice rooftop-notice"><b style="color:var(--gold)">HONEST PREVIEW STATUS:</b> This is a runnable visual front-end prototype, not yet connected to your local Python bot, MT5, or Research Lab. The office scene and robot motion are visual effects; live prices, trades, module activity and research findings are deliberately not fabricated. The next integration step is to connect these panels to the existing project APIs/files without enabling live trading.</div>
+
+<section class="page-view" id="view-Markets" hidden>
+  <h1 class="page-heading">GLOBAL MARKETS <small>Market watch & symbol snapshots</small></h1>
+  <div class="metrics">
+    <div class="metric"><span>BTCUSDm</span><strong>—</strong><small>Live feed not connected</small></div>
+    <div class="metric"><span>XAUUSDm</span><strong>—</strong><small>Live feed not connected</small></div>
+    <div class="metric"><span>EURUSD</span><strong>—</strong><small>Live feed not connected</small></div>
+    <div class="metric"><span>Market Session</span><strong>—</strong><small>Awaiting data source</small></div>
+    <div class="metric"><span>Spread Check</span><strong>—</strong><small>Awaiting MT5</small></div>
+  </div>
+  <div class="panel"><h2>Market Watch</h2><table><thead><tr><th>Symbol</th><th>Bid</th><th>Ask</th><th>Spread</th><th>Trend</th><th>Feed Status</th></tr></thead><tbody>
+  <tr><td>XAUUSDm</td><td>—</td><td>—</td><td>—</td><td>Not analysed</td><td class="warn">Disconnected</td></tr>
+  <tr><td>BTCUSDm</td><td>—</td><td>—</td><td>—</td><td>Not analysed</td><td class="warn">Disconnected</td></tr>
+  </tbody></table><p class="notice">No prices are fabricated here. Connect the MT5/data adapter before showing live market values.</p></div>
+</section>
+<section class="page-view" id="view-Command Center" hidden>
+  <h1 class="page-heading">MANAGER COMMAND CENTER <small>Coordinator → analysis → risk gate → final decision</small></h1>
+  <div class="content-grid">
+    <div class="panel"><h2>AI Manager</h2><p>Final decision authority</p><div class="decision-box">WAITING FOR VERIFIED INPUTS</div><ul><li>Read Research Coordinator report</li><li>Check AMD / SMC signals</li><li>Validate market conditions</li><li>Run risk and position checks</li><li>Record approve / reject / wait decision</li></ul></div>
+    <div class="panel"><h2>Research Coordinator</h2><p>Collects module reports and produces one structured summary.</p><div class="status-row"><span>Module reports received</span><b>Not connected</b></div><div class="status-row"><span>Data quality check</span><b>Pending</b></div><div class="status-row"><span>Manager handoff</span><b>Pending</b></div></div>
+    <div class="panel"><h2>Final Decision Log</h2><table><thead><tr><th>Time</th><th>Decision</th><th>Reason</th></tr></thead><tbody><tr><td>—</td><td>None</td><td>No backend event received</td></tr></tbody></table></div>
+  </div>
+</section>
+<section class="page-view" id="view-Live Trading" hidden>
+  <h1 class="page-heading">LIVE TRADE CONTROL <small>Execution safety and position reconciliation</small></h1>
+  <div class="metrics">
+    <div class="metric"><span>Execution Mode</span><strong>OFF</strong><small>Safe default</small></div>
+    <div class="metric"><span>MT5 Connection</span><strong>—</strong><small>Not connected to this UI</small></div>
+    <div class="metric"><span>Open Positions</span><strong>—</strong><small>Awaiting broker data</small></div>
+    <div class="metric"><span>Daily Trades</span><strong>—</strong><small>Awaiting manager data</small></div>
+    <div class="metric"><span>Risk Gate</span><strong>LOCKED</strong><small>No execution action available</small></div>
+  </div>
+  <div class="panel"><h2>Trade Control</h2><p class="notice">This prototype cannot place, modify, or close orders. Live execution must be implemented in the Python backend with explicit safeguards, broker-side validation, and a separate approval setting.</p>
+  <table><thead><tr><th>Ticket</th><th>Symbol</th><th>Side</th><th>Volume</th><th>Entry</th><th>SL</th><th>TP</th><th>Floating P/L</th></tr></thead><tbody><tr><td colspan="8">No broker positions loaded.</td></tr></tbody></table></div>
+</section>
+<section class="page-view" id="view-Research Lab" hidden>
+  <h1 class="page-heading">RESEARCH LAB <small>15 planned modules — evidence-based analysis, no trade execution</small></h1>
+  <div class="metrics">
+    <div class="metric"><span>Modules Planned</span><strong>15</strong><small>Configured in roadmap</small></div>
+    <div class="metric"><span>Verified Running</span><strong>0</strong><small>Backend status not connected</small></div>
+    <div class="metric"><span>Latest Research</span><strong>—</strong><small>No report loaded</small></div>
+    <div class="metric"><span>Out-of-sample</span><strong>Pending</strong><small>Requires stored test results</small></div>
+    <div class="metric"><span>Coordinator</span><strong>Waiting</strong><small>Needs module outputs</small></div>
+  </div>
+  <div class="panel"><h2>Research Module Registry</h2><div class="module-grid">
+  <div class="module-card">01 · Market Structure</div><div class="module-card">02 · SL Failure Analysis</div><div class="module-card">03 · Pattern Recognition</div><div class="module-card">04 · Time Session</div><div class="module-card">05 · Volatility Impact</div><div class="module-card">06 · Risk Optimizer</div><div class="module-card">07 · Strategy Performance</div><div class="module-card">08 · Correlation</div><div class="module-card">09 · Trade Management</div><div class="module-card">10 · Data Validation</div><div class="module-card">11 · News Impact</div><div class="module-card">12 · Scenario Testing</div><div class="module-card">13 · Equity Analysis</div><div class="module-card">14 · Final Research</div><div class="module-card">15 · Report Generator</div>
+  </div><p class="notice">Module names are a UI registry only. A module is not marked active until its real Python implementation returns a verified status/report.</p></div>
+</section>
+<section class="page-view" id="view-Backtest" hidden>
+  <h1 class="page-heading">BACKTEST ANALYSIS <small>Closed-candle evaluation · no look-ahead bias</small></h1>
+  <div class="metrics"><div class="metric"><span>Trades Loaded</span><strong>—</strong><small>Existing result file not connected</small></div><div class="metric"><span>AMD Win Rate</span><strong>—</strong><small>Not recalculated here</small></div><div class="metric"><span>SMC Win Rate</span><strong>—</strong><small>Not loaded</small></div><div class="metric"><span>Ambiguous Bars</span><strong>—</strong><small>Awaiting backtest output</small></div><div class="metric"><span>Costs Included</span><strong>Unknown</strong><small>Must verify slippage/commission</small></div></div>
+  <div class="panel"><h2>Strategy Comparison</h2><table><thead><tr><th>Strategy</th><th>Trades</th><th>Wins</th><th>Losses</th><th>Win rate</th><th>Net R</th><th>Max drawdown</th></tr></thead><tbody><tr><td>AMD</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>SMC</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table><p class="notice">Existing findings should be imported from stored reports; this page does not rerun backtests.</p></div>
+</section>
+<section class="page-view" id="view-Reports" hidden>
+  <h1 class="page-heading">REPORTS <small>Human-readable summaries for Manager and user</small></h1>
+  <div class="content-grid"><div class="panel"><h2>Research Coordinator Report</h2><p>No report loaded yet.</p><p>Expected: market context, AMD vs SMC evidence, SL failure patterns, uncertainty, out-of-sample validation, and recommendations.</p></div><div class="panel"><h2>Trading Manager Decision Report</h2><p>No manager decision log connected.</p><p>Expected: signal considered, checks passed/failed, decision, reason, risk, and outcome tracking.</p></div><div class="panel"><h2>Export</h2><button class="action-btn" onclick="showToast('Report export requires backend integration.')">Export latest report</button></div></div>
+</section>
+<section class="page-view" id="view-Settings" hidden>
+  <h1 class="page-heading">SYSTEM SETTINGS <small>Configuration overview — read-only prototype</small></h1>
+  <div class="content-grid"><div class="panel"><h2>Safety</h2><div class="status-row"><span>Auto execution</span><b class="warn">OFF</b></div><div class="status-row"><span>CEO/Manager approval</span><b>Required</b></div><div class="status-row"><span>Demo-only flag</span><b>Not verified</b></div></div><div class="panel"><h2>Connections</h2><div class="status-row"><span>MT5</span><b>Not connected</b></div><div class="status-row"><span>Python backend</span><b>Not connected</b></div><div class="status-row"><span>Research Lab</span><b>Not connected</b></div></div><div class="panel"><h2>Next integration points</h2><ul><li>Backend status API</li><li>Read-only market feed</li><li>Research report loader</li><li>Manager decision log</li><li>Broker position reconciliation</li></ul></div></div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const labs=[
+ {n:'01',name:'MARKET ANALYSIS LAB',color:'#54c7ff',task:'Market structure & conditions'},
+ {n:'02',name:'STRATEGY RESEARCH LAB',color:'#36f0a8',task:'AMD / SMC strategy review'},
+ {n:'03',name:'SL ANALYSIS LAB',color:'#ff657a',task:'Investigating stop-loss cases'},
+ {n:'04',name:'PATTERN RECOGNITION LAB',color:'#b69cff',task:'Searching recurring patterns'},
+ {n:'05',name:'RISK & MONEY LAB',color:'#ffc45c',task:'Risk and position-size review'}
+];
+document.getElementById('labFloor').innerHTML=labs.map(l=>`<article class="lab" style="--lab-color:${l.color}"><h3>${l.n} &nbsp; ${l.name}</h3><div class="lab-screens"><div class="mini-screen"></div><div class="mini-screen"></div><div class="mini-screen"></div><div class="mini-screen"></div></div><div class="robot-row"><i class="robot"></i><i class="robot"></i><i class="robot"></i></div><div class="lab-status"><span class="dot"></span> VISUAL PREVIEW</div><div class="lab-task">${l.task}</div></article>`).join('');
+const modules=['Market Analysis','Strategy Research','SL Analysis','Pattern Recognition','Risk & Money','Time Session','News Impact','Correlation','Trade Management','Performance','Data Validation','Strategy Optimizer','Scenario Testing','Final Research','Coordinator'];
+document.getElementById('moduleStrip').innerHTML=modules.map((m,i)=>`<div class="module-card"><div class="module-icon">${['⌁','◈','⊕','♧','⚖','◷','▤','⌘','⇄','▥','✓','⚙','◇','▣','◎'][i]}</div><div class="module-name">${String(i+1).padStart(2,'0')} · ${m}</div><div style="font-size:8px;color:#8ca7bd;margin-top:7px"><span class="module-light" style="background:#ffc45c;box-shadow:0 0 6px #ffc45c"></span>Not connected</div></div>`).join('');
+const skyline=document.getElementById('skyline'); for(let i=0;i<38;i++){const b=document.createElement('div');b.className='building';b.style.height=(35+Math.abs(Math.sin(i*1.7))*65)+'%';skyline.appendChild(b)}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function switchView(name){
+  const home = name === 'Rooftop';
+  document.querySelectorAll('.office-scene,.rooftop-lower,.module-strip,.rooftop-notice').forEach(el=>{el.hidden=!home;});
+  document.querySelectorAll('.page-view').forEach(el=>{el.hidden=(el.id!=='view-'+name);});
+  document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav button[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+
+const popup=document.getElementById('popupBackdrop'), popupTitle=document.getElementById('popupTitle'), popupBody=document.getElementById('popupBody');
+const marketPopup=`<div class="popup-grid"><div class="popup-stat"><span>Tracked Instruments</span><strong>6</strong></div><div class="popup-stat"><span>Live Feed</span><strong style="color:var(--amber)">OFFLINE</strong></div><div class="popup-stat"><span>Last Tick</span><strong>—</strong></div></div><div class="popup-list">${[['BTCUSDm','Awaiting MT5 tick'],['XAUUSDm','Awaiting MT5 tick'],['NAS100','Not configured'],['US30','Not configured'],['EURUSD','Not configured'],['GBPUSD','Not configured']].map(x=>`<div class="market-row"><span>${x[0]}</span><span style="color:var(--amber)">${x[1]}</span></div>`).join('')}</div><div class="popup-callout">This panel is ready for the existing MT5 feed connection. It intentionally displays no invented prices.</div>`;
+const systemPopup=`<div class="popup-grid"><div class="popup-stat"><span>Research Modules</span><strong>15 planned</strong></div><div class="popup-stat"><span>Verified Active</span><strong style="color:var(--amber)">0 confirmed</strong></div><div class="popup-stat"><span>Auto Execution</span><strong style="color:var(--green)">OFF</strong></div></div><div class="popup-list">${[['MT5 data feed','Not connected'],['AMD / SMC engines','Not verified'],['Research Coordinator','Awaiting module outputs'],['Risk Manager','Not verified'],['Manager final confirmation','Approval required'],['Research reports','Awaiting real reports']].map(x=>`<div class="sys-row"><span>${x[0]}</span><b style="color:var(--amber)">${x[1]}</b></div>`).join('')}</div><div class="popup-callout">The Research Coordinator should combine each completed Lab report, highlight missing evidence, and submit a consolidated result to the Manager. The Manager is the final decision gate; this preview does not send orders.</div>`;
+document.querySelectorAll('[data-popup]').forEach(b=>b.addEventListener('click',()=>{popupTitle.textContent=b.dataset.popup==='marketsPopup'?'GLOBAL MARKETS':'SYSTEM OVERVIEW';popupBody.innerHTML=b.dataset.popup==='marketsPopup'?marketPopup:systemPopup;popup.classList.add('open')}));
+document.getElementById('popupClose').addEventListener('click',()=>popup.classList.remove('open'));
+popup.addEventListener('click',e=>{if(e.target===popup)popup.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')popup.classList.remove('open')});
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleString(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
