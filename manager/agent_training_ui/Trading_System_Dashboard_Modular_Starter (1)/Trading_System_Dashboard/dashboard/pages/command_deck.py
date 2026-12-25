@@ -370,6 +370,19 @@ def _build_dual_demo_accounts(acc_dict: Dict[str, Any], positions: List[Dict[str
 
 
 def _build_shadow_engines_leaderboard() -> Dict[str, Any]:
+    """Delegate to the read-only shadow_self_learner_monitor so /command-deck,
+    /shadow-engines, and the daily report share one MTF_PASS-aware leaderboard.
+    """
+    try:
+        from manager.modules.research_lab.shadow_self_learner_monitor import (
+            build_shadow_engines_leaderboard as _monitor_build,
+        )
+        return _monitor_build(repo_root=TRADINGBOT_DIR)
+    except Exception:
+        return {"total": 0, "mtf_pass": 0, "active_shadow": 0, "quarantined": 0, "sources_scanned": 0, "rows": []}
+
+
+def _legacy_build_shadow_engines_leaderboard_unused() -> Dict[str, Any]:
     """Dynamically discover and aggregate ALL backtest/shadow engines from
     manager/modules/research_lab/reports/*.json and shadow leaderboard telemetry.
     Sorted descending by (recovery_factor, net_pnl_usd, win_rate_pct).
@@ -1508,8 +1521,9 @@ def render_command_deck_page() -> str:
     }}
     .shadow-lb-tbl {{
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
-      font-size: 10px;
+      font-size: 9.5px;
     }}
     .shadow-lb-tbl th {{
       position: sticky;
@@ -1517,37 +1531,76 @@ def render_command_deck_page() -> str:
       z-index: 2;
       background: rgba(15,21,34,0.98);
       color: var(--amber);
-      font-size: 9px;
+      font-size: 8.5px;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      padding: 5px 4px;
+      letter-spacing: 0.3px;
+      padding: 4px 3px;
       text-align: left;
       border-bottom: 1px solid rgba(255,107,26,0.28);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }}
     .shadow-lb-tbl td {{
-      padding: 4px 4px;
+      padding: 4px 3px;
       border-bottom: 1px solid rgba(255,255,255,0.045);
       color: var(--text);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }}
+    .shadow-lb-tbl tr {{ cursor: pointer; }}
     .shadow-lb-tbl tr:hover td {{
-      background: rgba(255,107,26,0.08);
+      background: rgba(255,107,26,0.10);
     }}
     .shadow-lb-name {{
-      max-width: 122px;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      display: inline-block;
-      vertical-align: bottom;
+      display: block;
       font-weight: 700;
       color: #F8FAFC;
     }}
+    .shadow-tabs {{
+      display: flex;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }}
+    .shadow-tab {{
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 3px 5px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }}
+    .shadow-tab.active {{
+      background: rgba(255,107,26,0.18);
+      border-color: rgba(255,107,26,0.55);
+      color: #fff;
+    }}
+    .shadow-pane {{ display: none; flex: 1; min-height: 0; overflow-y: auto; }}
+    .shadow-pane.active {{ display: flex; flex-direction: column; }}
+    .badge-mtf-pass {{
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 800;
+      color: #38BDF8;
+      background: rgba(56,189,248,0.16);
+      border: 1px solid rgba(56,189,248,0.65);
+    }}
     .badge-active-shadow {{
       display: inline-block;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 999px;
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 800;
       color: #4ADE80;
       background: rgba(34,197,94,0.14);
@@ -1555,9 +1608,9 @@ def render_command_deck_page() -> str:
     }}
     .badge-quarantined {{
       display: inline-block;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 999px;
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 800;
       color: #F87171;
       background: rgba(239,68,68,0.14);
@@ -1924,31 +1977,48 @@ def render_command_deck_page() -> str:
           </div>
 
           <div class="col">
-            <article class="holo-panel shadow-lb-card" id="shadowEnginesCard" aria-label="Shadow Trading Engines Leaderboard">
-              <div class="sec-head" style="margin-bottom:0;">
-                <span>Shadow Trading Engines</span>
+            <article class="holo-panel shadow-lb-card" id="shadowEnginesCard" aria-label="Shadow Trading Engines Leaderboard" style="flex:1.45;">
+              <div class="sec-head" style="margin-bottom:0;cursor:pointer;" onclick="window.location.href='/shadow-engines'" title="Click to open full-width Shadow Trading Engines page">
+                <span style="color:#fff;">SHADOW TRADING ENGINES <span style="color:var(--amber);font-size:10px;">↗</span></span>
                 <span id="shadowLbCountPill" class="pill pill-orange">LOADING…</span>
               </div>
-              <div class="shadow-lb-meta">
-                <span id="shadowLbMetaLeft">Sorted by Recovery Factor / Net P&amp;L · WR%</span>
-                <span id="shadowLbMetaRight">0 Active · 0 Quarantined</span>
+              <div class="shadow-tabs" role="tablist">
+                <button type="button" class="shadow-tab active" data-stab="lb">Leaderboard</button>
+                <button type="button" class="shadow-tab" data-stab="ustec">USTECm Shadow</button>
+                <button type="button" class="shadow-tab" data-stab="v100">Virtual $100</button>
               </div>
-              <div class="shadow-lb-wrap" id="shadowLbBody">
-                <div style="padding:10px;font-size:10.5px;color:var(--muted);">Discovering backtest &amp; shadow engines…</div>
+              <div class="shadow-lb-meta">
+                <span id="shadowLbMetaLeft">Click header or row for full details</span>
+                <span id="shadowLbMetaRight">0 MTF · 0 Act · 0 Quar</span>
+              </div>
+              <div class="shadow-pane active" id="shadowPaneLb">
+                <div class="shadow-lb-wrap" id="shadowLbBody">
+                  <div style="padding:10px;font-size:10.5px;color:var(--muted);">Discovering backtest &amp; shadow engines…</div>
+                </div>
+              </div>
+              <div class="shadow-pane" id="shadowPaneUstec">
+                <div class="ustec-meta" style="margin-bottom:4px;">
+                  <span id="ustecShadowWindow">Daily Read-Only Shadow Log</span>
+                  <span id="ustecShadowUpdated">Updated: --</span>
+                </div>
+                <div id="ustecShadowBody" style="font-size:10.5px;color:var(--muted);">Loading USTECm shadow report…</div>
+              </div>
+              <div class="shadow-pane" id="shadowPaneV100">
+                <div id="virtual100TabBody" style="font-size:10.5px;color:var(--muted);">Loading Virtual $100 tracker…</div>
               </div>
             </article>
 
-            <article class="holo-panel ustec-shadow-card" id="ustecShadowCard" aria-label="USTECm Shadow Backtest (Read-Only)">
-              <div class="ustec-head">
-                <span style="font-size:11px;font-weight:800;letter-spacing:0.5px;color:#fff;">USTECm SHADOW BACKTEST</span>
-                <span class="ustec-badge">SHADOW ONLY · NO EXEC</span>
+            <article class="holo-panel voice-compact-card" id="voiceBriefingCompactCard" role="button" tabindex="0" title="Click to open full Voice Briefing, Report Notes & AI Q&A" style="flex:0.75;padding:9px 11px;gap:5px;">
+              <div class="sec-head" style="margin-bottom:0;">
+                <span>Voice Briefing &amp; AI Notes</span>
+                <span id="ttsState" class="pill pill-orange">READY</span>
               </div>
-              <div class="ustec-meta">
-                <span id="ustecShadowWindow">Daily Read-Only Shadow Log</span>
-                <span id="ustecShadowUpdated">Updated: --</span>
-              </div>
-              <div id="ustecShadowBody">
-                <div style="font-size:10.5px;color:var(--muted);">Loading isolated USTECm shadow report...</div>
+              <div class="voice-compact-sub" id="compactNoteCount" style="max-width:none;font-size:10.5px;">Real-data briefing notes &amp; spoken TTS readout ready.</div>
+              <div class="voice-preview-chip" id="compactBriefPreview" style="font-size:10px;padding:5px 8px;">Click to expand full report notes &amp; AI Q&amp;A.</div>
+              <div class="voice-compact-actions" style="justify-content:flex-start;">
+                <button type="button" class="btn btn-orange" id="btnOpenVoiceModal" style="padding:4px 9px;font-size:10.5px;">Open Briefing ↗</button>
+                <button type="button" class="btn" id="btnQuickReadAll" style="padding:4px 9px;font-size:10.5px;">▶ Read All</button>
+                <button type="button" class="btn" id="btnLaunchTutorFromCard" style="padding:4px 9px;font-size:10.5px;">🎬 Tutor</button>
               </div>
             </article>
           </div>
@@ -2418,6 +2488,18 @@ def render_command_deck_page() -> str:
     function closeModal() {{ openModalSource = null; document.getElementById('fsModal').classList.remove('open'); }}
     document.getElementById('fsCloseBtn').addEventListener('click', closeModal);
     document.getElementById('voiceCloseBtn').addEventListener('click', closeVoiceModal);
+    document.querySelectorAll('.shadow-tab').forEach(function (tb) {{
+      tb.addEventListener('click', function () {{
+        var target = this.getAttribute('data-stab') || 'lb';
+        document.querySelectorAll('.shadow-tab').forEach(function (b) {{ b.classList.toggle('active', b === tb); }});
+        var pLb = document.getElementById('shadowPaneLb');
+        var pUs = document.getElementById('shadowPaneUstec');
+        var pV1 = document.getElementById('shadowPaneV100');
+        if (pLb) pLb.classList.toggle('active', target === 'lb');
+        if (pUs) pUs.classList.toggle('active', target === 'ustec');
+        if (pV1) pV1.classList.toggle('active', target === 'v100');
+      }});
+    }});
     var _vc = document.getElementById('voiceBriefingCompactCard');
     if (_vc) {{
       _vc.addEventListener('click', openVoiceModal);
@@ -2782,7 +2864,11 @@ def render_command_deck_page() -> str:
             }}
             usBodyEl.innerHTML =
               '<table class="ustec-tbl"><thead><tr><th>Engine</th><th>T</th><th>WR</th><th>Net R</th><th>DD</th><th>Best</th></tr></thead><tbody>'
-              + rowsHtml + '</tbody></table>' + nyLine + v100Html;
+              + rowsHtml + '</tbody></table>' + nyLine;
+            var v100TabEl = document.getElementById('virtual100TabBody');
+            if (v100TabEl) {{
+              v100TabEl.innerHTML = v100Html || '<div style="font-size:10.5px;color:var(--muted);">No Virtual $100 tracker data available yet.</div>';
+            }}
           }}
         }}
       }} catch (e) {{}}
@@ -2794,24 +2880,24 @@ def render_command_deck_page() -> str:
         var slbRight = document.getElementById('shadowLbMetaRight');
         var slbBody = document.getElementById('shadowLbBody');
         if (slbPill) slbPill.textContent = (slb.total || slbRows.length) + ' ENGINES';
-        if (slbRight) slbRight.textContent = (slb.active_shadow || 0) + ' Active · ' + (slb.quarantined || 0) + ' Quarantined';
+        if (slbRight) slbRight.textContent = (slb.mtf_pass || 0) + ' MTF · ' + (slb.active_shadow || 0) + ' Act · ' + (slb.quarantined || 0) + ' Quar';
         if (slbBody) {{
           if (!slbRows.length) {{
             slbBody.innerHTML = '<div style="padding:10px;font-size:10.5px;color:var(--muted);">No shadow/backtest reports discovered yet.</div>';
           }} else {{
             var trHtml = slbRows.map(function (r) {{
               var pnl = Number(r.net_pnl_usd);
-              var pnlTxt = isFinite(pnl) ? ((pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2)) : '--';
+              var pnlTxt = isFinite(pnl) ? ((pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(0)) : '--';
               var pnlClr = isFinite(pnl) ? (pnl >= 0 ? 'var(--green)' : 'var(--red)') : 'var(--muted)';
-              var wrTxt = (r.win_rate_pct != null && isFinite(Number(r.win_rate_pct))) ? (Number(r.win_rate_pct).toFixed(1) + '%') : '--';
+              var wrTxt = (r.win_rate_pct != null && isFinite(Number(r.win_rate_pct))) ? (Number(r.win_rate_pct).toFixed(0) + '%') : '--';
               var ddTxt = (r.max_dd_pct != null && isFinite(Number(r.max_dd_pct))) ? (Number(r.max_dd_pct).toFixed(1) + '%') : '--';
-              var bCls = r.badge === 'ACTIVE_SHADOW' ? 'badge-active-shadow' : 'badge-quarantined';
-              var bTxt = r.badge === 'ACTIVE_SHADOW' ? 'ACTIVE' : 'QUAR';
-              return '<tr title="' + esc(r.name + ' · Source: ' + (r.source || '') + ' · RF: ' + (r.recovery_factor != null ? r.recovery_factor : '--') + ' · Trades: ' + (r.trades != null ? r.trades : '--')) + '">'
+              var tpSl = (r.tp != null || r.sl != null) ? ((r.tp != null ? r.tp : '-') + '/' + (r.sl != null ? r.sl : '-')) : '--';
+              var bCls = r.badge === 'MTF_PASS' ? 'badge-mtf-pass' : (r.badge === 'ACTIVE_SHADOW' ? 'badge-active-shadow' : 'badge-quarantined');
+              var bTxt = r.badge === 'MTF_PASS' ? 'MTF_PASS' : (r.badge === 'ACTIVE_SHADOW' ? 'ACTIVE' : 'QUAR');
+              return '<tr onclick="window.location.href=\\'/shadow-engines\\'" title="' + esc(r.name + ' · Source: ' + (r.source || '') + ' · RF: ' + (r.recovery_factor != null ? r.recovery_factor : '--') + ' · PosYr: ' + (r.positive_years_of_5 != null ? (r.positive_years_of_5 + '/5') : '--')) + '">'
                 + '<td style="color:var(--amber);font-weight:800;">#' + esc(r.rank) + '</td>'
                 + '<td><span class="shadow-lb-name">' + esc(r.name) + '</span></td>'
-                + '<td style="color:var(--green);">' + esc(r.tp != null ? r.tp : '--') + '</td>'
-                + '<td style="color:var(--red);">' + esc(r.sl != null ? r.sl : '--') + '</td>'
+                + '<td>' + esc(tpSl) + '</td>'
                 + '<td>' + esc(wrTxt) + '</td>'
                 + '<td style="color:' + pnlClr + ';font-weight:700;">' + esc(pnlTxt) + '</td>'
                 + '<td>' + esc(ddTxt) + '</td>'
@@ -2819,9 +2905,10 @@ def render_command_deck_page() -> str:
                 + '</tr>';
             }}).join('');
             slbBody.innerHTML =
-              '<table class="shadow-lb-tbl"><thead><tr>'
-              + '<th>#</th><th>Engine / Variant</th><th>TP</th><th>SL</th><th>WR%</th><th>Net P&amp;L</th><th>DD%</th><th>Badge</th>'
-              + '</tr></thead><tbody>' + trHtml + '</tbody></table>';
+              '<table class="shadow-lb-tbl">'
+              + '<colgroup><col style="width:9%"><col style="width:30%"><col style="width:13%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:15%"></colgroup>'
+              + '<thead><tr><th>#</th><th>Engine</th><th>TP/SL</th><th>WR</th><th>P&amp;L</th><th>DD</th><th>Badge</th></tr></thead>'
+              + '<tbody>' + trHtml + '</tbody></table>';
           }}
         }}
       }} catch (e) {{}}

@@ -68,6 +68,12 @@ def run_intraday_external_refresh() -> Dict[str, Any]:
         ok_steps.append("regime_router")
     except Exception as exc:
         errs.append(f"regime_router: {exc}")
+    try:
+        from manager.modules.research_lab.shadow_self_learner_monitor import run_shadow_self_learner_monitor
+        run_shadow_self_learner_monitor()
+        ok_steps.append("shadow_self_learner_monitor")
+    except Exception as exc:
+        errs.append(f"shadow_self_learner_monitor: {exc}")
     return {"steps": ok_steps, "errors": errs, "duration_sec": round(time.time() - t0, 2)}
 
 

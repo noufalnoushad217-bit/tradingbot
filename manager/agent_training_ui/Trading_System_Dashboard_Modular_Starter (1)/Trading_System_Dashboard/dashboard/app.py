@@ -1042,6 +1042,21 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(500, f"Command deck error: {type(exc).__name__}: {exc}")
             return
 
+        if parsed.path == "/shadow-engines":
+            try:
+                from dashboard.pages.shadow_engines import render_shadow_engines_page
+                html_doc = render_shadow_engines_page()
+                data = html_doc.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
+            except Exception as exc:
+                self.send_error(500, f"Shadow engines page error: {type(exc).__name__}: {exc}")
+            return
+
         if parsed.path == "/api/tg-alerts":
             try:
                 import json as _json

@@ -537,6 +537,46 @@ def render():
         gaps = []
     execution_count = research.get("orders_sent", 0)
 
+    # --------------------------------------------------------
+    # TOP SHADOW ENGINES (DAILY WINNER SUMMARY — READ-ONLY)
+    # --------------------------------------------------------
+    shadow_winner_html = ""
+    try:
+        from manager.modules.research_lab.shadow_self_learner_monitor import (
+            run_shadow_self_learner_monitor,
+        )
+        sw = run_shadow_self_learner_monitor()
+        top5 = sw.get("top_5_shadow_engines") or []
+        if top5:
+            rows_li = []
+            for r in top5:
+                pnl = float(r.get("net_pnl_usd") or 0.0)
+                pnl_s = f"+${pnl:.2f}" if pnl >= 0 else f"-${abs(pnl):.2f}"
+                dd_s = f"{r['max_dd_pct']:.1f}%" if r.get("max_dd_pct") is not None else "--"
+                rows_li.append(
+                    f"<tr>"
+                    f"<td><strong>#{_safe(r.get('rank'))}</strong></td>"
+                    f"<td>{_safe(r.get('name'))}</td>"
+                    f"<td>{_safe(r.get('badge'))}</td>"
+                    f"<td>{_safe(r.get('win_rate_pct'))}%</td>"
+                    f"<td>{_safe(pnl_s)}</td>"
+                    f"<td>{_safe(dd_s)}</td>"
+                    f"<td>{_safe(r.get('recovery_factor'))}</td>"
+                    f"</tr>"
+                )
+            shadow_winner_html = f"""
+            <article style="margin:12px 0;">
+              <h3>Top Shadow Engines (Daily Winner Summary) · <a href="/shadow-engines" style="color:#ff8c00;">Open Full Leaderboard ↗</a></h3>
+              <p style="font-size:12px;opacity:0.85;">Read-only self-learner monitor · Discovered {_safe(sw.get('total_engines_discovered', 0))} engines ({_safe(sw.get('mtf_pass_count', 0))} MTF_PASS, {_safe(sw.get('active_shadow_count', 0))} ACTIVE_SHADOW, {_safe(sw.get('quarantined_count', 0))} QUARANTINED)</p>
+              <table style="width:100%;font-size:12px;border-collapse:collapse;">
+                <thead><tr><th>#</th><th>Engine / Variant</th><th>Badge</th><th>WR%</th><th>Net P&amp;L</th><th>Max DD%</th><th>RF</th></tr></thead>
+                <tbody>{"".join(rows_li)}</tbody>
+              </table>
+            </article>
+            """
+    except Exception:
+        shadow_winner_html = ""
+
     return f"""
     <section class="report-summary-grid">
       <article class="report-summary-card">
@@ -552,6 +592,7 @@ def render():
         <small>As recorded in the saved report</small>
       </article>
     </section>
+    {shadow_winner_html}
     {render_research_charts(research)}
     <details class="report-details">
       <summary>Full research, module reports, evaluations, and decision history</summary>
