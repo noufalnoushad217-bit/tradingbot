@@ -18,7 +18,7 @@ import sys
 import time
 import traceback
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import MetaTrader5 as mt5
@@ -199,11 +199,13 @@ def get_closed_htf_candles(symbol: str, timeframe: int, count: int):
 
 
 def sync_sr_shift_daily_stats(system: SystemManager, symbol: str) -> None:
-    """Sync today's UTC executed trades & closed SL losses from MT5 Demo history."""
+    """Sync today's Oman GST (UTC+4) executed trades & closed SL losses from MT5 Demo history."""
     try:
         now_utc = datetime.now(timezone.utc)
-        day_start = now_utc.replace(hour=0, minute=0, second=0, microsecond=0)
-        deals = mt5.history_deals_get(day_start, now_utc)
+        gst_tz = timezone(timedelta(hours=4))
+        d_gst = now_utc.astimezone(gst_tz).date()
+        day_start = datetime(d_gst.year, d_gst.month, d_gst.day, 0, 0, 0, tzinfo=gst_tz).astimezone(timezone.utc)
+        deals = mt5.history_deals_get(day_start, now_utc + timedelta(minutes=2))
         if not deals:
             return
         magic = int(system._magic_number_for("SR_SHIFT", symbol))
@@ -229,11 +231,13 @@ def sync_sr_shift_daily_stats(system: SystemManager, symbol: str) -> None:
 
 
 def sync_ema_pull12_daily_stats(system: SystemManager, symbol: str) -> None:
-    """Sync today's UTC executed EMA_PULL12 trades & closed SL losses (magic 270003)."""
+    """Sync today's Oman GST (UTC+4) executed EMA_PULL12 trades & closed SL losses (magic 270003)."""
     try:
         now_utc = datetime.now(timezone.utc)
-        day_start = now_utc.replace(hour=0, minute=0, second=0, microsecond=0)
-        deals = mt5.history_deals_get(day_start, now_utc)
+        gst_tz = timezone(timedelta(hours=4))
+        d_gst = now_utc.astimezone(gst_tz).date()
+        day_start = datetime(d_gst.year, d_gst.month, d_gst.day, 0, 0, 0, tzinfo=gst_tz).astimezone(timezone.utc)
+        deals = mt5.history_deals_get(day_start, now_utc + timedelta(minutes=2))
         if not deals:
             return
         magic = int(system._magic_number_for("EMA_PULL12", symbol))

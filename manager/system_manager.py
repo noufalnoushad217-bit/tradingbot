@@ -1430,9 +1430,12 @@ class SystemManager:
                     f"{open_tot}/{max_open_tot}."
                 )
 
+            from datetime import timedelta as _td
             now_utc = datetime.now(timezone.utc)
-            day_start = now_utc.replace(hour=0, minute=0, second=0, microsecond=0)
-            deals = mt5.history_deals_get(day_start, now_utc) or []
+            gst_tz = timezone(_td(hours=4))
+            d_gst = now_utc.astimezone(gst_tz).date()
+            day_start = datetime(d_gst.year, d_gst.month, d_gst.day, 0, 0, 0, tzinfo=gst_tz).astimezone(timezone.utc)
+            deals = mt5.history_deals_get(day_start, now_utc + _td(minutes=2)) or []
             entry_in = int(getattr(mt5, "DEAL_ENTRY_IN", 0))
             day_eng = 0
             day_tot = 0

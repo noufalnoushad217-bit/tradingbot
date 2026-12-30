@@ -37,6 +37,13 @@ def render_shadow_engines_page() -> str:
         if TRADINGBOT_DIR
         else {}
     ) or {}
+    top4_shadow = (
+        _read_json_safe(
+            TRADINGBOT_DIR / "manager" / "modules" / "research_lab" / "reports" / "top4_shadow_comparison_latest.json"
+        )
+        if TRADINGBOT_DIR
+        else {}
+    ) or {}
 
     payload_json = json.dumps(
         {
@@ -44,6 +51,7 @@ def render_shadow_engines_page() -> str:
             "ustec_shadow": ustec_shadow,
             "virtual_100": v100,
             "daily_winner": daily_win,
+            "top4_shadow": top4_shadow,
         },
         default=str,
     ).replace("</", "<\\/")
@@ -225,6 +233,18 @@ def render_shadow_engines_page() -> str:
 
   <div class="kpi-row" id="kpiRow"></div>
 
+  <div class="panel" id="top4VirtualPanel">
+    <h3>
+      <span>Top 4 Promoted Shadow Engines · Virtual Capital ($100 / $200) · Daily / Weekly / Monthly</span>
+      <span style="display:flex;gap:6px;align-items:center;">
+        <button class="fpill active top4-cap-btn" data-cap="100">$100 Virtual</button>
+        <button class="fpill top4-cap-btn" data-cap="200">$200 Virtual</button>
+      </span>
+    </h3>
+    <div id="top4CardsWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-bottom:10px;"></div>
+    <div class="tbl-wrap" id="top4TableWrap"></div>
+  </div>
+
   <div class="panel">
     <h3>
       <span>All Discovered Backtest &amp; Shadow Engines (Unclipped)</span>
@@ -368,9 +388,69 @@ def render_shadow_engines_page() -> str:
       }}
     }}
 
-    document.querySelectorAll('.fpill').forEach(btn => {{
+    let activeCap = '100';
+    function fmtUsd(v) {{
+      const n = Number(v || 0);
+      return (n >= 0 ? '+$' : '-$') + Math.abs(n).toFixed(2);
+    }}
+    function clrUsd(v) {{ return Number(v || 0) >= 0 ? 'var(--green)' : 'var(--red)'; }}
+
+    function renderTop4Virtual() {{
+      const doc = DATA.top4_shadow || {{}};
+      const engs = Array.isArray(doc.engines) ? doc.engines : [];
+      const cardsEl = document.getElementById('top4CardsWrap');
+      const tblEl = document.getElementById('top4TableWrap');
+      if (!engs.length) {{
+        if (cardsEl) cardsEl.innerHTML = '<div style="color:var(--muted);font-size:12px;">Top 4 virtual comparison data unavailable.</div>';
+        if (tblEl) tblEl.innerHTML = '';
+        return;
+      }}
+      if (cardsEl) {{
+        cardsEl.innerHTML = engs.map(e => {{
+          const c = (e.capitals && e.capitals[activeCap]) || {{}};
+          const d = c.daily || {{}}, w = c.weekly || {{}}, m = c.monthly || {{}};
+          return '<div style="background:var(--panel2);border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:10px 12px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' + badgeHtml(e.badge) + '<span style="color:var(--cyan);font-size:11px;font-weight:800;">Capital $' + esc(activeCap) + '</span></div>'
+            + '<div style="font-weight:800;color:#fff;font-size:12px;margin-bottom:6px;">' + esc(e.name) + '</div>'
+            + '<div style="font-size:11px;color:var(--muted);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">'
+            + '<div><strong>Daily</strong><br>' + (d.trades || 0) + 'T (' + (d.tp || 0) + 'TP/' + (d.sl || 0) + 'SL)<br><span style="color:' + clrUsd(d.pnl_usd) + ';font-weight:800;">' + fmtUsd(d.pnl_usd) + '</span></div>'
+            + '<div><strong>Weekly (7d)</strong><br>' + (w.trades || 0) + 'T (' + (w.tp || 0) + 'TP/' + (w.sl || 0) + 'SL)<br><span style="color:' + clrUsd(w.pnl_usd) + ';font-weight:800;">' + fmtUsd(w.pnl_usd) + '</span></div>'
+            + '<div><strong>Monthly (30d)</strong><br>' + (m.trades || 0) + 'T (' + (m.tp || 0) + 'TP/' + (m.sl || 0) + 'SL)<br><span style="color:' + clrUsd(m.pnl_usd) + ';font-weight:800;">' + fmtUsd(m.pnl_usd) + '</span></div>'
+            + '</div></div>';
+        }}).join('');
+      }}
+      if (tblEl) {{
+        const trs = engs.map(e => {{
+          const c = (e.capitals && e.capitals[activeCap]) || {{}};
+          const d = c.daily || {{}}, w = c.weekly || {{}}, m = c.monthly || {{}};
+          return '<tr>'
+            + '<td style="color:var(--orange);font-weight:800;">#' + esc(e.rank) + '</td>'
+            + '<td style="font-weight:700;color:#fff;">' + esc(e.name) + '</td>'
+            + '<td style="font-weight:700;">$' + esc(activeCap) + '</td>'
+            + '<td>' + (d.trades || 0) + ' / ' + (w.trades || 0) + ' / ' + (m.trades || 0) + '</td>'
+            + '<td style="color:var(--green);">' + (d.tp || 0) + ' / ' + (w.tp || 0) + ' / ' + (m.tp || 0) + '</td>'
+            + '<td style="color:var(--red);">' + (d.sl || 0) + ' / ' + (w.sl || 0) + ' / ' + (m.sl || 0) + '</td>'
+            + '<td style="color:' + clrUsd(d.pnl_usd) + ';font-weight:700;">' + fmtUsd(d.pnl_usd) + '</td>'
+            + '<td style="color:' + clrUsd(w.pnl_usd) + ';font-weight:700;">' + fmtUsd(w.pnl_usd) + '</td>'
+            + '<td style="color:' + clrUsd(m.pnl_usd) + ';font-weight:700;">' + fmtUsd(m.pnl_usd) + '</td>'
+            + '<td>' + badgeHtml(e.badge) + '</td></tr>';
+        }}).join('');
+        tblEl.innerHTML = '<table><thead><tr><th>#</th><th>Promoted Engine</th><th>Capital</th><th>Trades (D/W/M)</th><th>TP (D/W/M)</th><th>SL (D/W/M)</th><th>Daily P&amp;L</th><th>Weekly P&amp;L</th><th>Monthly P&amp;L</th><th>Badge</th></tr></thead><tbody>' + trs + '</tbody></table>';
+      }}
+    }}
+
+    document.querySelectorAll('.top4-cap-btn').forEach(btn => {{
       btn.addEventListener('click', () => {{
-        document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.top4-cap-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCap = btn.getAttribute('data-cap') || '100';
+        renderTop4Virtual();
+      }});
+    }});
+
+    document.querySelectorAll('.fpill:not(.top4-cap-btn)').forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        document.querySelectorAll('.fpill:not(.top4-cap-btn)').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         activeFilter = btn.getAttribute('data-f') || 'ALL';
         renderTable();
@@ -379,6 +459,7 @@ def render_shadow_engines_page() -> str:
     document.getElementById('searchBox').addEventListener('input', renderTable);
     document.getElementById('sortSel').addEventListener('change', renderTable);
     renderKpis();
+    renderTop4Virtual();
     renderTable();
     renderSubPanels();
   </script>

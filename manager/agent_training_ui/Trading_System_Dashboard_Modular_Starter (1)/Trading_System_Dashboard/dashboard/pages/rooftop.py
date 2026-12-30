@@ -676,30 +676,31 @@ def render() -> str:
         // 1) Subtle semi-transparent horizontal liquidity heatmap bands behind candles (BSL/SSL)
         var liq = (data.liquidity_heatmap || (data.market_context && data.market_context.liquidity_heatmap) || []);
         var lastClosePx = candles[candles.length - 1].close;
-        var drawnLiq = 0;
+        var drawnBsl = 0;
+        var drawnSsl = 0;
         liq.slice(0, 8).forEach(function (z) {{
           var p = Number(z.price);
           if (!isFinite(p) || p < minP || p > maxP) return;
           var isBsl = String(z.side || '').toUpperCase().indexOf('BUY') !== -1;
-          if (isBsl && p < lastClosePx * 0.9985) return;
-          if (!isBsl && p > lastClosePx * 1.0015) return;
+          if (isBsl && p < lastClosePx) return;
+          if (!isBsl && p > lastClosePx) return;
           var y = toY(p);
           ctx.fillStyle = isBsl ? 'rgba(255, 140, 0, 0.16)' : 'rgba(56, 189, 248, 0.16)';
           ctx.fillRect(padL, y - 6, plotW, 12);
           ctx.fillStyle = isBsl ? '#ff8c00' : '#38bdf8';
           ctx.font = 'bold 9.5px Segoe UI, sans-serif';
           ctx.fillText((isBsl ? 'BSL Pool ' : 'SSL Pool ') + p.toFixed(1), padL + 6, y - 7);
-          drawnLiq++;
+          if (isBsl) drawnBsl++; else drawnSsl++;
         }});
-        // Fallback: if external H4/D1 BSL/SSL pools lie outside visible candle range (e.g. 5M/1M/USTECm),
-        // render estimated intraday swing BSL (above price) & SSL (below price) heatmap bands directly from live candles
-        if (drawnLiq === 0 && candles.length >= 12) {{
+        // Fallback: if external H4/D1 BSL or SSL pools lie outside visible candle range (e.g. 5M/1M/USTECm),
+        // render estimated intraday swing BSL (above price) & SSL (below price) independently
+        if ((drawnBsl === 0 || drawnSsl === 0) && candles.length >= 12) {{
           var swingHi = -Infinity, swingLo = Infinity;
           for (var s = 0; s < candles.length - 2; s++) {{
             if (candles[s].high > swingHi) swingHi = candles[s].high;
             if (candles[s].low < swingLo) swingLo = candles[s].low;
           }}
-          if (isFinite(swingHi) && swingHi >= minP && swingHi <= maxP) {{
+          if (drawnBsl === 0 && isFinite(swingHi) && swingHi >= lastClosePx && swingHi >= minP && swingHi <= maxP) {{
             var yB = toY(swingHi);
             ctx.fillStyle = 'rgba(255, 140, 0, 0.16)';
             ctx.fillRect(padL, yB - 6, plotW, 12);
@@ -707,7 +708,7 @@ def render() -> str:
             ctx.font = 'bold 9.5px Segoe UI, sans-serif';
             ctx.fillText('BSL Pool ' + swingHi.toFixed(1), padL + 6, yB + 3);
           }}
-          if (isFinite(swingLo) && swingLo >= minP && swingLo <= maxP) {{
+          if (drawnSsl === 0 && isFinite(swingLo) && swingLo <= lastClosePx && swingLo >= minP && swingLo <= maxP) {{
             var yS = toY(swingLo);
             ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
             ctx.fillRect(padL, yS - 6, plotW, 12);

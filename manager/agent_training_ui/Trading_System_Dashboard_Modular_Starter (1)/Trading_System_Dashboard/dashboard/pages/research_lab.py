@@ -1016,10 +1016,140 @@ def render(control_token=""):
     </details>
     """
 
+    top4_shadow_html = ""
+    try:
+        top4_path = Path(__file__).resolve().parents[5] / "manager" / "modules" / "research_lab" / "reports" / "top4_shadow_comparison_latest.json"
+        if not top4_path.exists():
+            top4_path = Path(r"c:\Users\User\OneDrive\Desktop\tradingbot\manager\modules\research_lab\reports\top4_shadow_comparison_latest.json")
+        if top4_path.exists():
+            top4_doc = json.loads(top4_path.read_text(encoding="utf-8"))
+            top4_json_str = json.dumps(top4_doc, default=str).replace("</", "<\\/")
+            top4_shadow_html = f"""
+            <section class="panel" id="rlTop4ShadowPanel">
+                <div class="research-status-bar">
+                    <div>
+                        <div class="eyebrow">PROMOTED TOP 4 SHADOW ENGINES · 1-WEEK BACKTEST COMPARISON (SHADOW ONLY · NO EXEC)</div>
+                        <h2 class="panel-title">Top 4 Shadow Engines — 7-Day Virtual Capital Comparison ($100 / $200)</h2>
+                        <p class="subtitle">2 MTF_PASS (XAUUSDm_SESSION_RANGE_BO [H1]) + 2 ACTIVE_SHADOW (USTECm_SMC_SWEEP_REV [M15]) · Causal 0.5% risk/trade · As of <code>{escape(str((top4_doc.get('window_gst') or {}).get('as_of') or top4_doc.get('generated_at_utc') or '—'))}</code></p>
+                    </div>
+                    <div class="research-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <button type="button" class="btn rl-cap-btn active" data-cap="100" style="padding:6px 12px;border-radius:8px;border:1px solid #ff8c00;background:rgba(255,140,0,0.25);color:#fff;font-weight:700;cursor:pointer;">$100 Virtual</button>
+                        <button type="button" class="btn rl-cap-btn" data-cap="200" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.8);color:#cbd5e1;font-weight:700;cursor:pointer;">$200 Virtual</button>
+                        <button type="button" id="rlOpenTop4Popup" style="padding:6px 12px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.18);color:#38bdf8;font-weight:700;cursor:pointer;">📊 Open 7-Day &amp; D/W/M Popup ↗</button>
+                    </div>
+                </div>
+                <div id="rlTop4TableWrap" style="margin-top:10px;overflow-x:auto;"></div>
+            </section>
+            <div id="rlTop4Modal" style="display:none;position:fixed;inset:0;background:rgba(4,7,14,0.86);z-index:9500;padding:24px;overflow:auto;">
+                <div style="max-width:1180px;margin:0 auto;background:#0e1628;border:1px solid rgba(255,140,0,0.45);border-radius:14px;padding:18px 20px;color:#f1f5f9;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:10px;margin-bottom:14px;">
+                        <div>
+                            <div style="font-size:11px;letter-spacing:0.9px;color:#ff8c00;font-weight:800;">RESEARCH LAB BACKTEST POPUP · ISOLATED VIRTUAL CAPITAL</div>
+                            <h3 style="margin:4px 0 0;font-size:18px;color:#fff;">Top 4 Promoted Shadow Engines — 7-Day Trades &amp; Daily / Weekly / Monthly Breakdown</h3>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <button type="button" class="rl-cap-btn active" data-cap="100" style="padding:5px 11px;border-radius:8px;border:1px solid #ff8c00;background:rgba(255,140,0,0.25);color:#fff;font-weight:700;cursor:pointer;">$100</button>
+                            <button type="button" class="rl-cap-btn" data-cap="200" style="padding:5px 11px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:rgba(15,23,42,0.8);color:#cbd5e1;font-weight:700;cursor:pointer;">$200</button>
+                            <button type="button" id="rlCloseTop4Popup" style="padding:5px 12px;border-radius:8px;border:1px solid rgba(239,68,68,0.5);background:rgba(239,68,68,0.16);color:#fecaca;font-weight:700;cursor:pointer;">✕ Close</button>
+                        </div>
+                    </div>
+                    <div id="rlTop4ModalCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px;"></div>
+                    <div id="rlTop4ModalLog" style="overflow-x:auto;"></div>
+                </div>
+            </div>
+            <script>
+            (function() {{
+                var TOP4 = {top4_json_str};
+                var activeCap = '100';
+                function fmtUsd(v) {{
+                    var n = Number(v || 0);
+                    return (n >= 0 ? '+$' : '-$') + Math.abs(n).toFixed(2);
+                }}
+                function clrUsd(v) {{ return Number(v || 0) >= 0 ? '#10b981' : '#ef4444'; }}
+                function renderTop4() {{
+                    var engs = (TOP4 && TOP4.engines) || [];
+                    var rows = engs.map(function(e) {{
+                        var c = (e.capitals && e.capitals[activeCap]) || {{}};
+                        var d = c.daily || {{}}, w = c.weekly || {{}}, m = c.monthly || {{}};
+                        var bClr = e.badge === 'MTF_PASS' ? '#38bdf8' : '#10b981';
+                        return '<tr>'
+                            + '<td style="font-weight:800;color:#ff8c00;">#' + e.rank + '</td>'
+                            + '<td style="font-weight:700;color:#fff;">' + e.name + '</td>'
+                            + '<td><span style="color:' + bClr + ';font-weight:800;font-size:11px;">' + e.badge + '</span></td>'
+                            + '<td style="font-weight:700;">$' + activeCap + '</td>'
+                            + '<td>' + (w.trades || 0) + 'T (' + (w.tp || 0) + ' TP / ' + (w.sl || 0) + ' SL)</td>'
+                            + '<td style="color:' + clrUsd(w.pnl_usd) + ';font-weight:800;">' + fmtUsd(w.pnl_usd) + '</td>'
+                            + '<td style="font-weight:700;color:#fff;">$' + Number(w.ending_balance_usd || activeCap).toFixed(2) + '</td>'
+                            + '<td>' + (m.trades || 0) + 'T · <span style="color:' + clrUsd(m.pnl_usd) + ';font-weight:700;">' + fmtUsd(m.pnl_usd) + '</span></td>'
+                            + '</tr>';
+                    }}).join('');
+                    var wrap = document.getElementById('rlTop4TableWrap');
+                    if (wrap) {{
+                        wrap.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:12.5px;"><thead><tr style="text-align:left;color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">'
+                            + '<th style="padding:7px;">#</th><th style="padding:7px;">Promoted Engine</th><th style="padding:7px;">Badge</th><th style="padding:7px;">Virtual Capital</th>'
+                            + '<th style="padding:7px;">7-Day Trades (TP/SL)</th><th style="padding:7px;">7-Day Net P&amp;L</th><th style="padding:7px;">7-Day End Bal</th><th style="padding:7px;">30-Day (Trades · P&amp;L)</th>'
+                            + '</tr></thead><tbody>' + rows + '</tbody></table>';
+                    }}
+                    var cards = document.getElementById('rlTop4ModalCards');
+                    if (cards) {{
+                        cards.innerHTML = engs.map(function(e) {{
+                            var c = (e.capitals && e.capitals[activeCap]) || {{}};
+                            var d = c.daily || {{}}, w = c.weekly || {{}}, m = c.monthly || {{}};
+                            return '<div style="background:#131d33;border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:12px;">'
+                                + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="color:#ff8c00;font-weight:800;font-size:11px;">#' + e.rank + ' · ' + e.badge + '</span><span style="color:#38bdf8;font-weight:800;font-size:11px;">Virtual $' + activeCap + '</span></div>'
+                                + '<div style="font-weight:800;color:#fff;font-size:12.5px;margin-bottom:8px;">' + e.name + '</div>'
+                                + '<table style="width:100%;font-size:11.5px;border-collapse:collapse;">'
+                                + '<tr style="color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.15);"><td>Period</td><td>Trades</td><td>TP / SL</td><td style="text-align:right;">P&amp;L</td></tr>'
+                                + '<tr><td>Daily (24h)</td><td>' + (d.trades || 0) + '</td><td>' + (d.tp || 0) + ' / ' + (d.sl || 0) + '</td><td style="text-align:right;color:' + clrUsd(d.pnl_usd) + ';font-weight:700;">' + fmtUsd(d.pnl_usd) + '</td></tr>'
+                                + '<tr><td>Weekly (7d)</td><td>' + (w.trades || 0) + '</td><td>' + (w.tp || 0) + ' / ' + (w.sl || 0) + '</td><td style="text-align:right;color:' + clrUsd(w.pnl_usd) + ';font-weight:700;">' + fmtUsd(w.pnl_usd) + '</td></tr>'
+                                + '<tr><td>Monthly (30d)</td><td>' + (m.trades || 0) + '</td><td>' + (m.tp || 0) + ' / ' + (m.sl || 0) + '</td><td style="text-align:right;color:' + clrUsd(m.pnl_usd) + ';font-weight:700;">' + fmtUsd(m.pnl_usd) + '</td></tr>'
+                                + '</table></div>';
+                        }}).join('');
+                    }}
+                    var logEl = document.getElementById('rlTop4ModalLog');
+                    if (logEl) {{
+                        var trs = [];
+                        engs.forEach(function(e) {{
+                            (e.weekly_trades_log || []).forEach(function(t) {{
+                                var p = (Number(activeCap) * 0.005) * Number(t.r_mult || 0);
+                                trs.push('<tr><td>' + e.name + '</td><td>' + t.entry_gst + '</td><td>' + t.exit_gst + '</td><td>' + t.side + '</td><td>' + t.outcome + '</td><td style="color:' + clrUsd(p) + ';font-weight:700;">' + fmtUsd(p) + '</td></tr>');
+                            }});
+                        }});
+                        logEl.innerHTML = '<div style="font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:6px;text-transform:uppercase;">Simulated 7-Day Trade Log (Virtual $' + activeCap + ' · 0.5% risk/trade)</div>'
+                            + '<table style="width:100%;border-collapse:collapse;font-size:11.5px;"><thead><tr style="text-align:left;color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);"><th>Engine</th><th>Entry (GST)</th><th>Exit (GST)</th><th>Side</th><th>Outcome</th><th>Sim P&amp;L</th></tr></thead><tbody>'
+                            + (trs.length ? trs.join('') : '<tr><td colspan="6" style="color:#94a3b8;padding:8px;">No simulated trades triggered in the last 7 days for these variants.</td></tr>')
+                            + '</tbody></table>';
+                    }}
+                }}
+                document.querySelectorAll('.rl-cap-btn').forEach(function(b) {{
+                    b.addEventListener('click', function() {{
+                        activeCap = b.getAttribute('data-cap') || '100';
+                        document.querySelectorAll('.rl-cap-btn').forEach(function(x) {{
+                            var on = x.getAttribute('data-cap') === activeCap;
+                            x.style.background = on ? 'rgba(255,140,0,0.25)' : 'rgba(15,23,42,0.8)';
+                            x.style.borderColor = on ? '#ff8c00' : 'rgba(56,189,248,0.45)';
+                            x.style.color = on ? '#fff' : '#cbd5e1';
+                        }});
+                        renderTop4();
+                    }});
+                }});
+                var ob = document.getElementById('rlOpenTop4Popup');
+                var cb = document.getElementById('rlCloseTop4Popup');
+                var md = document.getElementById('rlTop4Modal');
+                if (ob && md) ob.addEventListener('click', function() {{ md.style.display = 'block'; renderTop4(); }});
+                if (cb && md) cb.addEventListener('click', function() {{ md.style.display = 'none'; }});
+                renderTop4();
+            }})();
+            </script>
+            """
+    except Exception:
+        top4_shadow_html = ""
+
     return f"""
     <section class="research-overview">
 
         {control_panel_html}
+        {top4_shadow_html}
         {econ_news_html}
         {proposals_html}
         {briefing_knowledge_html}

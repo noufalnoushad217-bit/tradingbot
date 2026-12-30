@@ -118,6 +118,13 @@ def run_daily_refresh_if_due(*, force: bool = False) -> Dict[str, Any]:
     except Exception as exc:
         errors.append(f"ustec_shadow_backtest: {exc}")
 
+    try:
+        from manager.modules.research_lab.top4_shadow_comparison import generate_top4_shadow_comparison
+        generate_top4_shadow_comparison()
+        steps_ok.append("top4_shadow_comparison")
+    except Exception as exc:
+        errors.append(f"top4_shadow_comparison: {exc}")
+
     status_doc = {
         "schedule": "AUTOMATIC_DAILY_UTC_AND_30M_INTRADAY",
         "daemon_active": True,

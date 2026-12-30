@@ -47,7 +47,7 @@ _LAST_AUTO_SAVE_TS: float = 0.0
 def _round_px(symbol: str, val: Optional[float]) -> Optional[float]:
     if val is None or not isinstance(val, (int, float)) or math.isnan(val) or math.isinf(val):
         return None
-    decimals = 2 if "BTC" in symbol.upper() or "XAU" in symbol.upper() else 5
+    decimals = 2 if any(k in symbol.upper() for k in ("BTC", "XAU", "USTEC", "NAS", "US100")) else 5
     return round(float(val), decimals)
 
 
@@ -185,8 +185,20 @@ def _build_liquidity_heatmap(
     def add_cand(px: Optional[float], src: str, weight: float, bias: Optional[str] = None) -> None:
         if px is None or not isinstance(px, (int, float)):
             return
-        side = bias or ("BUY_SIDE" if px >= current_price else "SELL_SIDE")
-        candidates.append({"price": float(px), "source": src, "weight": weight, "side": side})
+        val = float(px)
+        if bias == "SELL_SIDE":
+            # Strictly drop swept/broken SSL levels that now lie above current price
+            if current_price > 0 and val > current_price:
+                return
+            side = "SELL_SIDE"
+        elif bias == "BUY_SIDE":
+            # Strictly drop swept/broken BSL levels that now lie below current price
+            if current_price > 0 and val < current_price:
+                return
+            side = "BUY_SIDE"
+        else:
+            side = "BUY_SIDE" if val >= current_price else "SELL_SIDE"
+        candidates.append({"price": val, "source": src, "weight": weight, "side": side})
 
     add_cand(pdh, "PDH (Prev Day High)", 3.0, "BUY_SIDE")
     add_cand(pdl, "PDL (Prev Day Low)", 3.0, "SELL_SIDE")
@@ -198,14 +210,22 @@ def _build_liquidity_heatmap(
         add_cand(s_vals.get("high"), f"{lbl} Session High", 2.0, "BUY_SIDE")
         add_cand(s_vals.get("low"), f"{lbl} Session Low", 2.0, "SELL_SIDE")
 
-    # Equal Highs / Equal Lows clusters from H1 swings
+    # Equal Highs / Equal Lows clusters from H1 swings (deduplicated: each cluster added once)
     for arr, tag, side in ((h1_highs, "Equal Highs (EQH)", "BUY_SIDE"), (h1_lows, "Equal Lows (EQL)", "SELL_SIDE")):
-        recent = arr[-18:]
-        for i in range(len(recent)):
-            matches = [recent[j]["price"] for j in range(len(recent)) if abs(recent[j]["price"] - recent[i]["price"]) <= tolerance * 0.75]
-            if len(matches) >= 2:
-                avg_px = sum(matches) / len(matches)
-                add_cand(avg_px, f"{tag} ({len(matches)}x)", 2.5 + 0.4 * len(matches), side)
+        recent = sorted(
+            [float(x["price"]) for x in arr[-18:] if isinstance(x.get("price"), (int, float))]
+        )
+        i = 0
+        while i < len(recent):
+            cluster = [recent[i]]
+            j = i + 1
+            while j < len(recent) and abs(recent[j] - cluster[0]) <= tolerance * 0.75:
+                cluster.append(recent[j])
+                j += 1
+            if len(cluster) >= 2:
+                anchor_px = max(cluster) if side == "BUY_SIDE" else min(cluster)
+                add_cand(anchor_px, f"{tag} ({len(cluster)}x)", 2.5 + 0.4 * len(cluster), side)
+            i = j
 
     # High tick-volume H4/H1 range boundaries
     for arr, tag, side in ((h4_highs[-8:], "H4 Range High", "BUY_SIDE"), (h4_lows[-8:], "H4 Range Low", "SELL_SIDE")):
@@ -224,44 +244,47 @@ def _build_liquidity_heatmap(
     if not candidates:
         return []
 
-    # Merge nearby liquidity pools within tolerance
-    ordered = sorted(candidates, key=lambda c: c["price"])
-    merged: List[List[Dict[str, Any]]] = []
-    for c in ordered:
-        if not merged:
-            merged.append([c])
-            continue
-        mid = sum(x["price"] for x in merged[-1]) / len(merged[-1])
-        if abs(c["price"] - mid) <= tolerance:
-            merged[-1].append(c)
-        else:
-            merged.append([c])
-
+    # Merge nearby liquidity pools within tolerance, strictly separated by side (never mix BSL & SSL)
     pools: List[Dict[str, Any]] = []
-    for grp in merged:
-        mid = sum(x["price"] for x in grp) / len(grp)
-        total_w = sum(x["weight"] for x in grp)
-        srcs = []
-        for x in grp:
-            if x["source"] not in srcs:
-                srcs.append(x["source"])
-        side = "BUY_SIDE" if mid >= current_price else "SELL_SIDE"
-        dist = mid - current_price
-        dist_pct = (dist / current_price * 100.0) if current_price > 0 else 0.0
-        intensity = "HIGH" if total_w >= 4.5 else ("MEDIUM" if total_w >= 2.5 else "WATCH")
-        pools.append(
-            {
-                "side": side,
-                "price": _round_px(symbol, mid),
-                "zone_low": _round_px(symbol, min(x["price"] for x in grp)),
-                "zone_high": _round_px(symbol, max(x["price"] for x in grp)),
-                "intensity": intensity,
-                "heat_score": round(total_w, 1),
-                "sources": srcs[:4],
-                "distance_pts": _round_px(symbol, dist),
-                "distance_pct": round(dist_pct, 3),
-            }
-        )
+    for side in ("BUY_SIDE", "SELL_SIDE"):
+        side_cands = sorted([c for c in candidates if c["side"] == side], key=lambda c: c["price"])
+        merged: List[List[Dict[str, Any]]] = []
+        for c in side_cands:
+            if not merged:
+                merged.append([c])
+                continue
+            anchor = max(x["price"] for x in merged[-1]) if side == "BUY_SIDE" else min(x["price"] for x in merged[-1])
+            if abs(c["price"] - anchor) <= tolerance:
+                merged[-1].append(c)
+            else:
+                merged.append([c])
+
+        for grp in merged:
+            z_low = min(x["price"] for x in grp)
+            z_high = max(x["price"] for x in grp)
+            # Anchor BUY_SIDE to cluster high (max) and SELL_SIDE to true cluster/swing low (min)
+            anchor_px = z_high if side == "BUY_SIDE" else z_low
+            total_w = sum(x["weight"] for x in grp)
+            srcs = []
+            for x in grp:
+                if x["source"] not in srcs:
+                    srcs.append(x["source"])
+            dist = anchor_px - current_price
+            dist_pct = (dist / current_price * 100.0) if current_price > 0 else 0.0
+            intensity = "HIGH" if total_w >= 4.5 else ("MEDIUM" if total_w >= 2.5 else "WATCH")
+            pools.append(
+                {
+                    "side": side,
+                    "price": _round_px(symbol, anchor_px),
+                    "zone_low": _round_px(symbol, z_low),
+                    "zone_high": _round_px(symbol, z_high),
+                    "intensity": intensity,
+                    "heat_score": round(total_w, 1),
+                    "sources": srcs[:4],
+                    "distance_pts": _round_px(symbol, dist),
+                    "distance_pct": round(dist_pct, 3),
+                }
+            )
 
     # Keep top 3 Buy-Side (above price) and top 3 Sell-Side (below price) closest/strongest
     bsl = sorted(
@@ -539,7 +562,7 @@ def get_live_chart_tutor_data(
     cache_ttl_seconds: float = 1.2,
 ) -> Dict[str, Any]:
     """Return real-time MT5 candlesticks (M1/M5/M15/H1), live Bid/Ask, key levels, S/R, Liquidity Heatmap, trades, and Tutor steps."""
-    sym = symbol if symbol in ("XAUUSDm", "BTCUSDm") else "XAUUSDm"
+    sym = symbol if symbol in ("XAUUSDm", "BTCUSDm", "USTECm") else "XAUUSDm"
     tf_norm = str(timeframe or "M5").upper().strip()
     tf_alias = {"1M": "M1", "5M": "M5", "15M": "M15", "1H": "H1", "M1": "M1", "M5": "M5", "M15": "M15", "H1": "H1"}
     tf_key = tf_alias.get(tf_norm, "M5")
@@ -550,7 +573,7 @@ def get_live_chart_tutor_data(
         if cached and (now_ts - float(cached.get("ts", 0.0))) < cache_ttl_seconds and trades is None:
             return cached["data"]
 
-    ctx = analyze_market_levels_and_liquidity(symbols=("XAUUSDm", "BTCUSDm"), cache_ttl_seconds=30.0)
+    ctx = analyze_market_levels_and_liquidity(symbols=("XAUUSDm", "BTCUSDm", "USTECm"), cache_ttl_seconds=30.0)
     sym_ctx = next((s for s in (ctx.get("symbols") or []) if s.get("symbol") == sym), None) or {}
     candles: List[Dict[str, Any]] = []
     live_bid: Optional[float] = sym_ctx.get("bid")

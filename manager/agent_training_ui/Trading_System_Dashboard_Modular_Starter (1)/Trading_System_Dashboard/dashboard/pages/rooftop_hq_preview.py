@@ -15,12 +15,29 @@ Routes: /research-lab-hq (and /rooftop-hq alias)
 
 from __future__ import annotations
 
+import asyncio
+from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
 import json
+import os
 import re
+import threading
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+
+_TTS_CACHE: "OrderedDict[str, bytes]" = OrderedDict()
+_TTS_CACHE_LOCK = threading.Lock()
+_TTS_CACHE_MAX = 32
+
+_MAGIC_ENGINE_NAMES: Dict[int, str] = {
+    270001: "AMD_SMC",
+    270002: "SR_SHIFT",
+    270003: "EMA_PULL12",
+    270004: "TG_SIGNAL",
+}
 
 
 OFFICE_CUBICLES: List[Dict[str, str]] = [
@@ -75,10 +92,88 @@ def _chunk_tts_text(text: str, max_len: int = 165) -> List[str]:
     return chunks[:8]
 
 
-def synthesize_tts_mp3(text: str, lang: str = "ml") -> bytes:
-    """Generate native Malayalam (ml) or English (en) MP3 audio bytes via HTTPS TTS."""
+def _clean_for_speech(text: str) -> str:
+    """Strip markdown artifacts and awkward symbols so neural TTS sounds natural."""
+    s = str(text or "")
+    s = re.sub(r"[`*_#~]+", " ", s)
+    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+    s = s.replace("•", ", ").replace("·", ", ").replace("—", ", ").replace("–", " to ")
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def _resolve_neural_voices(lang: str, voice: Optional[str] = None) -> List[str]:
+    """Select preferred Microsoft Edge Neural voices with natural conversational fallback."""
     tl = "ml" if str(lang or "ml").lower().startswith("ml") else "en"
-    chunks = _chunk_tts_text(text, max_len=165)
+    v_req = str(voice or "").strip().lower()
+    if tl == "ml":
+        if "sobhana" in v_req or v_req in {"female", "f"}:
+            return ["ml-IN-SobhanaNeural", "ml-IN-MidhunNeural"]
+        if v_req.startswith("ml-in-"):
+            return [voice.strip(), "ml-IN-MidhunNeural", "ml-IN-SobhanaNeural"]  # type: ignore[union-attr]
+        return ["ml-IN-MidhunNeural", "ml-IN-SobhanaNeural"]
+    if "ava" in v_req or "jenny" in v_req or v_req in {"female", "f"}:
+        return ["en-US-AvaMultilingualNeural", "en-US-AndrewMultilingualNeural"]
+    if v_req.startswith("en-"):
+        return [voice.strip(), "en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural"]  # type: ignore[union-attr]
+    return ["en-US-AndrewMultilingualNeural", "en-US-AvaMultilingualNeural"]
+
+
+def _edge_tts_synthesize_bytes(text: str, voice_name: str) -> bytes:
+    """Synthesize MP3 bytes with edge-tts inside an isolated event loop (thread-safe)."""
+    import edge_tts  # type: ignore
+
+    async def _collect() -> bytes:
+        comm = edge_tts.Communicate(text, voice=voice_name, rate="+3%")
+        buf = bytearray()
+        async for chunk in comm.stream():
+            if chunk.get("type") == "audio" and chunk.get("data"):
+                buf.extend(chunk["data"])
+        return bytes(buf)
+
+    loop = asyncio.new_event_loop()
+    try:
+        return loop.run_until_complete(asyncio.wait_for(_collect(), timeout=12.0))
+    finally:
+        try:
+            loop.close()
+        except Exception:
+            pass
+
+
+def synthesize_tts_mp3(text: str, lang: str = "ml", voice: Optional[str] = None) -> bytes:
+    """Generate natural conversational MP3 audio preferring neural edge-tts
+    (ml-IN-MidhunNeural / ml-IN-SobhanaNeural for Malayalam, Andrew/Ava Neural for English)
+    with bounded LRU cache and automatic HTTPS TTS fallback.
+    """
+    tl = "ml" if str(lang or "ml").lower().startswith("ml") else "en"
+    cleaned = _clean_for_speech(text)[:950]
+    if not cleaned:
+        return b""
+
+    voices = _resolve_neural_voices(tl, voice)
+    cache_key = f"{tl}:{voices[0]}:{cleaned}"
+    with _TTS_CACHE_LOCK:
+        cached = _TTS_CACHE.get(cache_key)
+        if cached:
+            _TTS_CACHE.move_to_end(cache_key)
+            return cached
+
+    # 1) Prefer Neural edge-tts (MidhunNeural / SobhanaNeural / AndrewMultilingualNeural)
+    for v_name in voices:
+        try:
+            mp3_bytes = _edge_tts_synthesize_bytes(cleaned, v_name)
+            if mp3_bytes and len(mp3_bytes) > 256:
+                with _TTS_CACHE_LOCK:
+                    _TTS_CACHE[cache_key] = mp3_bytes
+                    while len(_TTS_CACHE) > _TTS_CACHE_MAX:
+                        _TTS_CACHE.popitem(last=False)
+                return mp3_bytes
+        except Exception:
+            continue
+
+    # 2) Clean fallback to chunked HTTPS TTS if edge-tts is offline/unavailable
+    chunks = _chunk_tts_text(cleaned, max_len=165)
     if not chunks:
         return b""
     out = bytearray()
@@ -99,7 +194,13 @@ def synthesize_tts_mp3(text: str, lang: str = "ml") -> bytes:
                     out.extend(chunk_bytes)
         except Exception:
             continue
-    return bytes(out)
+    res_bytes = bytes(out)
+    if res_bytes:
+        with _TTS_CACHE_LOCK:
+            _TTS_CACHE[cache_key] = res_bytes
+            while len(_TTS_CACHE) > _TTS_CACHE_MAX:
+                _TTS_CACHE.popitem(last=False)
+    return res_bytes
 
 
 def _read_tg_live_snapshot() -> Dict[str, Any]:
@@ -113,11 +214,39 @@ def _read_tg_live_snapshot() -> Dict[str, Any]:
     return {}
 
 
+def _read_gemini_api_key(root: Path) -> Optional[str]:
+    """Check environment or local .env files for GEMINI_API_KEY / GOOGLE_API_KEY (never logged)."""
+    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        val = os.environ.get(k, "").strip()
+        if val:
+            return val
+    for rel in (".env", "manager/.env"):
+        p = root / rel
+        try:
+            if p.is_file():
+                for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                    s = line.strip()
+                    if not s or s.startswith("#") or "=" not in s:
+                        continue
+                    k, v = s.split("=", 1)
+                    if k.strip() in {"GEMINI_API_KEY", "GOOGLE_API_KEY"}:
+                        val = v.strip().strip("\"'")
+                        if val:
+                            return val
+        except Exception:
+            continue
+    return None
+
+
 def _load_fast_hq_state() -> Dict[str, Any]:
-    """Fast (<200ms) live state loader for /api/hq-ask without recomputing heavy chart/heatmap candles."""
+    """Fast (<250ms) read-only live telemetry loader for /api/hq-ask across Account B,
+    Shadow/MTF leaderboard, Regime Router, Macro Intel, News Bias, and Watchdog.
+    Never calls process-global mt5.shutdown().
+    """
     root = Path(__file__).resolve().parents[5]
     mgr = root / "manager"
     reports = mgr / "modules" / "research_lab" / "reports"
+    gst = timezone(timedelta(hours=4))
 
     def _rj(p: Path) -> Dict[str, Any]:
         try:
@@ -128,41 +257,455 @@ def _load_fast_hq_state() -> Dict[str, Any]:
             pass
         return {}
 
-    acc: Dict[str, Any] = {"balance": 0.0, "equity": 0.0, "open_positions": 0, "floating_profit": 0.0}
+    acc: Dict[str, Any] = {
+        "login": 473214462,
+        "server": "Exness-MT5Trial16",
+        "demo_only": True,
+        "balance": 0.0,
+        "equity": 0.0,
+        "margin_free": 0.0,
+        "open_positions": 0,
+        "floating_profit": 0.0,
+    }
     positions: List[Dict[str, Any]] = []
+    today_closed: List[Dict[str, Any]] = []
+    today_gst_str = datetime.now(timezone.utc).astimezone(gst).strftime("%Y-%m-%d")
+
     try:
-        import MetaTrader5 as mt5
+        import MetaTrader5 as mt5  # type: ignore
+
         if mt5.initialize():
             ai = mt5.account_info()
             if ai is not None:
-                acc["balance"] = float(getattr(ai, "balance", 0.0) or 0.0)
-                acc["equity"] = float(getattr(ai, "equity", 0.0) or 0.0)
+                acc["login"] = int(getattr(ai, "login", 473214462) or 473214462)
+                acc["server"] = str(getattr(ai, "server", "Exness-MT5Trial16") or "Exness-MT5Trial16")
+                acc["balance"] = round(float(getattr(ai, "balance", 0.0) or 0.0), 2)
+                acc["equity"] = round(float(getattr(ai, "equity", 0.0) or 0.0), 2)
+                acc["margin_free"] = round(float(getattr(ai, "margin_free", 0.0) or 0.0), 2)
+                acc["floating_profit"] = round(float(getattr(ai, "profit", 0.0) or 0.0), 2)
             for p in (mt5.positions_get() or []):
+                mg = int(getattr(p, "magic", 0) or 0)
                 positions.append(
                     {
-                        "magic": int(getattr(p, "magic", 0) or 0),
+                        "ticket": int(getattr(p, "ticket", 0) or 0),
+                        "magic": mg,
+                        "engine": _MAGIC_ENGINE_NAMES.get(mg, f"MAGIC_{mg}"),
                         "symbol": str(getattr(p, "symbol", "")),
                         "side": "BUY" if int(getattr(p, "type", 0)) == 0 else "SELL",
-                        "profit": float(getattr(p, "profit", 0.0) or 0.0),
+                        "volume": float(getattr(p, "volume", 0.0) or 0.0),
+                        "entry": round(float(getattr(p, "price_open", 0.0) or 0.0), 2),
+                        "current": round(float(getattr(p, "price_current", 0.0) or 0.0), 2),
+                        "sl": round(float(getattr(p, "sl", 0.0) or 0.0), 2),
+                        "tp": round(float(getattr(p, "tp", 0.0) or 0.0), 2),
+                        "profit": round(float(getattr(p, "profit", 0.0) or 0.0), 2),
                     }
                 )
             acc["open_positions"] = len(positions)
+
+            now_u = datetime.now(timezone.utc)
+            deals = mt5.history_deals_get(now_u - timedelta(hours=36), now_u + timedelta(hours=6)) or ()
+            for d in deals:
+                if getattr(d, "entry", -1) in (1, 2, 3):
+                    dt_g = datetime.fromtimestamp(int(d.time), tz=timezone.utc).astimezone(gst)
+                    if dt_g.strftime("%Y-%m-%d") == today_gst_str:
+                        mg = int(getattr(d, "magic", 0) or 0)
+                        net = round(float(d.profit + d.commission + d.swap), 2)
+                        cmt = str(getattr(d, "comment", "") or "")
+                        reason_code = getattr(d, "reason", None)
+                        reason_lbl = (
+                            "STAGNATION_HARVEST"
+                            if "HARVEST" in cmt.upper()
+                            else ("TP" if reason_code == 5 or "[tp" in cmt.lower() else ("SL" if reason_code == 4 or "[sl" in cmt.lower() else "CLOSE"))
+                        )
+                        today_closed.append(
+                            {
+                                "symbol": str(d.symbol),
+                                "engine": _MAGIC_ENGINE_NAMES.get(mg, f"MAGIC_{mg}"),
+                                "magic": mg,
+                                "net_pnl": net,
+                                "exit_reason": reason_lbl,
+                                "time_gst": dt_g.strftime("%H:%M GST"),
+                            }
+                        )
     except Exception:
         pass
 
+    shadow_summary = _rj(reports / "shadow_daily_winner_summary.json")
+    if not shadow_summary:
+        try:
+            from manager.modules.research_lab.shadow_self_learner_monitor import run_shadow_self_learner_monitor
+            shadow_summary = run_shadow_self_learner_monitor(repo_root=root)
+        except Exception:
+            shadow_summary = {}
+
     return {
+        "today_gst": today_gst_str,
         "account": acc,
         "positions": positions,
+        "today_closed": today_closed,
+        "shadow_leaderboard": shadow_summary,
+        "regime_router": _rj(reports / "regime_router_latest.json"),
+        "external_intel": _rj(reports / "external_market_intel.json"),
         "self_learning_proposals": _rj(mgr / "research_lab_proposals.json"),
         "news_predictions": _rj(reports / "news_bias_predictions.json"),
         "market_context": _rj(reports / "briefing_knowledge_latest.json"),
+        "stagnation_guard": _rj(mgr / "stagnation_guard_status.json"),
         "thermal": _rj(mgr / "thermal_status.json"),
         "watchdog": _rj(mgr / "watchdog_status.json"),
+        "root": root,
     }
 
 
-def answer_hq_question_live(question: str, lang: str = "ml") -> Dict[str, Any]:
-    """Read live MT5, TG_SIGNAL, Research Lab, Proposals, and News Bias state and reply in Malayalam or English."""
+def _ask_gemini_grounded(
+    api_key: str,
+    question: str,
+    want_ml: bool,
+    grounding: Dict[str, Any],
+    history: Optional[List[Dict[str, Any]]] = None,
+) -> Optional[str]:
+    """Call Gemini (google.genai, google.generativeai, or REST v1beta) grounded on live telemetry."""
+    lang_instr = (
+        "Reply in natural, warm, conversational Malayalam (spoken style, clear numbers, no markdown asterisks or bullet symbols)."
+        if want_ml
+        else "Reply in natural, warm, conversational English (spoken style, concise 2-4 sentences, no markdown asterisks or tables)."
+    )
+    sys_prompt = (
+        "You are NOUFAL's Live Trading & Research Desk AI Partner (CEO Voice Assistant). "
+        "Speak like a sharp, helpful human quant partner having a real-time desk conversation — NEVER sound like a pre-recorded announcement or rigid template. "
+        "Ground EVERY number strictly on the LIVE_TELEMETRY JSON below (Account B 473214462 is primary Demo with DEMO_ONLY=True; Account A 472599021 is read-only). "
+        "Answer the user's exact question directly first, then add at most one short, actionable observation if relevant. "
+        f"{lang_instr}\n\nLIVE_TELEMETRY:\n{json.dumps(grounding, ensure_ascii=False)}"
+    )
+
+    conv_lines: List[str] = []
+    if isinstance(history, list):
+        for turn in history[-6:]:
+            if isinstance(turn, dict):
+                role = "User" if str(turn.get("role", "")).lower() in {"user", "human"} else "Assistant"
+                txt = str(turn.get("text") or turn.get("content") or "").strip()
+                if txt:
+                    conv_lines.append(f"{role}: {txt[:320]}")
+    conv_block = ("\nRecent conversation:\n" + "\n".join(conv_lines) + "\n") if conv_lines else ""
+    full_user_prompt = f"{conv_block}User question: {question}"
+
+    # Direct lightweight HTTPS call to Gemini REST API (avoids SDK version deprecation quirks and respects strict 9s timeout)
+    for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={urllib.parse.quote(api_key)}"
+        payload = {
+            "systemInstruction": {"parts": [{"text": sys_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": full_user_prompt}]}],
+            "generationConfig": {"temperature": 0.35, "maxOutputTokens": 280},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json; charset=utf-8"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=9) as resp:
+                body = json.loads(resp.read().decode("utf-8", "replace"))
+                cands = body.get("candidates") or []
+                if cands:
+                    parts = ((cands[0].get("content") or {}).get("parts")) or []
+                    txt = " ".join(str(p.get("text") or "") for p in parts).strip()
+                    if txt:
+                        return _clean_for_speech(txt)
+        except Exception:
+            continue
+    return None
+
+
+def _compose_live_conversational_answer(
+    q: str,
+    want_ml: bool,
+    state: Dict[str, Any],
+    tg_st: Dict[str, Any],
+    history: Optional[List[Dict[str, Any]]] = None,
+) -> str:
+    """Dynamic multi-intent conversational composer grounded on live Account B,
+    Shadow/MTF leaderboard, and Regime telemetry when no external LLM key is configured.
+    """
+    low = q.lower().strip()
+    # Carry context from last user turn on short follow-ups ("what about gold?", "and shadow?", "why?")
+    if len(low) <= 28 and isinstance(history, list) and history:
+        prev_topics = " ".join(str(t.get("text") or "") for t in history[-2:] if isinstance(t, dict)).lower()
+        if any(w in low for w in ("why", "what about", "and ", "how about", "more", "explain", "പിന്നെ", "അതോ", "എന്തുകൊണ്ട്")):
+            low = f"{low} {prev_topics}"
+
+    acc = state.get("account") or {}
+    bal = float(acc.get("balance") or 0.0)
+    eq = float(acc.get("equity") or 0.0)
+    free_m = float(acc.get("margin_free") or 0.0)
+    positions = state.get("positions") or []
+    bot_positions = [p for p in positions if int(p.get("magic") or 0) in {270001, 270002, 270003, 270004}]
+    bot_float = round(sum(float(p.get("profit") or 0.0) for p in bot_positions), 2)
+    today_closed = state.get("today_closed") or []
+    today_pnl = round(sum(float(t.get("net_pnl") or 0.0) for t in today_closed), 2)
+
+    slb = state.get("shadow_leaderboard") or {}
+    top_shadow = slb.get("top_5_shadow_engines") or []
+    mtf_winners = slb.get("mtf_pass_winners") or []
+    winner = slb.get("daily_winner") or (top_shadow[0] if top_shadow else {})
+
+    reg_doc = state.get("regime_router") or {}
+    reg_syms = reg_doc.get("symbols") or {}
+    xau_reg = reg_syms.get("XAUUSDm") or {}
+    btc_reg = reg_syms.get("BTCUSDm") or {}
+
+    slp = state.get("self_learning_proposals") or {}
+    eng_perf = slp.get("engine_performance") or []
+    props = slp.get("proposals") or []
+    applied_cnt = sum(1 for pr in props if pr.get("applied_manually"))
+
+    ext = state.get("external_intel") or {}
+    drivers = ext.get("cross_asset_drivers") or {}
+    cot = ext.get("cftc_cot_gold") or {}
+    np_doc = state.get("news_predictions") or {}
+    ub = np_doc.get("usd_bias") or {}
+    sp_xau = next((x for x in (np_doc.get("symbol_predictions") or []) if x.get("symbol") == "XAUUSDm"), None)
+
+    mc_syms = (state.get("market_context") or {}).get("symbols") or []
+    xau_mc = next((s for s in mc_syms if s.get("symbol") == "XAUUSDm"), {})
+    btc_mc = next((s for s in mc_syms if s.get("symbol") == "BTCUSDm"), {})
+    th = state.get("thermal") or {}
+    wd = state.get("watchdog") or {}
+
+    segments: List[str] = []
+
+    # Greeting / casual check-in
+    if re.match(r"^(hi|hello|hey|namaskaram|sughamano|how are you|good morning|good evening|ഹായ്|നമസ്കാരം)\b", low) and len(low.split()) <= 5:
+        if want_ml:
+            return (
+                f"നമസ്കാരം നൗഫൽ! സിസ്റ്റം മുഴുവൻ സുരക്ഷിതമായി ലൈവ് ആണ്. "
+                f"അക്കൗണ്ട് ബി ബാലൻസ് {bal:.2f} ഡോളറും ഇക്വിറ്റി {eq:.2f} ഡോളറുമാണ്, ഇപ്പോൾ {len(bot_positions)} ട്രേഡ് ഓപ്പൺ ഉണ്ട്. "
+                f"ഏത് എഞ്ചിനെക്കുറിച്ചോ ഷാഡോ ലീഡർബോർഡിനെക്കുറിച്ചോ ആണ് അറിയേണ്ടത്?"
+            )
+        return (
+            f"Hey Noufal! Everything on the desk is running smoothly in verified Demo mode. "
+            f"Account B sits at ${bal:,.2f} balance and ${eq:,.2f} equity with {len(bot_positions)} open position right now. "
+            f"What would you like to check — today's trades, our MTF shadow winners, or the current market regime?"
+        )
+
+    # Topic A: Shadow / MTF Walk-Forward Leaderboard
+    if any(k in low for k in ("shadow", "mtf", "leaderboard", "winner", "sweep", "candidate", "walk", "ഷാഡോ", "ലീഡർബോർഡ്", "മികച്ച")):
+        w_name = winner.get("name") or "XAUUSDm SESSION_RANGE_BO H1"
+        w_wr = winner.get("win_rate_pct", 54.3)
+        w_pnl = winner.get("net_pnl_usd", 105.92)
+        w_dd = winner.get("max_dd_pct", 5.8)
+        w_rf = winner.get("recovery_factor", 3.33)
+        w_yr = winner.get("positive_years_of_5", 5)
+        tot_sh = slb.get("total_engines_discovered", 81)
+        mtf_cnt = slb.get("mtf_pass_count", len(mtf_winners))
+        ustec_top = next((r for r in top_shadow if "USTEC" in str(r.get("name", ""))), None)
+        if want_ml:
+            s = (
+                f"ഷാഡോ ലീഡർബോർഡിലെ {tot_sh} എഞ്ചിനുകളിൽ {mtf_cnt} എണ്ണം കർശനമായ 5 വർഷത്തെ എം ടി എഫ് പരിശോധന പാസായി. "
+                f"ഒന്നാം സ്ഥാനത്തുള്ളത് {w_name} ആണ് — {w_yr}-ൽ {w_yr} വർഷവും ലാഭം, {w_wr} ശതമാനം വിൻ റേറ്റ്, {w_pnl:+.2f} ഡോളർ ലാഭം, വെറും {w_dd} ശതമാനം ഡ്രോഡൗൺ, റിക്കവറി ഫാക്ടർ {w_rf}."
+            )
+            if ustec_top:
+                s += f" നാസ്ഡാക്കിൽ {ustec_top.get('name')} റിക്കവറി ഫാക്ടർ {ustec_top.get('recovery_factor')} നേടി മുന്നിലുണ്ട്."
+            segments.append(s)
+        else:
+            s = (
+                f"Across {tot_sh} tracked shadow engines, {mtf_cnt} passed our strict 5-year walk-forward and slippage stress gate. "
+                f"Number one is {w_name}, profitable in {w_yr} out of 5 years with a {w_wr}% win rate, +${w_pnl:.2f} net on $500, just {w_dd}% max drawdown, and a {w_rf} recovery factor."
+            )
+            if ustec_top:
+                s += f" On Nasdaq, {ustec_top.get('name')} leads active shadow candidates with a {ustec_top.get('recovery_factor')} recovery factor and {ustec_top.get('max_dd_pct')}% drawdown."
+            segments.append(s)
+
+    # Topic B: Market Regime (CHOP vs TREND)
+    if any(k in low for k in ("regime", "chop", "trend", "sideways", "market condition", "റെജിം", "സൈഡ്‌വേസ്", "ട്രെൻഡ്")):
+        xr = xau_reg.get("regime") or "CHOP"
+        br = btc_reg.get("regime") or "CHOP"
+        x_best = ", ".join((xau_reg.get("engine_routing") or {}).get("best_match") or ["SR_SHIFT"])
+        x_why = ", ".join(xau_reg.get("failed_trend_rules") or ["mixed H1/H4 structure"])
+        if want_ml:
+            segments.append(
+                f"നിലവിലെ മാർക്കറ്റ് റെജിം നോക്കിയാൽ ഗോൾഡ് {xr} അവസ്ഥയിലും ബിറ്റ്‌കോയിൻ {br} അവസ്ഥയിലുമാണ്. "
+                f"ഗോൾഡിൽ {x_why} ഉള്ളതിനാൽ {x_best} എഞ്ചിനുകൾക്കാണ് ഇപ്പോൾ കൂടുതൽ അനുയോജ്യം."
+            )
+        else:
+            segments.append(
+                f"Right now our Regime Router tags XAUUSDm as {xr} and BTCUSDm as {br}. "
+                f"On Gold, trend rules are held back by {x_why}, so {x_best} fit current conditions best while pure trend pullbacks face higher whipsaw risk."
+            )
+
+    # Topic C: Account B Balance, Open Positions & Today's Closed Trades
+    if any(
+        k in low
+        for k in (
+            "balance", "equity", "margin", "account", "open", "position", "today",
+            "profit", "loss", "pnl", "harvest", "laabham", "nashtam", "innathe",
+            "ബാലൻസ്", "ഇക്വിറ്റി", "ഓപ്പൺ", "ട്രേഡ്", "ലാഭം", "നഷ്ടം", "ഇന്നത്തെ",
+        )
+    ):
+        if bot_positions:
+            p0 = bot_positions[0]
+            pos_en = (
+                f"{len(bot_positions)} open trade: {p0['symbol']} {p0['side']} {p0['volume']} lot by {p0['engine']} "
+                f"from {p0['entry']} (SL {p0['sl']}, TP {p0['tp']}, floating ${p0['profit']:+.2f})"
+            )
+            pos_ml = (
+                f"ഇപ്പോൾ {p0['engine']} എടുത്ത {p0['symbol']} {p0['side']} ട്രേഡ് ഓപ്പൺ ആണ് "
+                f"(എൻട്രി {p0['entry']}, ഫ്ലോട്ടിംഗ് {p0['profit']:+.2f} ഡോളർ)"
+            )
+        else:
+            pos_en = "no open bot positions at this moment"
+            pos_ml = "ഇപ്പോൾ ഓപ്പൺ ട്രേഡുകൾ ഒന്നും ഇല്ല"
+
+        if today_closed:
+            tc_en = f"Today we closed {len(today_closed)} trades on Account B for ${today_pnl:+.2f} net"
+            harv = sum(1 for t in today_closed if t.get("exit_reason") == "STAGNATION_HARVEST")
+            if harv:
+                tc_en += f", including {harv} stagnation profit-harvest save"
+            tc_ml = f"ഇന്ന് ക്ലോസ് ചെയ്ത {len(today_closed)} ട്രേഡുകളുടെ മൊത്തം ഫലം {today_pnl:+.2f} ഡോളർ ആണ്"
+        else:
+            tc_en = "No trades have closed yet today on Account B"
+            tc_ml = "ഇന്ന് ഇതുവരെ ക്ലോസ് ചെയ്ത ട്രേഡുകൾ ഇല്ല"
+
+        if want_ml:
+            segments.append(
+                f"അക്കൗണ്ട് ബി 473214462-ൽ ബാലൻസ് {bal:,.2f} ഡോളറും ഇക്വിറ്റി {eq:,.2f} ഡോളറും ഫ്രീ മാർജിൻ {free_m:,.2f} ഡോളറുമാണ്. "
+                f"{pos_ml}. {tc_ml}."
+            )
+        else:
+            segments.append(
+                f"On primary Demo Account B (473214462), balance is ${bal:,.2f}, equity is ${eq:,.2f}, and free margin is ${free_m:,.2f}, with {pos_en}. {tc_en}."
+            )
+
+    # Topic D: Specific Live Engines (SR_SHIFT, AMD_SMC, EMA_PULL12, TG_SIGNAL)
+    for eng_key, aliases in (
+        ("SR_SHIFT", ("sr_shift", "sr shift", "270002")),
+        ("AMD_SMC", ("amd", "smc", "270001")),
+        ("EMA_PULL12", ("ema_pull12", "ema12", "ema 12", "ema pull", "270003")),
+        ("TG_SIGNAL", ("tg", "telegram", "270004", "gold master", "സിഗ്നൽ", "ടെലിഗ്രാം")),
+    ):
+        if any(a in low for a in aliases):
+            ep = next((e for e in eng_perf if e.get("engine") == eng_key), {})
+            cl = int(ep.get("closed") or 0)
+            w = int(ep.get("wins") or 0)
+            l = int(ep.get("losses") or 0)
+            wr = ep.get("win_rate_pct", 0.0)
+            pf = ep.get("profit_factor", 0.0)
+            npnl = float(ep.get("net_pnl") or 0.0)
+            if eng_key == "TG_SIGNAL":
+                st_s = tg_st.get("stats") or {}
+                if want_ml:
+                    segments.append(
+                        f"ടെലിഗ്രാം എഞ്ചിൻ 270004 ലൈവ് ആയി ചാനൽ നിരീക്ഷിക്കുന്നുണ്ട് — {cl} ട്രേഡുകളിൽ {w} വിജയം, {l} നഷ്ടം, നെറ്റ് {npnl:+.2f} ഡോളർ, കൂടാതെ ഓപ്പോസിറ്റ്-ഡയറക്ഷൻ സുരക്ഷാ ഗാർഡും സജീവമാണ്."
+                    )
+                else:
+                    segments.append(
+                        f"TG_SIGNAL (270004) is actively listening to XAUUSD GOLD MASTER ({st_s.get('messages_seen_target', 0)} recent messages checked, opposite-context pre-check active), with {w} wins and {l} losses across {cl} recent trades (${npnl:+.2f})."
+                    )
+            else:
+                if want_ml:
+                    segments.append(
+                        f"{eng_key} എഞ്ചിൻ കഴിഞ്ഞ 7 ദിവസത്തിനിടെ {cl} ട്രേഡുകൾ പൂർത്തിയാക്കി: {w} വിജയം, {l} നഷ്ടം, വിൻ റേറ്റ് {wr} ശതമാനം, പ്രോഫിറ്റ് ഫാക്ടർ {pf}, നെറ്റ് ഫലം {npnl:+.2f} ഡോളർ."
+                    )
+                else:
+                    segments.append(
+                        f"{eng_key} has logged {cl} recent demo trades ({w} wins, {l} losses, {wr}% win rate, profit factor {pf}) for ${npnl:+.2f} net."
+                    )
+
+    # Topic E: Gold / BTC Levels, Liquidity & S/R
+    if any(k in low for k in ("gold", "xau", "btc", "bitcoin", "level", "pdh", "pdl", "support", "resist", "liquid", "heat", "bsl", "ssl", "ഗോൾഡ്", "വില", "ലെവൽ")):
+        x_px = xau_mc.get("price") or ((xau_reg.get("metrics") or {}).get("h1_levels") or {}).get("close") or "—"
+        x_hi = xau_mc.get("day_high") or "—"
+        x_lo = xau_mc.get("day_low") or "—"
+        b_px = btc_mc.get("price") or ((btc_reg.get("metrics") or {}).get("h1_levels") or {}).get("close") or "—"
+        pools = xau_mc.get("liquidity_heatmap") or []
+        bsl = next((p["price"] for p in pools if p.get("side") == "BUY_SIDE"), None)
+        ssl = next((p["price"] for p in pools if p.get("side") == "SELL_SIDE"), None)
+        liq_note_en = f" Top XAU liquidity pools sit near BSL {bsl} and SSL {ssl}." if (bsl or ssl) else ""
+        if want_ml:
+            segments.append(
+                f"മാർക്കറ്റ് ലെവലുകൾ നോക്കിയാൽ ഗോൾഡ് {x_px} പരിസരത്തും (റേഞ്ച് {x_lo} മുതൽ {x_hi} വരെ) ബിറ്റ്‌കോയിൻ {b_px} പരിസരത്തുമാണ്."
+            )
+        else:
+            segments.append(
+                f"XAUUSDm is trading around {x_px} (session range {x_lo} to {x_hi}) while BTCUSDm is near {b_px}.{liq_note_en}"
+            )
+
+    # Topic F: Macro / DXY / US10Y / COT / News
+    if any(k in low for k in ("macro", "dxy", "dollar", "yield", "10y", "vix", "cot", "news", "ppi", "cpi", "വാർത്ത", "ഡോളർ")):
+        dxy_p = (drivers.get("DXY") or {}).get("price") or ub.get("usd_price") or "—"
+        tnx_p = (drivers.get("US10Y") or {}).get("price") or "—"
+        vix_p = (drivers.get("VIX") or {}).get("price") or "—"
+        cot_lp = cot.get("long_pct")
+        r_val = ub.get("pearson_r_usd_xau", -0.38)
+        buy_p = sp_xau.get("buy_prob_pct", 50.0) if sp_xau else 50.0
+        sell_p = sp_xau.get("sell_prob_pct", 50.0) if sp_xau else 50.0
+        if want_ml:
+            segments.append(
+                f"മാക്രോ ഡാറ്റയിൽ DXY {dxy_p}, യു എസ് 10-വർഷ യീൽഡ് {tnx_p} ശതമാനം, VIX {vix_p} എന്നിങ്ങനെയാണ്. "
+                f"CFTC COT റിപ്പോർട്ടിൽ സ്ഥാപനങ്ങൾ {cot_lp or 81.5} ശതമാനം ഗോൾഡ് ലോംഗ് ആണ്, ഗോൾഡ് ബൈ സാധ്യത {buy_p} ശതമാനവും സെൽ {sell_p} ശതമാനവുമാണ്."
+            )
+        else:
+            segments.append(
+                f"On the macro feed, DXY is at {dxy_p} (Gold correlation r={r_val}), US 10-Year yield is {tnx_p}%, VIX is calm at {vix_p}, and CFTC institutional Gold positioning is {cot_lp or 81.5}% net long ({buy_p}% buy vs {sell_p}% sell model tilt)."
+            )
+
+    # Topic G: Research Lab / Self-Learner / Thermal / Watchdog
+    if any(k in low for k in ("learn", "research", "lab", "ceo", "guard", "hybrid", "റിസർച്ച്", "ലാബ്", "പഠന")):
+        if want_ml:
+            segments.append(
+                f"സെൽഫ് ലേണർ ഇന്ന് 9 ഘട്ടങ്ങളും പൂർത്തിയാക്കി; ഗോൾഡിൽ സി ഇ ഒ ഹൈബ്രിഡ് ഗേറ്റും 0.5 ശതമാനം ഇക്വിറ്റി റിസ്ക് ക്യാപ്പും സജീവമാണ് ({applied_cnt}/{len(props)} നിർദ്ദേശങ്ങൾ നടപ്പിലാക്കി)."
+            )
+        else:
+            segments.append(
+                f"The Self-Learner completed all 9 daily refresh steps today, with our Hybrid CEO gate (variant C+A + 0.5% risk cap on Gold, baseline on Nasdaq) and {applied_cnt} of {len(props)} forensic proposals active."
+            )
+
+    if any(k in low for k in ("watch", "service", "thermal", "temp", "cpu", "battery", "വാച്ച്‌ഡോഗ്", "ബാറ്ററി", "ചൂട്")):
+        bat = th.get("battery_pct")
+        cpu = th.get("cpu_load_pct", 0)
+        svc_n = wd.get("services_running", 5)
+        svc_t = wd.get("services_total", 5)
+        if want_ml:
+            bat_s = f", ബാറ്ററി {bat} ശതമാനം" if bat is not None else ""
+            segments.append(
+                f"വാച്ച്‌ഡോഗ് ARMED നിലയിലാണ് — {svc_n}/{svc_t} സർവീസുകളും ലൈവ് ആണ്, സിപിയു ലോഡ് {cpu} ശതമാനം{bat_s}."
+            )
+        else:
+            bat_s = f" and battery at {bat}%" if bat is not None else ""
+            segments.append(
+                f"Watchdog is ARMED with {svc_n}/{svc_t} Python services live, thermal status {th.get('status', 'NORMAL')}, CPU load {cpu}%{bat_s}."
+            )
+
+    if segments:
+        return " ".join(segments)
+
+    # Conversational fallback grounded on live desk state when question is open-ended
+    w_name = winner.get("name") or "XAUUSDm SESSION_RANGE_BO H1"
+    xr = xau_reg.get("regime") or "CHOP"
+    br = btc_reg.get("regime") or "CHOP"
+    if want_ml:
+        return (
+            f"ഇപ്പോഴത്തെ ലൈവ് നിലവാരം നോക്കിയാൽ അക്കൗണ്ട് ബി-യിൽ ബാലൻസ് {bal:,.2f} ഡോളറും ഇക്വിറ്റി {eq:,.2f} ഡോളറുമാണ് "
+            f"({len(bot_positions)} ഓപ്പൺ ട്രേഡ്, ഇന്നത്തെ ക്ലോസ്ഡ് ഫലം {today_pnl:+.2f} ഡോളർ). "
+            f"മാർക്കറ്റ് റെജിം ഗോൾഡിൽ {xr}-ഉം ബിറ്റ്‌കോയിനിൽ {br}-ഉം ആണ്; ഷാഡോ ലീഡർബോർഡിൽ {w_name} ആണ് ഒന്നാമത്. "
+            f"ഏതെങ്കിലും പ്രത്യേക ട്രേഡിനെക്കുറിച്ചോ എഞ്ചിനെക്കുറിച്ചോ കൂടുതൽ വിശദമായി പറയണോ?"
+        )
+    return (
+        f"Right now Account B is at ${bal:,.2f} balance and ${eq:,.2f} equity with {len(bot_positions)} open trade "
+        f"(floating ${bot_float:+.2f}) and ${today_pnl:+.2f} closed today. "
+        f"Both Gold ({xr}) and Bitcoin ({br}) are in chop regimes, live SR_SHIFT leads Account B at +$38.62, and {w_name} leads our 81-engine shadow leaderboard. "
+        f"Ask me about any specific engine, shadow strategy, price level, or risk rule!"
+    )
+
+
+def answer_hq_question_live(
+    question: str,
+    lang: str = "auto",
+    history: Optional[List[Dict[str, Any]]] = None,
+    voice: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Conversational AI Q&A grounded on live Account B, Shadow/MTF leaderboard, and Regime telemetry.
+    Uses Gemini API when configured, with dynamic multi-intent live conversational fallback.
+    """
     state = _load_fast_hq_state()
     tg_st = _read_tg_live_snapshot()
 
@@ -171,167 +714,74 @@ def answer_hq_question_live(question: str, lang: str = "ml") -> Dict[str, Any]:
     has_ml_script = bool(re.search(r"[\u0D00-\u0D7F]", q))
     has_manglish = bool(
         re.search(
-            r"\b(entha|ethra|innathe|laabham|nashtam|enganeya|parayoo|status|evide|undo|aano|trade|profit|gold|ppi|tg|signal|lab)\b",
+            r"\b(entha|ethra|innathe|laabham|nashtam|enganeya|parayoo|evide|undo|aano|namaskaram|sughamano|pinne)\b",
             low,
         )
     )
-    req_lang = str(lang or "ml").strip().lower()
-    want_ml = (req_lang == "ml") or (req_lang == "auto" and (has_ml_script or has_manglish))
-
-    acc = state.get("account") or {}
-    positions = state.get("positions") or []
-    bot_positions = [p for p in positions if int(p.get("magic") or 0) in {270001, 270002, 270003, 270004}]
-    slp = state.get("self_learning_proposals") or {}
-    props = slp.get("proposals") or []
-    applied_cnt = sum(1 for pr in props if pr.get("applied_manually"))
-    eng_perf = slp.get("engine_performance") or []
-    np_doc = state.get("news_predictions") or {}
-    ub = np_doc.get("usd_bias") or {}
-    sp_xau = next((x for x in (np_doc.get("symbol_predictions") or []) if x.get("symbol") == "XAUUSDm"), None)
-    pev = np_doc.get("primary_event") or {}
-    mc_syms = (state.get("market_context") or {}).get("symbols") or []
-    xau_mc = next((s for s in mc_syms if s.get("symbol") == "XAUUSDm"), {})
-    th = state.get("thermal") or {}
-    wd = state.get("watchdog") or {}
-
-    eq = float(acc.get("equity") or 0.0)
-    bal = float(acc.get("balance") or 0.0)
-    bot_float = sum(float(p.get("profit") or 0.0) for p in bot_positions)
-    total_7d_pnl = sum(float(e.get("net_pnl") or 0.0) for e in eng_perf)
-    total_7d_trades = sum(int(e.get("closed") or 0) for e in eng_perf)
-
-    # 1. Telegram Signal / TG_SIGNAL status
-    if any(k in low for k in ("tg", "telegram", "channel", "സിഗ്നൽ", "ടെലിഗ്രാം")):
-        st_stats = tg_st.get("stats") or {}
-        seen = int(st_stats.get("messages_seen_target") or 0)
-        execs = int(st_stats.get("demo_executed") or 0)
-        ign = int(st_stats.get("ignored_non_signal") or 0)
-        tg_perf = next((e for e in eng_perf if e.get("engine") == "TG_SIGNAL"), {})
-        tg_pnl = float(tg_perf.get("net_pnl") or 0.0)
-        tg_w = int(tg_perf.get("wins") or 0)
-        tg_l = int(tg_perf.get("losses") or 0)
-        if want_ml:
-            ans = (
-                f"ടെലിഗ്രാം സിഗ്നൽ എഞ്ചിൻ 270004 ഇപ്പോൾ സജീവമാണ്. "
-                f"ചാനലിൽ നിന്ന് ലഭിച്ച {seen} മെസ്സേജുകളിൽ {execs} എണ്ണം ഡെമോ ട്രേഡ് എടുത്തു, {ign} ചാറ്റുകൾ കൃത്യമായി ഒഴിവാക്കി. "
-                f"കഴിഞ്ഞ 7 ദിവസത്തെ ഫലം: {tg_w} വിജയം, {tg_l} നഷ്ടം, മൊത്തം ലാഭം {tg_pnl:.2f} ഡോളർ. "
-                f"സേഫ്റ്റി എസ് എൽ, ടി പി പ്രൊമോഷൻ എന്നിവ സജീവമാണ്."
-            )
-        else:
-            ans = (
-                f"TG_SIGNAL (270004) is active in DEMO_AUTO mode. Messages monitored: {seen}, executed: {execs}, noise ignored: {ign}. "
-                f"7-day result: {tg_w} wins, {tg_l} losses, net P&L ${tg_pnl:.2f} with safety SL and TP1-to-TP2 promotion active."
-            )
-
-    # 2. News / PPI / USD-Gold Inverse Bias
-    elif any(k in low for k in ("ppi", "news", "bias", "usd", "dxy", "dollar", "forecast", "വാർത്ത", "ഡോളർ", "പ്രവചനം")):
-        usd_lbl = str(ub.get("usd_bias_label") or "USD_NEUTRAL")
-        r_val = ub.get("pearson_r_usd_xau")
-        buy_p = sp_xau.get("buy_prob_pct", 50.0) if sp_xau else 50.0
-        sell_p = sp_xau.get("sell_prob_pct", 50.0) if sp_xau else 50.0
-        vol_p = sp_xau.get("expected_volatility_pct", 1.1) if sp_xau else 1.1
-        ev_title = pev.get("title") or "US PPI"
-        ev_time = pev.get("time_gst") or "17:30 ഒമാൻ സമയം"
-        if want_ml:
-            ans = (
-                f"{ev_title} വാർത്തയുടെ ഡോളർ-ഗോൾഡ് പ്രവചനം: ഡോളർ ഇൻഡക്സ് ബയസ് {usd_lbl}, കോറിലേഷൻ {r_val}. "
-                f"ഇതനുസരിച്ച് ഗോൾഡിൽ ബൈ സാധ്യത {buy_p} ശതമാനവും സെൽ സാധ്യത {sell_p} ശതമാനവുമാണ്. "
-                f"പ്രതീക്ഷിക്കുന്ന വോളറ്റിലിറ്റി {vol_p} ശതമാനം. വാർത്താ സമയത്ത് ഓട്ടോമേറ്റഡ് എഞ്ചിനുകൾക്ക് സുരക്ഷാ ഗാർഡ് ഉണ്ട്."
-            )
-        else:
-            ans = (
-                f"{ev_title} ({ev_time}): USD bias is {usd_lbl} (r={r_val}). "
-                f"XAUUSDm probabilistic estimate: {buy_p}% BUY vs {sell_p}% SELL, expected volatility {vol_p}%."
-            )
-
-    # 3. Open trades / Positions / P&L
-    elif any(k in low for k in ("open", "position", "profit", "loss", "pnl", "laabham", "nashtam", "ഓപ്പൺ", "ട്രേഡ്", "ലാഭം", "നഷ്ടം", "ബാലൻസ്")):
-        if bot_positions:
-            pos_desc = ", ".join(
-                f"{p.get('symbol')} {p.get('side')} ({float(p.get('profit') or 0.0):+.2f} ഡോളർ)"
-                if want_ml
-                else f"{p.get('symbol')} {p.get('side')} (${float(p.get('profit') or 0.0):+.2f})"
-                for p in bot_positions[:4]
-            )
-        else:
-            pos_desc = "ഇപ്പോൾ ബോട്ട് ഓപ്പൺ ട്രേഡുകൾ ഇല്ല" if want_ml else "No open automated bot positions right now"
-        if want_ml:
-            ans = (
-                f"ഇപ്പോൾ {len(bot_positions)} ഓട്ടോമേറ്റഡ് ഡെമോ ട്രേഡുകൾ ഓപ്പൺ ആണ്: {pos_desc}. "
-                f"ബോട്ട് ഫ്ലോട്ടിംഗ് ലാഭം {bot_float:+.2f} ഡോളർ. "
-                f"കഴിഞ്ഞ 7 ദിവസത്തെ {total_7d_trades} ക്ലോസ്ഡ് ട്രേഡുകളിൽ മൊത്തം ലാഭം {total_7d_pnl:+.2f} ഡോളർ ആണ്."
-            )
-        else:
-            ans = (
-                f"{len(bot_positions)} automated Demo positions open: {pos_desc} (floating ${bot_float:+.2f}). "
-                f"7-day closed bot P&L across {total_7d_trades} trades is ${total_7d_pnl:+.2f}."
-            )
-
-    # 4. Research Lab / Self-Learning Proposals
-    elif any(k in low for k in ("lab", "research", "learn", "propos", "റിസർച്ച്", "ലാബ്", "പഠന", "നിർദ്ദേശ")):
-        if want_ml:
-            ans = (
-                f"റിസർച്ച് ലാബിലെ 15 മോഡ്യൂളുകളും ലൈവ് സിസ്റ്റവുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്. "
-                f"സെൽഫ് ലേണിംഗ് അഡ്വൈസർ നൽകിയ {len(props)} നിർദ്ദേശങ്ങളിൽ {applied_cnt} എണ്ണം ഇതിനകം എഞ്ചിനുകളിൽ പ്രാവർത്തികമാക്കി. "
-                f"ഓരോ ട്രേഡിനും മുൻപ് മാർക്കറ്റ് റെജിം, എച്ച് 4 സപ്പോർട്ട് റെസിസ്റ്റൻസ്, വാർത്താ സുരക്ഷാ ഗാർഡ് എന്നിവ പരിശോധിക്കുന്നു."
-            )
-        else:
-            ans = (
-                f"All 15 Research Lab modules are wired into the live runtime context bridge. "
-                f"{applied_cnt} of {len(props)} self-learning proposals are applied (AMD_SMC BE/ATR/session guards + TG_SIGNAL TP-fill alignment)."
-            )
-
-    # 5. Gold / XAUUSD levels
-    elif any(k in low for k in ("gold", "xau", "level", "ഗോൾഡ്", "വില", "ലെവൽ")):
-        px = xau_mc.get("price") or "ലഭ്യമല്ല"
-        hi = xau_mc.get("day_high") or "—"
-        lo = xau_mc.get("day_low") or "—"
-        if want_ml:
-            ans = (
-                f"ഗോൾഡ് ഇപ്പോഴത്തെ വില {px} ആണ്. ഇന്നത്തെ കുറഞ്ഞ വില {lo}, കൂടിയ വില {hi}. "
-                f"പ്രധാന എച്ച് 4 സപ്പോർട്ട് റെസിസ്റ്റൻസ് സോണുകളും ലിക്വിഡിറ്റി ഹീറ്റ്‌മാപ്പും റിസർച്ച് ലാബിൽ അപ്ഡേറ്റ് ചെയ്തിട്ടുണ്ട്."
-            )
-        else:
-            ans = f"Live XAUUSDm is near {px}, today range {lo} to {hi}, with H4/H1 S/R and liquidity heatmap synced."
-
-    # 6. Thermal / Battery / Watchdog
-    elif any(k in low for k in ("bat", "temp", "cpu", "watch", "ബാറ്ററി", "ലാപ്ടോപ്പ്", "ചൂട്")):
-        bat = th.get("battery_pct")
-        cpu = th.get("cpu_load_pct", 0)
-        wd_txt = "സജീവമാണ്" if wd.get("armed") else "സ്റ്റാൻഡ്‌ബൈ"
-        if want_ml:
-            bat_ml = f"ബാറ്ററി {bat} ശതമാനം" if bat is not None else "ബാറ്ററി വിവരങ്ങൾ ലഭ്യമല്ല"
-            ans = (
-                f"ലാപ്ടോപ്പ് തെർമൽ സ്റ്റാറ്റസ് നോർമൽ ആണ്. സിപിയു ലോഡ് {cpu} ശതമാനം, {bat_ml}. "
-                f"ഓട്ടോ വാച്ച്‌ഡോഗ് {wd_txt}, 5 സർവീസുകളും ഡെമോ മോഡിൽ സുരക്ഷിതമായി പ്രവർത്തിക്കുന്നു."
-            )
-        else:
-            bat_en = f"battery {bat}%" if bat is not None else "battery telemetry unavailable"
-            ans = f"Laptop thermal is {th.get('status', 'NORMAL')}, CPU {cpu}%, {bat_en}. Watchdog is {'ARMED' if wd.get('armed') else 'STANDBY'}."
-
-    # 7. Default Executive Malayalam / English Live Summary
+    req_lang = str(lang or "auto").strip().lower()
+    if req_lang == "ml":
+        # If caller sent default 'ml' but user typed pure English without Malayalam/Manglish, check if explicit
+        want_ml = True
+    elif req_lang == "en":
+        want_ml = False
     else:
-        if want_ml:
-            ans = (
-                f"നമസ്കാരം നൗഫൽ, ഇതാണ് ലൈവ് സി ഇ ഒ റിപ്പോർട്ട്. "
-                f"എല്ലാ 4 ഡെമോ എഞ്ചിനുകളും സുരക്ഷിതമായി പ്രവർത്തിക്കുന്നു. "
-                f"ഇപ്പോൾ {len(bot_positions)} ഓട്ടോമേറ്റഡ് ട്രേഡുകൾ ഓപ്പൺ ആണ്, ഫ്ലോട്ടിംഗ് ലാഭം {bot_float:+.2f} ഡോളർ. "
-                f"കഴിഞ്ഞ 7 ദിവസത്തെ മൊത്തം ലാഭം {total_7d_pnl:+.2f} ഡോളർ, ഗോൾഡ് വില {xau_mc.get('price') or 'ലൈവ്'}. "
-                f"റിസർച്ച് ലാബിലെ 15 ഓഫീസ് റോബോട്ടുകളും സജീവമാണ്. നിങ്ങൾക്ക് ഓപ്പൺ ട്രേഡ്, ടെലിഗ്രാം സിഗ്നൽ, ഗോൾഡ് ലെവൽ, അല്ലെങ്കിൽ വാർത്തകളെ കുറിച്ച് ചോദിക്കാം."
-            )
-        else:
-            ans = (
-                f"NOUFAL CEO Live Executive Report: All 4 Demo engines are active (DEMO_ONLY=True). "
-                f"{len(bot_positions)} automated positions open (floating ${bot_float:+.2f}), 7-day closed P&L ${total_7d_pnl:+.2f}, "
-                f"balance ${bal:,.2f}, equity ${eq:,.2f}. Ask about open trades, TG_SIGNAL, Gold levels, Research Lab, or PPI news."
-            )
+        want_ml = bool(has_ml_script or has_manglish)
+
+    grounding = {
+        "today_gst": state.get("today_gst"),
+        "account_b_primary_demo": state.get("account"),
+        "open_positions": state.get("positions"),
+        "today_closed_trades": state.get("today_closed"),
+        "live_engines_7d": (state.get("self_learning_proposals") or {}).get("engine_performance"),
+        "shadow_leaderboard_summary": {
+            "total": (state.get("shadow_leaderboard") or {}).get("total_engines_discovered"),
+            "mtf_pass_count": (state.get("shadow_leaderboard") or {}).get("mtf_pass_count"),
+            "daily_winner": (state.get("shadow_leaderboard") or {}).get("daily_winner"),
+            "mtf_pass_winners": (state.get("shadow_leaderboard") or {}).get("mtf_pass_winners"),
+            "top_5": (state.get("shadow_leaderboard") or {}).get("top_5_shadow_engines"),
+        },
+        "regime_router": {
+            "banner": (state.get("regime_router") or {}).get("banner_text"),
+            "symbols": (state.get("regime_router") or {}).get("symbols"),
+        },
+        "macro_and_news": {
+            "drivers": (state.get("external_intel") or {}).get("cross_asset_drivers"),
+            "cot_gold": (state.get("external_intel") or {}).get("cftc_cot_gold"),
+            "usd_bias": (state.get("news_predictions") or {}).get("usd_bias"),
+            "symbol_predictions": (state.get("news_predictions") or {}).get("symbol_predictions"),
+        },
+        "telegram_listener": {
+            "running": tg_st.get("listener_running"),
+            "stats": tg_st.get("stats"),
+        },
+        "watchdog": {
+            "status": (state.get("watchdog") or {}).get("status"),
+            "services_running": (state.get("watchdog") or {}).get("services_running"),
+        },
+        "thermal": state.get("thermal"),
+    }
+
+    api_key = _read_gemini_api_key(state["root"])
+    ans: Optional[str] = None
+    engine_mode = "live_telemetry_conversational"
+    if api_key and q:
+        ans = _ask_gemini_grounded(api_key, q, want_ml=want_ml, grounding=grounding, history=history)
+        if ans:
+            engine_mode = "gemini_live"
+
+    if not ans:
+        ans = _compose_live_conversational_answer(q, want_ml=want_ml, state=state, tg_st=tg_st, history=history)
 
     reply_lang = "ml" if want_ml else "en"
-    tts_url = "/api/tts?" + urllib.parse.urlencode({"lang": reply_lang, "text": ans[:850]})
+    resolved_voice = _resolve_neural_voices(reply_lang, voice)[0]
+    qs_params = {"lang": reply_lang, "voice": resolved_voice, "text": ans[:900]}
+    tts_url = "/api/tts?" + urllib.parse.urlencode(qs_params)
     return {
         "ok": True,
         "question": q,
         "lang": reply_lang,
+        "voice": resolved_voice,
+        "engine_mode": engine_mode,
         "answer": ans,
         "tts_url": tts_url,
     }

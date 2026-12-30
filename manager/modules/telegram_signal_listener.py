@@ -105,9 +105,12 @@ class TelegramListenerConfig:
     tp_index: int = 0  # 0 -> TP1 / primary TP
     allow_pending_orders: bool = False  # Reject LIMIT/STOP orders by default (market only)
     allow_immediate_entry_without_sltp: bool = True  # Enter BUY/SELL immediately even before SL/TP is posted
-    initial_safety_sl_enabled: bool = True  # Attach budget-safe wide protective SL on immediate entries without SL
-    initial_safety_sl_max_usd: float = 25.0  # Max USD risk for temporary initial safety SL (at default_lot)
+    initial_safety_sl_enabled: bool = True  # Attach budget-safe protective SL on immediate entries without SL
+    initial_safety_sl_max_usd: float = 10.0  # Max USD risk for temporary initial safety SL (aligned to Account B demo)
     initial_safety_sl_atr_mult: float = 3.5  # Wide M5 ATR multiple to avoid premature noise stop-out
+    min_rr: float = 1.5  # Enforce minimum Reward:Risk >= 1.5 (prevents inverted SL > TP trades)
+    max_sl_usd: float = 10.0  # Hard dollar SL risk cap per TG_SIGNAL trade on Account B demo
+    max_risk_pct_equity: float = 3.0  # Max % of live Account B equity risked per TG_SIGNAL trade
     allow_news_time: bool = True  # Allow news-time signals without blocking them
     default_symbol: Optional[str] = "XAUUSDm"  # Fallback only when direction + price level exist
     symbol_map: Dict[str, str] = field(default_factory=lambda: dict(DEFAULT_SYMBOL_MAP))
@@ -881,8 +884,14 @@ class TelegramSignalProcessor:
         take_profits: Optional[Sequence[float]] = None,
         fallback_tp: Optional[float] = None,
         min_margin: float = 0.0,
+        stop_loss: Optional[float] = None,
+        min_rr: float = 1.5,
     ) -> Optional[float]:
-        """Pick the first TP strictly in profit (preferring >= min_margin from actual fill price)."""
+        """Pick the earliest channel TP in profit meeting >= min_margin AND >= min_rr * SL distance.
+
+        When stop_loss is provided and min_rr > 0, returns None if NO candidate TP satisfies
+        the minimum Risk:Reward ratio (caller rejects the signal to prevent inverted SL > TP trades).
+        """
         if not (isinstance(fill_price, (int, float)) and fill_price > 0):
             return float(fallback_tp) if isinstance(fallback_tp, (int, float)) else None
         candidates: List[float] = []
@@ -897,13 +906,29 @@ class TelegramSignalProcessor:
             if float(fallback_tp) not in candidates:
                 candidates.append(float(fallback_tp))
         dir_up = str(direction or "").upper()
-        # First pass: pick first TP with meaningful profit distance (>= min_margin)
+        # Sort candidates from nearest to furthest in profit direction so we pick the earliest qualifying TP
+        candidates.sort(reverse=(dir_up == "SELL"))
+
+        sl_dist = 0.0
+        enforce_rr = False
+        if isinstance(stop_loss, (int, float)) and float(stop_loss) > 0 and min_rr > 0:
+            sl_f = float(stop_loss)
+            if (dir_up == "BUY" and sl_f < fill_price) or (dir_up == "SELL" and sl_f > fill_price):
+                sl_dist = abs(float(fill_price) - sl_f)
+                enforce_rr = sl_dist > 0
+
+        req_margin = max(float(min_margin or 0.0), sl_dist * float(min_rr) if enforce_rr else 0.0)
         for tp in candidates:
-            if dir_up == "BUY" and tp >= fill_price + min_margin:
+            if dir_up == "BUY" and tp >= fill_price + req_margin:
                 return tp
-            if dir_up == "SELL" and tp <= fill_price - min_margin:
+            if dir_up == "SELL" and tp <= fill_price - req_margin:
                 return tp
-        # Fallback pass: if all TPs are closer than min_margin, pick the furthest strictly profitable one
+
+        if enforce_rr:
+            # Strict R:R gate: do NOT fall back to a sub-1.5R / inverted TP
+            return None
+
+        # Only when no SL is known yet: pick furthest strictly profitable TP
         profitable = [
             tp for tp in candidates
             if (dir_up == "BUY" and tp > fill_price) or (dir_up == "SELL" and tp < fill_price)
@@ -1044,13 +1069,39 @@ class TelegramSignalProcessor:
                     min_sl_buf = round(max(1.2 * (atr_m5 or 0.0), 3.0 * (spread_px or 0.0)), 4)
                     if min_sl_buf > 0 and sl_dist < min_sl_buf:
                         sl_buffer_ok = False
-                        flags.append(f"TIGHT_SL_BUFFER (sl_dist={sl_dist} < min={min_sl_buf})")
+                        msg = f"TIGHT_SL_BUFFER (sl_dist={sl_dist} < min={min_sl_buf})"
+                        flags.append(msg)
+                        block_reasons.append(msg)
                 else:
                     flags.append("NO_SIGNAL_SL_USING_SAFETY_OR_NONE")
         except Exception:
             pass
 
-        # 3. Daily engine cap telemetry (4/day for 270004)
+        # 2b. Account B equity / max_sl_usd risk cap check
+        risk_cap_ok = True
+        sl_risk_usd = None
+        max_allowed_risk_usd = float(self.cfg.max_sl_usd or 10.0)
+        try:
+            if mt5_h is not None and stop_loss is not None and stop_loss > 0 and fill_price is not None and fill_price > 0:
+                acc = mt5_h.account_info()
+                si_r = mt5_h.symbol_info(sym_u)
+                eq = float(getattr(acc, "equity", 0.0) or 0.0) if acc is not None else 0.0
+                pct_cap = float(os.environ.get("NOUFAL_TG_MAX_RISK_PCT") or self.cfg.max_risk_pct_equity or 3.0)
+                usd_cap = float(os.environ.get("NOUFAL_TG_MAX_SL_USD") or self.cfg.max_sl_usd or 10.0)
+                max_allowed_risk_usd = round(min(usd_cap, eq * (pct_cap / 100.0)), 2) if eq > 0 else round(usd_cap, 2)
+                c_size = float(getattr(si_r, "trade_contract_size", 0.0) or 0.0) if si_r is not None else 0.0
+                if c_size <= 0:
+                    c_size = 100.0 if "XAU" in sym_u else 1.0
+                sl_risk_usd = round(abs(float(fill_price) - float(stop_loss)) * float(self.cfg.default_lot) * c_size, 2)
+                if max_allowed_risk_usd > 0 and sl_risk_usd > max_allowed_risk_usd:
+                    risk_cap_ok = False
+                    msg = f"TG_RISK_CAP_EXCEEDED (sl_risk=${sl_risk_usd:.2f} > cap=${max_allowed_risk_usd:.2f} on ${eq:.2f} equity)"
+                    flags.append(msg)
+                    block_reasons.append(msg)
+        except Exception:
+            pass
+
+        # 3. Daily engine cap (4/day for 270004, unified Oman GST midnight)
         daily_cap = 4
         daily_used = 0
         daily_cap_ok = True
@@ -1072,16 +1123,25 @@ class TelegramSignalProcessor:
                 )
             if daily_cap > 0 and daily_used >= daily_cap:
                 daily_cap_ok = False
-                flags.append(f"DAILY_CAP_REACHED ({daily_used}/{daily_cap})")
+                msg = f"DAILY_CAP_REACHED ({daily_used}/{daily_cap})"
+                flags.append(msg)
+                block_reasons.append(msg)
         except Exception:
             pass
 
-        should_block = bool(regime_conflict or opposing_sweep_shift or abnormal_spread_or_vol)
+        should_block = bool(
+            regime_conflict
+            or opposing_sweep_shift
+            or abnormal_spread_or_vol
+            or (not sl_buffer_ok)
+            or (not daily_cap_ok)
+            or (not risk_cap_ok)
+        )
         gate_doc = {
             "logged_at_utc": now_utc.isoformat(timespec="seconds"),
-            "mode": "ENFORCED_OPPOSITE_REVERSAL_GATE",
+            "mode": "ENFORCED_OPPOSITE_REVERSAL_AND_RISK_GATE",
             "blocks_execution": should_block,
-            "decision": "TG_BLOCKED_OPPOSITE_CONTEXT" if should_block else "PASS",
+            "decision": "TG_BLOCKED_PRE_EXEC_GATE" if should_block else "PASS",
             "magic_number": int(self.cfg.magic_number),
             "message_id": message_id,
             "symbol": sym_u,
@@ -1100,6 +1160,9 @@ class TelegramSignalProcessor:
                 "sl_buffer_ok": sl_buffer_ok,
                 "sl_dist": sl_dist,
                 "min_sl_buf": min_sl_buf,
+                "risk_cap_ok": risk_cap_ok,
+                "sl_risk_usd": sl_risk_usd,
+                "max_allowed_risk_usd": max_allowed_risk_usd,
                 "daily_cap_ok": daily_cap_ok,
                 "daily_used": daily_used,
                 "daily_cap": daily_cap,
@@ -1177,8 +1240,14 @@ class TelegramSignalProcessor:
             atr_dist = atr * float(self.cfg.initial_safety_sl_atr_mult) if atr > 0 else min_noise_dist
             dist = max(atr_dist, min_noise_dist)
 
-            # Enforce USD budget cap based on volume & tick value
-            max_usd = float(self.cfg.initial_safety_sl_max_usd or 25.0)
+            # Enforce USD budget cap aligned to Account B equity (% cap and max_sl_usd)
+            max_usd = float(self.cfg.initial_safety_sl_max_usd or self.cfg.max_sl_usd or 10.0)
+            acc_info = mt5.account_info()
+            if acc_info is not None:
+                eq = float(getattr(acc_info, "equity", 0.0) or 0.0)
+                pct_cap = float(os.environ.get("NOUFAL_TG_MAX_RISK_PCT") or self.cfg.max_risk_pct_equity or 3.0)
+                if eq > 0 and pct_cap > 0:
+                    max_usd = min(max_usd, eq * (pct_cap / 100.0))
             if tick_val > 0 and tick_size > 0 and volume > 0 and max_usd > 0:
                 usd_per_price_unit = (tick_val / tick_size) * float(volume)
                 if usd_per_price_unit > 0:
@@ -1529,8 +1598,10 @@ class TelegramSignalProcessor:
                 return f"Blocked by TG_SIGNAL cap: already {open_eng}/{max_open_eng} concurrent open positions."
 
             now_utc = _now_utc()
-            day_start = now_utc.replace(hour=0, minute=0, second=0, microsecond=0)
-            deals = mt5.history_deals_get(day_start, now_utc) or []
+            gst = timezone(timedelta(hours=4))
+            d_gst = now_utc.astimezone(gst).date()
+            day_start = datetime(d_gst.year, d_gst.month, d_gst.day, 0, 0, 0, tzinfo=gst).astimezone(timezone.utc)
+            deals = mt5.history_deals_get(day_start, now_utc + timedelta(minutes=2)) or []
             entry_in = int(getattr(mt5, "DEAL_ENTRY_IN", 0))
             day_eng = sum(
                 1 for d in deals
@@ -1811,17 +1882,32 @@ class TelegramSignalProcessor:
             if tick is not None:
                 mkt_fill = float(tick.ask) if str(parsed.direction).upper() == "BUY" else float(tick.bid)
 
-            # Live market price sanity check (±3.0%): blocks stale/forwarded/wrong-price signals
+            # Live entry-chase guard (tightened for Gold/BTC/FX so slipped entries do not invert R:R)
             if parsed.entry is not None and mkt_fill is not None and mkt_fill > 0:
-                pct_diff = abs(float(parsed.entry) - mkt_fill) / mkt_fill * 100.0
-                if pct_diff > 3.0:
+                sym_u = str(parsed.symbol or "").upper()
+                dir_u = str(parsed.direction or "").upper()
+                max_chase_pct = 0.15 if "XAU" in sym_u else (0.50 if "BTC" in sym_u else 0.30)
+                zone_low = float(parsed.entry_low) if parsed.entry_low is not None else float(parsed.entry)
+                zone_high = float(parsed.entry_high) if parsed.entry_high is not None else float(parsed.entry)
+                if zone_low <= mkt_fill <= zone_high:
+                    chase_dist = 0.0
+                else:
+                    chase_dist = min(abs(mkt_fill - zone_low), abs(mkt_fill - zone_high))
+                chase_pct = (chase_dist / mkt_fill) * 100.0
+                # Also enforce strict $2.50 max chase beyond entry zone on XAUUSDm
+                xau_over_chased = ("XAU" in sym_u) and (
+                    (dir_u == "BUY" and mkt_fill > zone_high + 2.50)
+                    or (dir_u == "SELL" and mkt_fill < zone_low - 2.50)
+                )
+                if chase_pct > max_chase_pct or xau_over_chased:
                     reason = (
-                        f"Rejected stale/invalid price: signal entry {parsed.entry} deviates "
-                        f"{pct_diff:.2f}% from live {parsed.symbol} price {mkt_fill:.2f} (> 3.0%)."
+                        f"Rejected entry chase: live {parsed.symbol} price {mkt_fill:.2f} drifted "
+                        f"{chase_dist:.2f} ({chase_pct:.2f}%) outside signal zone [{zone_low:.2f}, {zone_high:.2f}] "
+                        f"(limit {max_chase_pct:.2f}% / $2.50 XAU)."
                     )
                     self.stats["ignored_non_signal"] += 1
                     rec = self._journal(
-                        "rejected_stale_price",
+                        "rejected_entry_chase",
                         signal=signal_dict,
                         symbol=parsed.symbol,
                         direction=parsed.direction,
@@ -1832,11 +1918,11 @@ class TelegramSignalProcessor:
                     )
                     self.save_status(
                         listener_running=True,
-                        last_event="rejected_stale_price",
+                        last_event="rejected_entry_chase",
                         last_message_id=message_id,
                         last_error=reason,
                     )
-                    return {"action": "REJECTED_STALE_PRICE", "processed": True, "record": rec}
+                    return {"action": "REJECTED_ENTRY_CHASE", "processed": True, "record": rec}
 
             exec_sl = float(parsed.stop_loss) if parsed.stop_loss is not None else None
             used_safety_sl = False
@@ -1851,14 +1937,42 @@ class TelegramSignalProcessor:
                     used_safety_sl = True
 
             exec_tp = float(parsed.take_profit) if parsed.take_profit is not None else None
-            if (parsed.take_profits or exec_tp is not None) and mkt_fill is not None and mkt_fill > 0:
+            had_tp_candidates = bool(parsed.take_profits or exec_tp is not None)
+            if had_tp_candidates and mkt_fill is not None and mkt_fill > 0:
                 exec_tp = self._select_profitable_tp(
                     direction=str(parsed.direction),
                     fill_price=mkt_fill,
                     take_profits=list(parsed.take_profits or []),
                     fallback_tp=exec_tp,
                     min_margin=self._min_tp_profit_margin(str(parsed.symbol), mkt_fill),
+                    stop_loss=exec_sl,
+                    min_rr=float(self.cfg.min_rr or 1.5),
                 )
+                if exec_tp is None and exec_sl is not None:
+                    sl_dist_chk = abs(mkt_fill - float(exec_sl))
+                    reason = (
+                        f"TG_REJECTED_LOW_RR: No channel TP meets minimum {self.cfg.min_rr:.1f}R "
+                        f"(fill={mkt_fill:.2f}, SL={exec_sl:.2f}, sl_dist={sl_dist_chk:.2f}, TPs={list(parsed.take_profits or [])})."
+                    )
+                    self.stats["ignored_non_signal"] += 1
+                    rec = self._journal(
+                        "tg_rejected_low_rr",
+                        signal=signal_dict,
+                        symbol=parsed.symbol,
+                        direction=parsed.direction,
+                        entry=mkt_fill,
+                        stop_loss=exec_sl,
+                        take_profit=None,
+                        reject_reason=reason,
+                        **base_meta,
+                    )
+                    self.save_status(
+                        listener_running=True,
+                        last_event="tg_rejected_low_rr",
+                        last_message_id=message_id,
+                        last_error=reason,
+                    )
+                    return {"action": "TG_REJECTED_LOW_RR", "processed": True, "record": rec}
 
             context_gate = self._evaluate_pre_exec_context_gate(
                 mt5_h=mt5_h,

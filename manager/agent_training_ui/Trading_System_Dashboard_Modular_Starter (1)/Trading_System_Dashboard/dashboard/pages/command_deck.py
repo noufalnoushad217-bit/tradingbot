@@ -1193,6 +1193,13 @@ def build_command_deck_payload() -> Dict[str, Any]:
         "ustec_shadow": ustec_shadow,
         "ustec_virtual_100": ustec_virtual_100,
         "shadow_engines_leaderboard": _build_shadow_engines_leaderboard(),
+        "top4_shadow_comparison": (
+            _read_json_safe(
+                TRADINGBOT_DIR / "manager" / "modules" / "research_lab" / "reports" / "top4_shadow_comparison_latest.json"
+            )
+            if TRADINGBOT_DIR
+            else {}
+        ) or {},
         "notes": notes,
     }
 
@@ -1735,6 +1742,24 @@ def render_command_deck_page() -> str:
       flex: 1; min-height: 90px; font-size: 12px; line-height: 1.55; color: #FFF3EB;
       background: rgba(16, 12, 10, 0.90); border-left: 3px solid var(--orange);
       border-radius: 8px; padding: 11px 13px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 8px;
+    }}
+    .qa-msg-user {{
+      align-self: flex-end; max-width: 88%;
+      background: rgba(255, 107, 26, 0.18); border: 1px solid rgba(255, 140, 66, 0.42);
+      color: #fff; border-radius: 10px 10px 2px 10px; padding: 7px 10px; font-size: 11.5px;
+    }}
+    .qa-msg-ai {{
+      align-self: flex-start; max-width: 94%;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #FFF3EB; border-radius: 10px 10px 10px 2px; padding: 8px 11px; font-size: 12px;
+    }}
+    .qa-msg-meta {{ font-size: 9.5px; color: var(--amber); margin-bottom: 3px; font-weight: 700; letter-spacing: 0.4px; }}
+    .btn-mic-active {{
+      background: rgba(239, 68, 68, 0.26) !important;
+      border-color: #ef4444 !important;
+      color: #fecaca !important;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
     }}
 
     /* Balance & Equity Page Layout */
@@ -1978,9 +2003,12 @@ def render_command_deck_page() -> str:
 
           <div class="col">
             <article class="holo-panel shadow-lb-card" id="shadowEnginesCard" aria-label="Shadow Trading Engines Leaderboard" style="flex:1.45;">
-              <div class="sec-head" style="margin-bottom:0;cursor:pointer;" onclick="window.location.href='/shadow-engines'" title="Click to open full-width Shadow Trading Engines page">
-                <span style="color:#fff;">SHADOW TRADING ENGINES <span style="color:var(--amber);font-size:10px;">↗</span></span>
-                <span id="shadowLbCountPill" class="pill pill-orange">LOADING…</span>
+              <div class="sec-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="color:#fff;cursor:pointer;" onclick="openShadowModal()" title="Open Shadow Trading Engines $100/$200 D/W/M Modal">SHADOW TRADING ENGINES <span style="color:var(--amber);font-size:10px;">📊</span></span>
+                <div style="display:flex;gap:5px;align-items:center;">
+                  <button type="button" class="btn" id="btnOpenShadowModal" onclick="openShadowModal()" style="padding:2px 7px;font-size:9.5px;">$100/$200 Modal</button>
+                  <span id="shadowLbCountPill" class="pill pill-orange" style="cursor:pointer;" onclick="window.location.href='/shadow-engines'" title="Open Full Page">LOADING…</span>
+                </div>
               </div>
               <div class="shadow-tabs" role="tablist">
                 <button type="button" class="shadow-tab active" data-stab="lb">Leaderboard</button>
@@ -2166,6 +2194,29 @@ def render_command_deck_page() -> str:
     <div class="fs-body" id="fsBody"></div>
   </div>
 
+  <!-- Shadow Trading Engines Popup Modal ($100/$200 · Daily / Weekly / Monthly) -->
+  <div class="fs-modal" id="shadowEnginesModal" role="dialog" aria-modal="true" style="z-index:9150;">
+    <div class="fs-head">
+      <div>
+        <div style="font-size:11px;letter-spacing:1px;color:var(--amber);font-weight:700;">SHADOW TRADING ENGINES · ISOLATED VIRTUAL CAPITAL (NO LIVE EXEC)</div>
+        <h2 style="margin:4px 0 0;font-size:20px;color:#fff;">Promoted Top 4 Shadow Engines — Daily / Weekly / Monthly Breakdown</h2>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-orange sh-cap-btn active" data-cap="100">$100 Virtual</button>
+        <button type="button" class="btn sh-cap-btn" data-cap="200">$200 Virtual</button>
+        <a href="/shadow-engines" class="btn" style="text-decoration:none;">Full 81-Engine Page ↗</a>
+        <button type="button" class="btn" id="shadowModalCloseBtn" onclick="closeShadowModal()">← Back to Command Deck (ESC)</button>
+      </div>
+    </div>
+    <div class="fs-body" style="overflow:auto;display:flex;flex-direction:column;gap:14px;">
+      <div id="shadowModalCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;"></div>
+      <div class="holo-panel" style="padding:12px;">
+        <div class="sec-head"><span>Per-Engine Virtual Capital, Trades (D/W/M), TP/SL &amp; P&amp;L Table</span><span id="shadowModalMeta" class="pill pill-green">SHADOW ONLY</span></div>
+        <div id="shadowModalTableWrap" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Expanded Voice Briefing, AI Report Notes & Q&A Modal -->
   <div class="fs-modal" id="voiceModal" role="dialog" aria-modal="true" style="z-index:9100;">
     <div class="fs-head">
@@ -2191,22 +2242,41 @@ def render_command_deck_page() -> str:
           <div class="notes-list" id="notesList"></div>
         </div>
         <div class="holo-panel" style="display:flex;flex-direction:column;min-height:0;">
-          <div class="sec-head"><span>Interactive AI Q&amp;A Assistant</span><span class="pill pill-green">LIVE CONTEXT</span></div>
+          <div class="sec-head">
+            <span>Live Conversational AI Assistant</span>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <select id="qaVoiceSelect" style="background:#14100d;color:#fde68a;border:1px solid rgba(255,107,26,0.45);border-radius:6px;padding:2px 6px;font-size:10px;" title="Select language &amp; Neural TTS voice">
+                <option value="auto|">Auto (EN / മലയാളം Neural)</option>
+                <option value="ml|ml-IN-MidhunNeural">മലയാളം · MidhunNeural</option>
+                <option value="ml|ml-IN-SobhanaNeural">മലയാളം · SobhanaNeural</option>
+                <option value="en|en-US-AndrewMultilingualNeural">English · AndrewNeural</option>
+                <option value="en|en-US-AvaMultilingualNeural">English · AvaNeural</option>
+              </select>
+              <span id="qaModeBadge" class="pill pill-green">NEURAL LIVE</span>
+            </div>
+          </div>
           <div class="qa-box">
             <div class="qa-chips">
-              <button type="button" class="qa-chip" data-q="What are today's major high, low, PDH, PDL and session extremes?">High/Low &amp; Sessions</button>
-              <button type="button" class="qa-chip" data-q="What are the major H4 and H1 support and resistance fields?">H4/H1 S/R Fields</button>
-              <button type="button" class="qa-chip" data-q="Where are the buy-side and sell-side liquidity heatmap zones?">Liquidity Heatmap</button>
-              <button type="button" class="qa-chip" data-q="What is my Demo balance and equity?">Balance &amp; Equity</button>
-              <button type="button" class="qa-chip" data-q="How is SR_SHIFT doing?">SR_SHIFT Status</button>
-              <button type="button" class="qa-chip" data-q="Any Telegram Gold Master signals?">TG Signals</button>
-              <button type="button" class="qa-chip" data-q="What is the self-learner status?">Self-Learner</button>
+              <button type="button" class="qa-chip" data-q="How is Account B doing today and what positions are open?">Account B &amp; Today</button>
+              <button type="button" class="qa-chip" data-q="Which shadow engines passed the 5-year MTF walk-forward test?">MTF_PASS Winners</button>
+              <button type="button" class="qa-chip" data-q="What is the current market regime on Gold and Bitcoin?">XAU &amp; BTC Regime</button>
+              <button type="button" class="qa-chip" data-q="Compare SR_SHIFT, AMD_SMC, and EMA_PULL12 performance.">Live Engines</button>
+              <button type="button" class="qa-chip" data-q="Any Telegram Gold Master signals or blocks?">TG Signals</button>
+              <button type="button" class="qa-chip" data-q="ഇന്നത്തെ ട്രേഡിംഗ് സ്റ്റാറ്റസും ഷാഡോ ലീഡർബോർഡും എങ്ങനെയുണ്ട്?">മലയാളം സ്റ്റാറ്റസ്</button>
             </div>
-            <form class="qa-row" id="qaForm">
-              <input id="qaInput" class="qa-input" type="text" placeholder="Ask a doubt (balance, SR_SHIFT, EMA_PULL12, TG signals, Gold levels, self-learner)..." autocomplete="off">
-              <button type="submit" class="btn btn-orange">Ask &amp; Speak</button>
+            <form class="qa-row" id="qaForm" style="flex-wrap:wrap;">
+              <button type="button" class="btn" id="btnQaMic" title="Speak question (Malayalam or English)">🎤 Mic</button>
+              <input id="qaInput" class="qa-input" type="text" placeholder="Talk or type naturally (English, മലയാളം, or Manglish)..." autocomplete="off">
+              <button type="submit" class="btn btn-orange" id="btnQaAsk">Ask &amp; Speak</button>
+              <button type="button" class="btn" id="btnQaRelisten" title="Re-listen to latest AI reply">↺</button>
+              <button type="button" class="btn" id="btnQaAutoListen" title="Hands-free continuous conversation: auto-open mic after AI finishes speaking">🔁 Auto-Mic: OFF</button>
             </form>
-            <div class="qa-answer" id="qaAnswer">Click any report note on the left for a spoken briefing, click a quick topic chip above, or type a question here.</div>
+            <div class="qa-answer" id="qaAnswer">
+              <div class="qa-msg-ai">
+                <div class="qa-msg-meta">NOUFAL LIVE AI · NEURAL TTS READY</div>
+                Ask anything naturally by voice or text — Account B live trades, our 81-engine Shadow &amp; MTF_PASS leaderboard, Gold/BTC chop regime, or macro drivers. Toggle <strong>🔁 Auto-Mic</strong> for hands-free back-and-forth conversation.
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2228,6 +2298,14 @@ def render_command_deck_page() -> str:
     var readQueue = [];
     var isReadingAll = false;
     var lastSpokenText = '';
+    var lastSpokenUrl = '';
+    var lastSpokenLang = 'en';
+    var currentAudio = null;
+    var currentAudioBlobUrl = null;
+    var qaHistory = [];
+    var qaAutoListen = false;
+    var qaRecognition = null;
+    var qaIsListening = false;
     var openModalSource = null;
 
     var VIEW_TITLES = {{
@@ -2292,20 +2370,80 @@ def render_command_deck_page() -> str:
       if (el2) el2.textContent = txt;
     }}
 
-    function speakText(text, onDone) {{
-      lastSpokenText = text;
-      if (!('speechSynthesis' in window)) {{
-        setTtsBadge('NO TTS');
-        if (onDone) onDone();
-        return;
+    function stopAllAudio() {{
+      if (currentAudio) {{
+        try {{ currentAudio.pause(); currentAudio.currentTime = 0; }} catch (e) {{}}
+        currentAudio = null;
       }}
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.rate = 1.02;
-      u.onstart = function () {{ setTtsBadge('SPEAKING'); }};
-      u.onend = function () {{ setTtsBadge('READY'); if (onDone) onDone(); }};
-      u.onerror = function () {{ setTtsBadge('READY'); if (onDone) onDone(); }};
-      window.speechSynthesis.speak(u);
+      if (currentAudioBlobUrl) {{
+        try {{ URL.revokeObjectURL(currentAudioBlobUrl); }} catch (e) {{}}
+        currentAudioBlobUrl = null;
+      }}
+      if ('speechSynthesis' in window) {{
+        try {{ window.speechSynthesis.cancel(); }} catch (e) {{}}
+      }}
+    }}
+
+    function getSelectedLangAndVoice() {{
+      var sel = document.getElementById('qaVoiceSelect');
+      var raw = (sel && sel.value) ? sel.value : 'auto|';
+      var parts = raw.split('|');
+      return {{ lang: parts[0] || 'auto', voice: parts[1] || '' }};
+    }}
+
+    function speakText(text, onDone, opts) {{
+      var clean = String(text || '').trim();
+      if (!clean) {{ if (onDone) onDone(); return; }}
+      opts = opts || {{}};
+      lastSpokenText = clean;
+      var hasMl = /[\u0D00-\u0D7F]/.test(clean);
+      var sel = getSelectedLangAndVoice();
+      var lang = opts.lang || (sel.lang !== 'auto' ? sel.lang : (hasMl ? 'ml' : 'en'));
+      var voice = opts.voice || sel.voice || '';
+      lastSpokenLang = lang;
+      var ttsUrl = opts.ttsUrl || ('/api/tts?lang=' + encodeURIComponent(lang) + (voice ? '&voice=' + encodeURIComponent(voice) : '') + '&text=' + encodeURIComponent(clean.slice(0, 900)));
+      lastSpokenUrl = ttsUrl;
+
+      stopAllAudio();
+      setTtsBadge('SYNTHESIZING…');
+
+      fetch(ttsUrl).then(function (r) {{
+        if (!r.ok) throw new Error('tts_http_' + r.status);
+        return r.blob();
+      }}).then(function (blob) {{
+        if (!blob || !blob.size) throw new Error('empty_audio');
+        var url = URL.createObjectURL(blob);
+        currentAudioBlobUrl = url;
+        var audio = new Audio(url);
+        currentAudio = audio;
+        audio.onplay = function () {{ setTtsBadge('SPEAKING'); }};
+        audio.onended = function () {{
+          if (currentAudio === audio) currentAudio = null;
+          if (currentAudioBlobUrl === url) {{ URL.revokeObjectURL(url); currentAudioBlobUrl = null; }}
+          setTtsBadge('READY');
+          if (onDone) onDone();
+        }};
+        audio.onerror = function () {{
+          if (currentAudio === audio) currentAudio = null;
+          setTtsBadge('READY');
+          if (onDone) onDone();
+        }};
+        return audio.play();
+      }}).catch(function () {{
+        if (!('speechSynthesis' in window)) {{
+          setTtsBadge('NO TTS');
+          if (onDone) onDone();
+          return;
+        }}
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(clean);
+        u.lang = lang === 'ml' ? 'ml-IN' : 'en-US';
+        u.rate = 1.02;
+        u.onstart = function () {{ setTtsBadge('SPEAKING'); }};
+        u.onend = function () {{ setTtsBadge('READY'); if (onDone) onDone(); }};
+        u.onerror = function () {{ setTtsBadge('READY'); if (onDone) onDone(); }};
+        window.speechSynthesis.speak(u);
+      }});
     }}
 
     function highlightNote(id) {{
@@ -2354,18 +2492,25 @@ def render_command_deck_page() -> str:
 
     document.getElementById('btnReadAll').addEventListener('click', runReadAll);
     document.getElementById('btnPlayPause').addEventListener('click', function () {{
-      if (!('speechSynthesis' in window)) return;
-      if (window.speechSynthesis.paused) {{ window.speechSynthesis.resume(); setTtsBadge('SPEAKING'); }}
-      else if (window.speechSynthesis.speaking) {{ window.speechSynthesis.pause(); setTtsBadge('PAUSED'); }}
-      else if (lastSpokenText) speakText(lastSpokenText);
+      if (currentAudio) {{
+        if (currentAudio.paused) {{ currentAudio.play(); setTtsBadge('SPEAKING'); }}
+        else {{ currentAudio.pause(); setTtsBadge('PAUSED'); }}
+        return;
+      }}
+      if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.paused)) {{
+        if (window.speechSynthesis.paused) {{ window.speechSynthesis.resume(); setTtsBadge('SPEAKING'); }}
+        else {{ window.speechSynthesis.pause(); setTtsBadge('PAUSED'); }}
+        return;
+      }}
+      if (lastSpokenText) speakText(lastSpokenText, null, {{ ttsUrl: lastSpokenUrl, lang: lastSpokenLang }});
       else runReadAll();
     }});
     document.getElementById('btnReplay').addEventListener('click', function () {{
-      if (lastSpokenText) speakText(lastSpokenText); else runReadAll();
+      if (lastSpokenText) speakText(lastSpokenText, null, {{ ttsUrl: lastSpokenUrl, lang: lastSpokenLang }}); else runReadAll();
     }});
     document.getElementById('btnStop').addEventListener('click', function () {{
       isReadingAll = false; readQueue = []; highlightNote(null);
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopAllAudio();
       setTtsBadge('STOPPED');
     }});
 
@@ -2516,14 +2661,140 @@ def render_command_deck_page() -> str:
     document.getElementById('btnLaunchTutorFromLab').addEventListener('click', function () {{
       switchView('tutor');
     }});
+    function appendQaBubble(role, text, meta) {{
+      var box = document.getElementById('qaAnswer');
+      if (!box) return null;
+      var div = document.createElement('div');
+      div.className = role === 'user' ? 'qa-msg-user' : 'qa-msg-ai';
+      if (meta) {{
+        var m = document.createElement('div');
+        m.className = 'qa-msg-meta';
+        m.textContent = meta;
+        div.appendChild(m);
+      }}
+      var body = document.createElement('div');
+      body.textContent = text;
+      div.appendChild(body);
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return body;
+    }}
+
+    function startQaMic() {{
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var micBtn = document.getElementById('btnQaMic');
+      if (!SR) {{
+        appendQaBubble('ai', 'Browser speech recognition is unavailable here — please use Chrome/Edge or type your question.', 'MIC NOTICE');
+        return;
+      }}
+      if (qaIsListening && qaRecognition) {{
+        try {{ qaRecognition.stop(); }} catch (e) {{}}
+        return;
+      }}
+      stopAllAudio();
+      var sel = getSelectedLangAndVoice();
+      var rec = new SR();
+      qaRecognition = rec;
+      rec.lang = sel.lang === 'ml' ? 'ml-IN' : (sel.lang === 'en' ? 'en-US' : (navigator.language || 'en-US'));
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onstart = function () {{
+        qaIsListening = true;
+        setTtsBadge('LISTENING…');
+        if (micBtn) {{ micBtn.classList.add('btn-mic-active'); micBtn.textContent = '⏹ Listening…'; }}
+      }};
+      rec.onresult = function (ev) {{
+        var transcript = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : '';
+        if (transcript && transcript.trim()) {{
+          var inp = document.getElementById('qaInput');
+          if (inp) inp.value = transcript.trim();
+          askLiveAssistant(transcript.trim());
+        }}
+      }};
+      rec.onerror = function () {{
+        qaIsListening = false;
+        setTtsBadge('READY');
+        if (micBtn) {{ micBtn.classList.remove('btn-mic-active'); micBtn.textContent = '🎤 Mic'; }}
+      }};
+      rec.onend = function () {{
+        qaIsListening = false;
+        if (micBtn) {{ micBtn.classList.remove('btn-mic-active'); micBtn.textContent = '🎤 Mic'; }}
+      }};
+      try {{ rec.start(); }} catch (e) {{}}
+    }}
+
+    function askLiveAssistant(questionText) {{
+      var q = String(questionText || '').trim();
+      if (!q) return;
+      isReadingAll = false;
+      readQueue = [];
+      appendQaBubble('user', q, 'YOU');
+      var thinkingBody = appendQaBubble('ai', 'Checking live telemetry…', 'NOUFAL LIVE AI');
+      var sel = getSelectedLangAndVoice();
+
+      fetch('/api/hq-ask', {{
+        method: 'POST',
+        headers: {{ 'Content-Type': 'application/json' }},
+        body: JSON.stringify({{
+          question: q,
+          lang: sel.lang || 'auto',
+          voice: sel.voice || '',
+          history: qaHistory.slice(-6)
+        }})
+      }}).then(function (r) {{
+        if (!r.ok) throw new Error('hq_ask_' + r.status);
+        return r.json();
+      }}).then(function (d) {{
+        var ans = (d && d.answer) ? String(d.answer) : answerQuestion(q);
+        var modeLbl = (d && d.engine_mode === 'gemini_live') ? 'GEMINI LIVE · ' : 'LIVE TELEMETRY · ';
+        var vLbl = (d && d.voice) ? d.voice : 'NEURAL TTS';
+        if (thinkingBody && thinkingBody.parentNode) {{
+          var metaEl = thinkingBody.parentNode.querySelector('.qa-msg-meta');
+          if (metaEl) metaEl.textContent = modeLbl + vLbl;
+          thinkingBody.textContent = ans;
+        }}
+        var mb = document.getElementById('qaModeBadge');
+        if (mb) mb.textContent = (d && d.engine_mode === 'gemini_live') ? 'GEMINI LIVE' : 'NEURAL LIVE';
+        qaHistory.push({{ role: 'user', text: q }});
+        qaHistory.push({{ role: 'assistant', text: ans }});
+        if (qaHistory.length > 12) qaHistory = qaHistory.slice(-12);
+        var box = document.getElementById('qaAnswer');
+        if (box) box.scrollTop = box.scrollHeight;
+
+        speakText(ans, function () {{
+          if (qaAutoListen && document.getElementById('voiceModal').classList.contains('open')) {{
+            setTimeout(function () {{ if (qaAutoListen && !qaIsListening) startQaMic(); }}, 350);
+          }}
+        }}, {{
+          lang: (d && d.lang) || sel.lang,
+          voice: (d && d.voice) || sel.voice,
+          ttsUrl: (d && d.tts_url) || ''
+        }});
+      }}).catch(function () {{
+        var fallback = answerQuestion(q);
+        if (thinkingBody) thinkingBody.textContent = fallback;
+        speakText(fallback);
+      }});
+    }}
+
     document.querySelectorAll('.qa-chip').forEach(function (chip) {{
       chip.addEventListener('click', function () {{
         var q = this.getAttribute('data-q') || '';
         if (!q) return;
-        var ans = answerQuestion(q);
-        document.getElementById('qaAnswer').textContent = ans;
-        speakText(ans);
+        askLiveAssistant(q);
       }});
+    }});
+    var _micBtn = document.getElementById('btnQaMic');
+    if (_micBtn) _micBtn.addEventListener('click', startQaMic);
+    var _relBtn = document.getElementById('btnQaRelisten');
+    if (_relBtn) _relBtn.addEventListener('click', function () {{
+      if (lastSpokenText) speakText(lastSpokenText, null, {{ ttsUrl: lastSpokenUrl, lang: lastSpokenLang }});
+    }});
+    var _autoBtn = document.getElementById('btnQaAutoListen');
+    if (_autoBtn) _autoBtn.addEventListener('click', function () {{
+      qaAutoListen = !qaAutoListen;
+      this.textContent = qaAutoListen ? '🔁 Auto-Mic: ON' : '🔁 Auto-Mic: OFF';
+      this.classList.toggle('btn-orange', qaAutoListen);
     }});
     function setChartFullscreen(on) {{
       var pane = document.getElementById('view-tutor');
@@ -2654,10 +2925,8 @@ def render_command_deck_page() -> str:
       var inp = document.getElementById('qaInput');
       var q = inp.value.trim();
       if (!q) return;
-      var ans = answerQuestion(q);
-      document.getElementById('qaAnswer').textContent = ans;
-      speakText(ans);
       inp.value = '';
+      askLiveAssistant(q);
     }});
 
     function renderAll() {{
@@ -2894,7 +3163,7 @@ def render_command_deck_page() -> str:
               var tpSl = (r.tp != null || r.sl != null) ? ((r.tp != null ? r.tp : '-') + '/' + (r.sl != null ? r.sl : '-')) : '--';
               var bCls = r.badge === 'MTF_PASS' ? 'badge-mtf-pass' : (r.badge === 'ACTIVE_SHADOW' ? 'badge-active-shadow' : 'badge-quarantined');
               var bTxt = r.badge === 'MTF_PASS' ? 'MTF_PASS' : (r.badge === 'ACTIVE_SHADOW' ? 'ACTIVE' : 'QUAR');
-              return '<tr onclick="window.location.href=\\'/shadow-engines\\'" title="' + esc(r.name + ' · Source: ' + (r.source || '') + ' · RF: ' + (r.recovery_factor != null ? r.recovery_factor : '--') + ' · PosYr: ' + (r.positive_years_of_5 != null ? (r.positive_years_of_5 + '/5') : '--')) + '">'
+              return '<tr onclick="openShadowModal()" title="' + esc(r.name + ' · Source: ' + (r.source || '') + ' · RF: ' + (r.recovery_factor != null ? r.recovery_factor : '--') + ' · PosYr: ' + (r.positive_years_of_5 != null ? (r.positive_years_of_5 + '/5') : '--')) + '">'
                 + '<td style="color:var(--amber);font-weight:800;">#' + esc(r.rank) + '</td>'
                 + '<td><span class="shadow-lb-name">' + esc(r.name) + '</span></td>'
                 + '<td>' + esc(tpSl) + '</td>'
@@ -2911,6 +3180,7 @@ def render_command_deck_page() -> str:
               + '<tbody>' + trHtml + '</tbody></table>';
           }}
         }}
+        if (typeof window.renderShadowModal === 'function') window.renderShadowModal();
       }} catch (e) {{}}
 
       var notesArr = STATE.notes || [];
@@ -3847,6 +4117,84 @@ def render_command_deck_page() -> str:
       }}
       requestAnimationFrame(drawReactor);
     }})();
+
+    // Shadow Trading Engines Popup Modal ($100/$200 · Daily / Weekly / Monthly)
+    var shadowModalCap = '100';
+    function shFmtUsd(v) {{
+      var n = Number(v || 0);
+      return (n >= 0 ? '+$' : '-$') + Math.abs(n).toFixed(2);
+    }}
+    function shClrUsd(v) {{ return Number(v || 0) >= 0 ? 'var(--green)' : 'var(--red)'; }}
+    window.renderShadowModal = function () {{
+      var doc = (STATE && STATE.top4_shadow_comparison) || {{}};
+      var engs = Array.isArray(doc.engines) ? doc.engines : [];
+      var cardsEl = document.getElementById('shadowModalCards');
+      var tblEl = document.getElementById('shadowModalTableWrap');
+      var metaEl = document.getElementById('shadowModalMeta');
+      if (metaEl && doc.window_gst && doc.window_gst.as_of) {{
+        metaEl.textContent = 'AS OF ' + doc.window_gst.as_of + ' · NO EXEC';
+      }}
+      if (!engs.length) {{
+        if (cardsEl) cardsEl.innerHTML = '<div style="color:var(--muted);font-size:12px;">Top 4 virtual comparison data unavailable.</div>';
+        if (tblEl) tblEl.innerHTML = '';
+        return;
+      }}
+      if (cardsEl) {{
+        cardsEl.innerHTML = engs.map(function (e) {{
+          var c = (e.capitals && e.capitals[shadowModalCap]) || {{}};
+          var d = c.daily || {{}}, w = c.weekly || {{}}, m = c.monthly || {{}};
+          var bCls = e.badge === 'MTF_PASS' ? 'badge-mtf-pass' : 'badge-active-shadow';
+          return '<article class="holo-panel" style="padding:12px;display:flex;flex-direction:column;gap:8px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;"><span class="' + bCls + '">' + esc(e.badge) + '</span><span class="pill pill-orange">Virtual $' + esc(shadowModalCap) + '</span></div>'
+            + '<div style="font-weight:800;color:#fff;font-size:12.5px;">#' + esc(e.rank) + ' ' + esc(e.name) + '</div>'
+            + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;color:var(--muted);">'
+            + '<div><strong style="color:#fff;">Daily</strong><br>' + (d.trades || 0) + 'T · ' + (d.tp || 0) + 'TP/' + (d.sl || 0) + 'SL<br><span style="color:' + shClrUsd(d.pnl_usd) + ';font-weight:800;">' + shFmtUsd(d.pnl_usd) + '</span></div>'
+            + '<div><strong style="color:#fff;">Weekly (7d)</strong><br>' + (w.trades || 0) + 'T · ' + (w.tp || 0) + 'TP/' + (w.sl || 0) + 'SL<br><span style="color:' + shClrUsd(w.pnl_usd) + ';font-weight:800;">' + shFmtUsd(w.pnl_usd) + '</span></div>'
+            + '<div><strong style="color:#fff;">Monthly (30d)</strong><br>' + (m.trades || 0) + 'T · ' + (m.tp || 0) + 'TP/' + (m.sl || 0) + 'SL<br><span style="color:' + shClrUsd(m.pnl_usd) + ';font-weight:800;">' + shFmtUsd(m.pnl_usd) + '</span></div>'
+            + '</div></article>';
+        }}).join('');
+      }}
+      if (tblEl) {{
+        var rows = engs.map(function (e) {{
+          var c = (e.capitals && e.capitals[shadowModalCap]) || {{}};
+          var d = c.daily || {{}}, w = c.weekly || {{}}, m = c.monthly || {{}};
+          return '<tr>'
+            + '<td style="color:var(--amber);font-weight:800;">#' + esc(e.rank) + '</td>'
+            + '<td style="font-weight:700;color:#fff;">' + esc(e.name) + '</td>'
+            + '<td style="font-weight:700;">$' + esc(shadowModalCap) + '</td>'
+            + '<td>' + (d.trades || 0) + ' / ' + (w.trades || 0) + ' / ' + (m.trades || 0) + '</td>'
+            + '<td style="color:var(--green);">' + (d.tp || 0) + ' / ' + (w.tp || 0) + ' / ' + (m.tp || 0) + '</td>'
+            + '<td style="color:var(--red);">' + (d.sl || 0) + ' / ' + (w.sl || 0) + ' / ' + (m.sl || 0) + '</td>'
+            + '<td style="color:' + shClrUsd(d.pnl_usd) + ';font-weight:700;">' + shFmtUsd(d.pnl_usd) + '</td>'
+            + '<td style="color:' + shClrUsd(w.pnl_usd) + ';font-weight:700;">' + shFmtUsd(w.pnl_usd) + '</td>'
+            + '<td style="color:' + shClrUsd(m.pnl_usd) + ';font-weight:700;">' + shFmtUsd(m.pnl_usd) + '</td>'
+            + '</tr>';
+        }}).join('');
+        tblEl.innerHTML = '<table class="shadow-lb-tbl" style="font-size:12px;"><thead><tr><th>#</th><th>Engine</th><th>Capital</th><th>Trades (D/W/M)</th><th>TP (D/W/M)</th><th>SL (D/W/M)</th><th>Daily P&amp;L</th><th>Weekly P&amp;L</th><th>Monthly P&amp;L</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      }}
+    }};
+    window.openShadowModal = function () {{
+      var m = document.getElementById('shadowEnginesModal');
+      if (m) {{ m.classList.add('open'); window.renderShadowModal(); }}
+    }};
+    window.closeShadowModal = function () {{
+      var m = document.getElementById('shadowEnginesModal');
+      if (m) m.classList.remove('open');
+    }};
+    document.querySelectorAll('.sh-cap-btn').forEach(function (btn) {{
+      btn.addEventListener('click', function () {{
+        shadowModalCap = btn.getAttribute('data-cap') || '100';
+        document.querySelectorAll('.sh-cap-btn').forEach(function (b) {{
+          var on = b.getAttribute('data-cap') === shadowModalCap;
+          b.classList.toggle('btn-orange', on);
+          b.classList.toggle('active', on);
+        }});
+        window.renderShadowModal();
+      }});
+    }});
+    document.addEventListener('keydown', function (ev) {{
+      if (ev.key === 'Escape') window.closeShadowModal();
+    }});
   }})();
   </script>
 </body>

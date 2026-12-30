@@ -734,16 +734,18 @@ class Handler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 length = 0
-            raw_body = self.rfile.read(min(max(length, 0), 4096)).decode("utf-8", "replace") if length > 0 else "{}"
+            raw_body = self.rfile.read(min(max(length, 0), 16384)).decode("utf-8", "replace") if length > 0 else "{}"
             try:
                 req_obj = json.loads(raw_body) if raw_body.strip() else {}
             except ValueError:
                 req_obj = {}
             question = str(req_obj.get("question") or "").strip()
-            lang = str(req_obj.get("lang") or "ml").strip().lower()
+            lang = str(req_obj.get("lang") or "auto").strip().lower()
+            voice = str(req_obj.get("voice") or "").strip() or None
+            history = req_obj.get("history") if isinstance(req_obj.get("history"), list) else None
             try:
                 from dashboard.pages.rooftop_hq_preview import answer_hq_question_live
-                res_obj = answer_hq_question_live(question, lang=lang)
+                res_obj = answer_hq_question_live(question, lang=lang, history=history, voice=voice)
                 data = json.dumps(res_obj, ensure_ascii=False, default=str).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -922,6 +924,7 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/tts":
             text_q = (query.get("text") or [""])[0].strip()
             lang_q = (query.get("lang") or ["ml"])[0].strip().lower()
+            voice_q = (query.get("voice") or [""])[0].strip() or None
             if lang_q not in {"ml", "en"}:
                 lang_q = "ml"
             if not text_q:
@@ -929,7 +932,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 from dashboard.pages.rooftop_hq_preview import synthesize_tts_mp3
-                audio_bytes = synthesize_tts_mp3(text_q[:900], lang=lang_q)
+                audio_bytes = synthesize_tts_mp3(text_q[:950], lang=lang_q, voice=voice_q)
                 if not audio_bytes:
                     self.send_error(503, "TTS audio backend temporarily unavailable")
                     return
