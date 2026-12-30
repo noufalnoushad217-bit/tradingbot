@@ -125,6 +125,8 @@ class SystemConfig:
 
     # 1-week Demo/Shadow rotation safety: 0.5% equity risk cap on XAUUSDm (flag-gated, demo-scoped)
     XAU_DEMO_MAX_RISK_PCT: float = 0.5
+    XAU_DEMO_VOL_CAP_MIN_USD: float = 10.0
+    XAU_DEMO_VOL_CAP_MAX_USD: float = 15.0
 
     SYSTEM_NAME: str = "NOUFAL TRADING SYSTEM"
     VERSION: str = "1.1.0"
@@ -1309,12 +1311,39 @@ class SystemManager:
             if sl_dist <= 0:
                 return None, requested_volume
 
-            max_risk_usd = equity * (max_risk_pct / 100.0)
+            pct_cap_usd = equity * (max_risk_pct / 100.0)
+            vol_min_usd = float(getattr(self.config, "XAU_DEMO_VOL_CAP_MIN_USD", 10.0) or 10.0)
+            vol_max_usd = float(getattr(self.config, "XAU_DEMO_VOL_CAP_MAX_USD", 15.0) or 15.0)
+            raw_usd = os.environ.get("NOUFAL_XAU_MAX_RISK_USD")
+            if raw_usd is not None and str(raw_usd).strip() != "":
+                try:
+                    vol_cap_usd = float(raw_usd)
+                except (TypeError, ValueError):
+                    vol_cap_usd = 12.5
+            else:
+                # Volatility-aware $10-$15 breathing room from live XAUUSDm M15 ATR(14)
+                vol_cap_usd = 12.5
+                try:
+                    rates_m15 = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M15, 1, 20)
+                    if rates_m15 is not None and len(rates_m15) >= 15:
+                        trs = []
+                        for idx in range(1, len(rates_m15)):
+                            hi = float(rates_m15[idx]["high"])
+                            lo = float(rates_m15[idx]["low"])
+                            pc = float(rates_m15[idx - 1]["close"])
+                            trs.append(max(hi - lo, abs(hi - pc), abs(lo - pc)))
+                        m15_atr = sum(trs[-14:]) / 14.0
+                        if m15_atr > 0:
+                            vol_cap_usd = max(vol_min_usd, min(vol_max_usd, round(m15_atr * 2.5, 2)))
+                except Exception:
+                    pass
+
+            max_risk_usd = max(pct_cap_usd, vol_cap_usd)
             risk_at_req = sl_dist * requested_volume * contract_size
             if risk_at_req <= max_risk_usd:
                 return None, requested_volume
 
-            # Step down volume if possible; if even min lot (0.01L) exceeds 0.5% equity, block
+            # Step down volume if possible; if even min lot (0.01L) exceeds cap, block
             max_lot = max_risk_usd / (sl_dist * contract_size)
             stepped_lot = int(max_lot / vol_step) * vol_step
             if stepped_lot >= vol_min:
@@ -1322,8 +1351,9 @@ class SystemManager:
 
             min_lot_risk = sl_dist * vol_min * contract_size
             return (
-                f"Blocked: XAUUSDm {max_risk_pct:.2f}% demo equity risk cap exceeded "
-                f"(risk ${min_lot_risk:.2f} at {vol_min:.2f}L > cap ${max_risk_usd:.2f} on ${equity:.2f} equity).",
+                f"Blocked: XAUUSDm demo risk cap exceeded "
+                f"(risk ${min_lot_risk:.2f} at {vol_min:.2f}L > cap ${max_risk_usd:.2f} "
+                f"[vol-aware ${vol_cap_usd:.2f} / {max_risk_pct:.2f}% eq=${pct_cap_usd:.2f}]).",
                 requested_volume,
             )
         except Exception as exc:
