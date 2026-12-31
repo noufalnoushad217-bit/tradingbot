@@ -127,6 +127,7 @@ class SystemConfig:
     XAU_DEMO_MAX_RISK_PCT: float = 0.5
     XAU_DEMO_VOL_CAP_MIN_USD: float = 10.0
     XAU_DEMO_VOL_CAP_MAX_USD: float = 15.0
+    POST_HARVEST_COOLDOWN_MINUTES: int = 60
 
     SYSTEM_NAME: str = "NOUFAL TRADING SYSTEM"
     VERSION: str = "1.1.0"
@@ -1487,6 +1488,35 @@ class SystemManager:
                     f"Blocked by daily trade cap: Total automated bot trades reached "
                     f"{day_tot}/{max_day_tot} today."
                 )
+
+            # 60-minute post-harvest same-direction cooldown per symbol
+            cooldown_min = int(getattr(self.config, "POST_HARVEST_COOLDOWN_MINUTES", 60) or 60)
+            if cooldown_min > 0 and req_dir in {"BUY", "SELL"}:
+                entry_out = int(getattr(mt5, "DEAL_ENTRY_OUT", 1))
+                deal_buy = int(getattr(mt5, "DEAL_TYPE_BUY", 0))
+                deal_sell = int(getattr(mt5, "DEAL_TYPE_SELL", 1))
+                cd_start = now_utc - timedelta(minutes=cooldown_min)
+                cd_deals = mt5.history_deals_get(cd_start, now_utc + timedelta(minutes=2)) or []
+                for d in cd_deals:
+                    if int(getattr(d, "entry", -1)) != entry_out:
+                        continue
+                    if str(getattr(d, "symbol", "")).upper() != sym_up:
+                        continue
+                    cmt = str(getattr(d, "comment", "") or "").upper()
+                    if "STAGNATION_HARVEST" not in cmt:
+                        continue
+                    dtype = int(getattr(d, "type", -1))
+                    harvested_dir = "BUY" if dtype == deal_sell else ("SELL" if dtype == deal_buy else "")
+                    if harvested_dir != req_dir:
+                        continue
+                    close_ts = int(getattr(d, "time", 0) or 0)
+                    elapsed_min = max(0.0, (now_utc.timestamp() - close_ts) / 60.0)
+                    if elapsed_min < float(cooldown_min):
+                        rem_min = max(1, int(round(cooldown_min - elapsed_min)))
+                        return (
+                            f"Blocked by post-harvest cooldown: {symbol} {req_dir} closed by "
+                            f"STAGNATION_HARVEST {elapsed_min:.1f}m ago (wait {rem_min}m / {cooldown_min}m cooldown)."
+                        )
         except Exception:
             return None
         return None
