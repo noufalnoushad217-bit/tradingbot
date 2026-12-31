@@ -334,10 +334,27 @@ def _manage_open_positions(execute_demo: bool) -> None:
                         })
 
 
-def run_once(execute_demo: bool, risk_pct: float, last_bar_seen: Dict[int, int]) -> Dict[str, Any]:
+def run_once(
+    execute_demo: bool,
+    risk_pct: float,
+    last_bar_seen: Dict[int, int],
+    enabled_magics: Optional[Tuple[int, ...]] = None,
+) -> Dict[str, Any]:
+    active_magics = set(enabled_magics) if enabled_magics else {270005}
+    active_profiles = [p for p in PROFILES if p.magic in active_magics]
+    disabled_magics = sorted(p.magic for p in PROFILES if p.magic not in active_magics)
+
     ok, reason, acc = _verify_demo_account()
     if not ok or acc is None:
-        state = {"status": "BLOCKED", "reason": reason, "demo_only": True, "execute_demo": execute_demo}
+        state = {
+            "status": "BLOCKED",
+            "reason": reason,
+            "demo_only": True,
+            "execute_demo": execute_demo,
+            "mode": "DEMO_EXECUTION" if execute_demo else "DRY_RUN_LOG_ONLY",
+            "enabled_magics": sorted(active_magics),
+            "disabled_magics": disabled_magics,
+        }
         _write_status(state)
         return state
 
@@ -347,12 +364,13 @@ def run_once(execute_demo: bool, risk_pct: float, last_bar_seen: Dict[int, int])
     rates = mt5.copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_H1, 0, 260)
     sig = _compute_signal_h1(rates)
 
-    _manage_open_positions(execute_demo=execute_demo)
+    if execute_demo:
+        _manage_open_positions(execute_demo=True)
 
     engine_states: Dict[str, Any] = {}
     open_pos = mt5.positions_get(symbol=SYMBOL) or []
 
-    for prof in PROFILES:
+    for prof in active_profiles:
         daily_cap = _load_daily_cap(prof.magic)
         today_cnt = _count_today_trades(prof.magic)
         has_open = any(int(p.magic) == prof.magic for p in open_pos)
@@ -417,8 +435,11 @@ def run_once(execute_demo: bool, risk_pct: float, last_bar_seen: Dict[int, int])
 
     payload = {
         "status": "OK",
+        "mode": "DEMO_EXECUTION" if execute_demo else "DRY_RUN_LOG_ONLY",
         "demo_only": True,
         "execute_demo": execute_demo,
+        "enabled_magics": sorted(active_magics),
+        "disabled_magics": disabled_magics,
         "account_login": int(acc.login),
         "trade_mode": int(acc.trade_mode),
         "equity": round(float(acc.equity), 2),
@@ -432,18 +453,41 @@ def run_once(execute_demo: bool, risk_pct: float, last_bar_seen: Dict[int, int])
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Standalone DEMO_ONLY=True worker for MTF_PASS H1 Session Range BO (270005 / 270006).")
+    parser.add_argument("--dry-run", action="store_true", help="Strict LOG_ONLY dry-run mode (zero MT5 orders; overrides --execute-demo).")
     parser.add_argument("--execute-demo", action="store_true", help="Enable verified MT5 DEMO order execution on Account B (473214462).")
+    parser.add_argument("--magic", type=str, default="270005", help="Comma-separated enabled magic numbers (default: 270005 only; 270006 disabled).")
     parser.add_argument("--risk-pct", type=float, default=DEFAULT_RISK_PCT, help="Max equity risk %% per trade (default: 0.50).")
     parser.add_argument("--poll-seconds", type=int, default=30, help="Polling interval in seconds (default: 30).")
     parser.add_argument("--once", action="store_true", help="Run a single evaluation cycle and exit.")
     args = parser.parse_args()
 
-    mode = "DEMO_EXECUTION (DEMO_ONLY=True)" if args.execute_demo else "DRY_RUN (NO ORDERS)"
-    print(f"[MTF_SRBO_WORKER] Starting in {mode} | Account B={ALLOWED_DEMO_LOGIN} | RiskCap={args.risk_pct:.2f}% | Magics=270005,270006")
+    execute_demo = bool(args.execute_demo and not args.dry_run)
+    enabled_magics = tuple(sorted({int(x.strip()) for x in str(args.magic or "270005").split(",") if x.strip().isdigit()}))
+    if not enabled_magics:
+        enabled_magics = (270005,)
+
+    mode = "DEMO_EXECUTION (DEMO_ONLY=True)" if execute_demo else "DRY_RUN_LOG_ONLY (ZERO ORDERS)"
+    print(f"[MTF_SRBO_WORKER] Starting in {mode} | Account B={ALLOWED_DEMO_LOGIN} | RiskCap={args.risk_pct:.2f}% | EnabledMagics={list(enabled_magics)}", flush=True)
     last_bar_seen: Dict[int, int] = {}
+    last_logged_bar: Optional[int] = None
 
     while True:
-        res = run_once(execute_demo=args.execute_demo, risk_pct=args.risk_pct, last_bar_seen=last_bar_seen)
+        res = run_once(
+            execute_demo=execute_demo,
+            risk_pct=args.risk_pct,
+            last_bar_seen=last_bar_seen,
+            enabled_magics=enabled_magics,
+        )
+        sig = res.get("signal_snapshot") or {}
+        bar_ts = sig.get("bar_ts")
+        if bar_ts != last_logged_bar or args.once:
+            last_logged_bar = bar_ts
+            print(
+                f"[MTF_SRBO_270005] mode={res.get('mode')} | status={res.get('status')} | "
+                f"signal={sig.get('status')} ({sig.get('reason', 'OK')}) | "
+                f"engines={ {k: v.get('action') for k, v in (res.get('engines') or {}).items()} }",
+                flush=True,
+            )
         if args.once:
             print(json.dumps(res, indent=2))
             break

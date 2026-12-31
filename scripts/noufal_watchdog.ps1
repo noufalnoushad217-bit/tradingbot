@@ -421,6 +421,13 @@ $Services = @(
         RequiresMt5   = $true
         MustContain   = @("manager.demo_engine_worker", "amd_smc")
         Args          = @("-u", "-m", "manager.demo_engine_worker", "--strategy", "amd_smc", "--lot", "0.01")
+    },
+    @{
+        Key           = "mtf_srbo_270005"
+        RequiresNet   = $true
+        RequiresMt5   = $true
+        MustContain   = @("manager.mtf_session_range_worker", "270005")
+        Args          = @("-u", "-m", "manager.mtf_session_range_worker", "--magic", "270005", "--dry-run")
     }
 )
 
