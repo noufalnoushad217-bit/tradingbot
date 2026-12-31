@@ -1200,6 +1200,11 @@ def build_command_deck_payload() -> Dict[str, Any]:
             if TRADINGBOT_DIR
             else {}
         ) or {},
+        "promoted_270005_status": (
+            _read_json_safe(TRADINGBOT_DIR / "manager" / "mtf_session_range_worker_status.json")
+            if TRADINGBOT_DIR
+            else {}
+        ) or {},
         "notes": notes,
     }
 
@@ -1994,7 +1999,7 @@ def render_command_deck_page() -> str:
 
             <div class="holo-panel" style="padding:10px 12px;">
               <div class="sec-head">
-                <span>Major Market Levels (Live MT5)</span>
+                <span>Promoted 270005 &amp; Account B · Daily / Weekly P&amp;L</span>
                 <span id="clockUtc" style="color:var(--muted);"></span>
               </div>
               <div class="market-strip" id="marketStrip"></div>
@@ -3047,13 +3052,61 @@ def render_command_deck_page() -> str:
       }} catch (e) {{}}
 
       try {{
-        document.getElementById('marketStrip').innerHTML = (STATE.markets || []).length
-          ? (STATE.markets || []).map(function (m) {{
-              return '<div class="mkt-tile"><strong>' + esc(m.symbol || '--') + '</strong> · Bid ' + esc(m.bid != null ? m.bid : '--') + ' / Ask ' + esc(m.ask != null ? m.ask : '--')
-                + '<div style="color:var(--muted);margin-top:3px;">Day: ' + esc(m.day_low != null ? m.day_low : '--') + ' – ' + esc(m.day_high != null ? m.day_high : '--') + '</div>'
-                + '<div style="color:var(--muted);">PDH: ' + esc(m.pdh != null ? m.pdh : '--') + ' · PDL: ' + esc(m.pdl != null ? m.pdl : '--') + '</div></div>';
-            }}).join('')
-          : '<div class="mkt-tile" style="grid-column:span 2;color:var(--muted);">Awaiting live MT5 market feed.</div>';
+        var p27 = STATE.promoted_270005_status || {{}};
+        var e27 = (p27.engines && p27.engines['270005']) ? p27.engines['270005'] : {{}};
+        var t4 = (STATE.top4_shadow_comparison && Array.isArray(STATE.top4_shadow_comparison.engines))
+          ? STATE.top4_shadow_comparison.engines[0] : null;
+        var t4c = (t4 && t4.capitals && t4.capitals['100']) ? t4.capitals['100'] : {{}};
+        var d27 = t4c.daily || {{}};
+        var w27 = t4c.weekly || {{}};
+        var mode27 = String(p27.mode || 'DRY_RUN_LOG_ONLY').replace('_LOG_ONLY', '');
+        var sig27 = (p27.signal_snapshot && p27.signal_snapshot.status) ? p27.signal_snapshot.status : (e27.signal_status || 'WAIT');
+
+        function fmtPnl(v) {{
+          var n = Number(v);
+          if (!isFinite(n)) return '$0.00';
+          return (n >= 0 ? '+$' : '-$') + Math.abs(n).toFixed(2);
+        }}
+        function clrPnl(v) {{
+          var n = Number(v);
+          if (!isFinite(n) || n === 0) return '#cbd5e1';
+          return n > 0 ? 'var(--green)' : 'var(--red)';
+        }}
+
+        var d27Pnl = (d27.pnl_usd != null) ? Number(d27.pnl_usd) : 0.0;
+        var d27Sl = (d27.sl != null) ? Number(d27.sl) : 0;
+        var w27Pnl = (w27.pnl_usd != null) ? Number(w27.pnl_usd) : 0.0;
+        var w27T = (w27.trades != null) ? Number(w27.trades) : 0;
+
+        var accB = (STATE.dual_accounts && STATE.dual_accounts.account_b) ? STATE.dual_accounts.account_b : (STATE.account || {{}});
+        var engArr = Array.isArray(STATE.engines) ? STATE.engines : [];
+        var bDailyPnl = 0.0, bDailySl = 0, bWeeklyPnl = 0.0, bWeeklyT = 0;
+        engArr.forEach(function (eng) {{
+          bDailyPnl += Number(eng.today_net_pnl || 0);
+          bDailySl += Number(eng.today_sl || 0);
+          bWeeklyPnl += Number(eng.realized_pnl_7d != null ? eng.realized_pnl_7d : (eng.net_pnl || 0));
+          bWeeklyT += Number(eng.closed_deals_7d != null ? eng.closed_deals_7d : (eng.total_trades || 0));
+        }});
+        var bBal = Number(accB.balance != null ? accB.balance : (STATE.account && STATE.account.balance));
+        var bBalTxt = isFinite(bBal) ? ('$' + bBal.toFixed(2)) : 'N/A';
+
+        document.getElementById('marketStrip').innerHTML =
+          '<div class="mkt-tile">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">'
+          + '<strong>270005 · XAU SR_BO [H1]</strong>'
+          + '<span style="color:var(--amber);font-size:9px;font-weight:800;">' + esc(mode27) + ' · ' + esc(sig27) + '</span>'
+          + '</div>'
+          + '<div style="color:var(--muted);margin-top:3px;">Daily Profit: <strong style="color:' + clrPnl(d27Pnl) + ';">' + esc(fmtPnl(d27Pnl)) + '</strong> · Daily SL: <strong style="color:#fca5a5;">' + esc(d27Sl) + '</strong></div>'
+          + '<div style="color:var(--muted);">Weekly P&amp;L: <strong style="color:' + clrPnl(w27Pnl) + ';">' + esc(fmtPnl(w27Pnl)) + '</strong> (' + esc(w27T) + 'T · $100 shadow)</div>'
+          + '</div>'
+          + '<div class="mkt-tile">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">'
+          + '<strong>Account B (473214462)</strong>'
+          + '<span style="color:#86efac;font-size:9px;font-weight:800;">BAL ' + esc(bBalTxt) + '</span>'
+          + '</div>'
+          + '<div style="color:var(--muted);margin-top:3px;">Daily Profit: <strong style="color:' + clrPnl(bDailyPnl) + ';">' + esc(fmtPnl(bDailyPnl)) + '</strong> · Daily SL: <strong style="color:#fca5a5;">' + esc(bDailySl) + '</strong></div>'
+          + '<div style="color:var(--muted);">Weekly P&amp;L: <strong style="color:' + clrPnl(bWeeklyPnl) + ';">' + esc(fmtPnl(bWeeklyPnl)) + '</strong> (' + esc(bWeeklyT) + 'T · 4 Live)</div>'
+          + '</div>';
       }} catch (e) {{}}
 
       try {{
