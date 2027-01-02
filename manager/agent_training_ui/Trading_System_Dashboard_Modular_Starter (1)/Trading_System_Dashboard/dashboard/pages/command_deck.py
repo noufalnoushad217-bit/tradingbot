@@ -1470,7 +1470,7 @@ def render_command_deck_page() -> str:
       display: contents;
     }}
     .cd4-col-left .eng-card {{
-      padding: 7px 9px;
+      padding: 6px 8px;
       border-radius: 9px;
       min-height: 0;
       min-width: 0;
@@ -1486,7 +1486,7 @@ def render_command_deck_page() -> str:
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
     }}
     .cd4-col-left .eng-top > div {{
@@ -1494,13 +1494,13 @@ def render_command_deck_page() -> str:
       overflow: hidden;
     }}
     .cd4-col-left .eng-title {{
-      font-size: 11px;
+      font-size: 10.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }}
     .cd4-col-left .eng-sub {{
-      font-size: 9.5px;
+      font-size: 9px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1509,17 +1509,20 @@ def render_command_deck_page() -> str:
       font-size: 8.5px;
       padding: 1.5px 6px;
       flex-shrink: 0;
+      white-space: nowrap;
+      overflow: visible;
     }}
     .eng-stat-row {{
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 4px;
-      font-size: 10.5px;
-      padding: 3px 6px;
+      font-size: 9.5px;
+      padding: 2.5px 5px;
       border-radius: 5px;
       min-width: 0;
       overflow: hidden;
+      white-space: nowrap;
     }}
     .eng-stat-row > span:first-child {{
       min-width: 0;
@@ -1573,8 +1576,8 @@ def render_command_deck_page() -> str:
     .r-reactor-box {{
       position: relative;
       display: grid;
-      grid-template-columns: minmax(112px, 136px) minmax(0, 1fr) minmax(112px, 136px);
-      gap: 10px;
+      grid-template-columns: minmax(136px, 158px) minmax(0, 1fr) minmax(136px, 158px);
+      gap: 8px;
       align-items: stretch;
       padding: 8px;
       width: 100%;
@@ -2418,12 +2421,12 @@ def render_command_deck_page() -> str:
               <div class="core-stage cd4-reactor-shell r-reactor-box">
                 <div class="r-rail left">
                   <div class="r-node r-n-tl" id="rNodeAmd" data-magic="270001" title="AMD_SMC (270001)">
-                    <div class="top"><span>AMD_SMC</span><span class="r-ok" id="rNodeAmdWr">--%</span></div>
-                    <div class="sub" id="rNodeAmdSub">270001 · DEMO_AUTO · --</div>
+                    <div class="top"><span>AMD_SMC</span></div>
+                    <div class="sub" id="rNodeAmdSub"><span class="r-ok">270001 · LIVE</span></div>
                   </div>
                   <div class="r-node r-n-bl" id="rNodeSr" data-magic="270002" title="SR_SHIFT (270002)">
-                    <div class="top"><span>SR_SHIFT</span><span class="r-ok" id="rNodeSrWr">--%</span></div>
-                    <div class="sub" id="rNodeSrSub">270002 · DEMO_AUTO · --</div>
+                    <div class="top"><span>SR_SHIFT</span></div>
+                    <div class="sub" id="rNodeSrSub"><span class="r-ok">270002 · LIVE</span></div>
                   </div>
                 </div>
                 <div class="r-globe-cell">
@@ -2435,12 +2438,12 @@ def render_command_deck_page() -> str:
                 </div>
                 <div class="r-rail right">
                   <div class="r-node r-n-tr" id="rNodeEma" data-magic="270003" title="EMA_PULL12 (270003)">
-                    <div class="top"><span>EMA_PULL12</span><span class="r-dry" id="rNodeEmaWr">--%</span></div>
-                    <div class="sub" id="rNodeEmaSub">270003 · DEMO_AUTO · --</div>
+                    <div class="top"><span>EMA_PULL12</span></div>
+                    <div class="sub" id="rNodeEmaSub"><span class="r-ok">270003 · LIVE</span></div>
                   </div>
                   <div class="r-node r-n-br" id="rNodeTg" data-magic="270004" title="TG_SIGNAL (270004)">
-                    <div class="top"><span>TG_SIGNAL</span><span class="r-ok" id="rNodeTgWr">--%</span></div>
-                    <div class="sub" id="rNodeTgSub">270004 · DEMO_AUTO · --</div>
+                    <div class="top"><span>TG_SIGNAL</span></div>
+                    <div class="sub" id="rNodeTgSub"><span class="r-ok">270004 · LIVE</span></div>
                   </div>
                 </div>
               </div>
@@ -3459,11 +3462,11 @@ def render_command_deck_page() -> str:
             + '<div class="eng-top"><div><div class="eng-title">' + esc(b.engine) + ' · ' + esc(b.magic) + '</div><div class="eng-sub">' + esc(b.label) + '</div></div>'
             + '<span class="pill ' + (b.runner_active ? 'pill-green' : '') + '">' + (b.runner_active ? esc(b.run_mode) : 'IDLE') + '</span></div>'
             + '<div class="eng-stat-row eng-stat-today">'
-            + '<span><strong style="color:#6ee7b7;">Today:</strong> ' + esc(tdT) + 'T · <strong style="color:var(--green)">' + esc(tdTp) + 'TP</strong> · <strong style="color:var(--red)">' + esc(tdSl) + 'SL</strong></span>'
+            + '<span><strong style="color:#6ee7b7;">Today:</strong> ' + esc(tdT) + 'T·<strong style="color:var(--green)">' + esc(tdTp) + 'TP</strong>·<strong style="color:var(--red)">' + esc(tdSl) + 'SL</strong></span>'
             + '<strong style="color:' + ((tdPnl || 0) >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + (tdPnl != null ? ((tdPnl >= 0 ? '+' : '') + fmt(tdPnl, 2)) : '--') + '</strong></div>'
             + '<div class="eng-stat-row eng-stat-total">'
-            + '<span><strong style="color:var(--cyan);">Tot:</strong> <strong style="color:var(--green)">' + esc(b.tp_hits != null ? b.tp_hits : '--') + 'TP</strong> · <strong style="color:var(--red)">' + esc(b.sl_hits != null ? b.sl_hits : '--') + 'SL</strong></span>'
-            + '<span>WR <strong>' + esc(wr) + '</strong> · <strong style="color:' + (net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (isFinite(net) ? ((net >= 0 ? '+' : '') + fmt(net, 2)) : '--') + '</strong></span></div>'
+            + '<span><strong style="color:var(--cyan);">Tot:</strong> <strong style="color:var(--green)">' + esc(b.tp_hits != null ? b.tp_hits : '--') + 'TP</strong>·<strong style="color:var(--red)">' + esc(b.sl_hits != null ? b.sl_hits : '--') + 'SL</strong></span>'
+            + '<span>WR <strong>' + esc(wr) + '</strong> <strong style="color:' + (net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (isFinite(net) ? ((net >= 0 ? '+' : '') + fmt(net, 2)) : '--') + '</strong></span></div>'
             + '</article>';
         }}).join('');
         document.querySelectorAll('.eng-card').forEach(function (c) {{
@@ -4444,20 +4447,12 @@ def render_command_deck_page() -> str:
       window.__updateReactorState = function (activeCount, engList) {{
         rState.activeCount = Number(activeCount || 0);
         var setNode = function (prefix, e, magicFallback) {{
-          var wrEl = document.getElementById(prefix + 'Wr');
           var subEl = document.getElementById(prefix + 'Sub');
           var cardEl = document.getElementById(prefix);
           if (!e) return;
-          var wrVal = (e.win_rate_pct != null && isFinite(Number(e.win_rate_pct))) ? Number(e.win_rate_pct) : null;
-          var netVal = Number(e.floating_pnl || 0) + Number(e.realized_pnl || 0);
-          var mode = e.runner_active ? (e.run_mode || 'DEMO_AUTO') : 'IDLE';
-          if (wrEl) {{
-            wrEl.textContent = wrVal != null ? (wrVal.toFixed(1) + '%') : '--%';
-            wrEl.className = wrVal != null ? (wrVal >= 55 ? 'r-ok' : (wrVal >= 45 ? 'r-dry' : 'r-neg')) : 'r-dry';
-          }}
+          var isLive = !!e.runner_active;
           if (subEl) {{
-            var netTxt = isFinite(netVal) ? ((netVal >= 0 ? '+' : '') + netVal.toFixed(2)) : '--';
-            subEl.textContent = (e.magic || magicFallback) + ' · ' + mode + ' · ' + netTxt;
+            subEl.innerHTML = '<span class="' + (isLive ? 'r-ok' : 'r-dry') + '">' + (e.magic || magicFallback) + ' · ' + (isLive ? 'LIVE' : 'IDLE') + '</span>';
           }}
           if (cardEl && e.source) {{
             cardEl.onclick = function (ev) {{
@@ -4527,70 +4522,100 @@ def render_command_deck_page() -> str:
         var tMs = state.time || 0;
         var rot = tMs * 0.00075;
 
-        // 1. Additive Cyan/Violet Glow Core
+        // 1. Tighter Bright Inner Core Glow (White -> Cyan -> Violet Additive Radial Gradient)
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        var aura = ctx.createRadialGradient(cx, cy, rad * 0.06, cx, cy, rad * 1.18);
-        aura.addColorStop(0, 'rgba(34, 211, 238, 0.34)');
-        aura.addColorStop(0.45, 'rgba(168, 85, 247, 0.20)');
+        var aura = ctx.createRadialGradient(cx, cy, rad * 0.04, cx, cy, rad * 1.18);
+        aura.addColorStop(0, 'rgba(240, 249, 255, 0.36)');
+        aura.addColorStop(0.24, 'rgba(34, 211, 238, 0.38)');
+        aura.addColorStop(0.56, 'rgba(168, 85, 247, 0.22)');
         aura.addColorStop(1, 'rgba(6, 9, 17, 0)');
         ctx.fillStyle = aura;
         ctx.beginPath();
         ctx.arc(cx, cy, rad * 1.18, 0, Math.PI * 2);
         ctx.fill();
+        var innerCore = ctx.createRadialGradient(cx, cy, 1, cx, cy, rad * 0.42);
+        innerCore.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+        innerCore.addColorStop(0.45, 'rgba(34, 211, 238, 0.32)');
+        innerCore.addColorStop(0.82, 'rgba(168, 85, 247, 0.14)');
+        innerCore.addColorStop(1, 'rgba(6, 9, 17, 0)');
+        ctx.fillStyle = innerCore;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad * 0.42, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
 
-        // 2. Curved Cyan + Violet Bezier trails from left/right rail edges to globe rim
+        // 2. Stronger Glowing Cyan + Violet Bezier Filaments directly into Sphere Rim
         var corners = [
-          [0, h * 0.22, -0.82, -0.46],
-          [0, h * 0.78, -0.82, 0.46],
-          [w, h * 0.22, 0.82, -0.46],
-          [w, h * 0.78, 0.82, 0.46]
+          [0, h * 0.22, -0.92, -0.38],
+          [0, h * 0.78, -0.92, 0.38],
+          [w, h * 0.22, 0.92, -0.38],
+          [w, h * 0.78, 0.92, 0.38]
         ];
         corners.forEach(function (c, i) {{
           var sx = c[0], sy = c[1], nx = c[2], ny = c[3];
           var ex = cx + nx * rad, ey = cy + ny * rad;
-          var cp1x = sx + (ex - sx) * 0.48, cp2x = sx + (ex - sx) * 0.62;
+          var cp1x = sx + (ex - sx) * 0.46, cp2x = sx + (ex - sx) * 0.64;
+          var trailCol = i < 2 ? '#22d3ee' : '#c084fc';
+          ctx.save();
           ctx.beginPath();
           ctx.moveTo(sx, sy);
           ctx.bezierCurveTo(cp1x, sy, cp2x, ey, ex, ey);
-          ctx.strokeStyle = i < 2 ? 'rgba(34,211,238,0.46)' : 'rgba(168,85,247,0.46)';
-          ctx.lineWidth = 1.35;
+          ctx.strokeStyle = i < 2 ? 'rgba(34,211,238,0.68)' : 'rgba(168,85,247,0.68)';
+          ctx.shadowColor = trailCol;
+          ctx.shadowBlur = 7;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
 
+          // Rim anchor glow dot
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = trailCol;
+          ctx.fill();
+
           if (!reducedMotion) {{
-            var u = ((tMs * 0.00048 + i * 0.25) % 1);
+            var u = ((tMs * 0.00052 + i * 0.25) % 1);
             var inv = 1 - u;
             var bx = inv*inv*inv*sx + 3*inv*inv*u*cp1x + 3*inv*u*u*cp2x + u*u*u*ex;
             var by = inv*inv*inv*sy + 3*inv*inv*u*sy + 3*inv*u*u*ey + u*u*u*ey;
-            var pCol = i < 2 ? '#22d3ee' : '#c084fc';
-            ctx.save();
             ctx.beginPath();
-            ctx.arc(bx, by, 2.4, 0, Math.PI * 2);
-            ctx.fillStyle = pCol;
-            ctx.shadowColor = pCol;
-            ctx.shadowBlur = 9;
+            ctx.arc(bx, by, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = trailCol;
+            ctx.shadowBlur = 12;
             ctx.fill();
-            ctx.restore();
           }}
+          ctx.restore();
         }});
 
-        // 3. Outer Orbital Ring + Latitude & Longitude 3D Wireframe Sphere
+        // 3. Crisp Outer Dashed/Solid Orbital Ring + Subtle Perimeter Tick Marks
         ctx.save();
         ctx.setLineDash([4, 5]);
         ctx.beginPath();
-        ctx.ellipse(cx, cy, rad * 1.08, rad * 0.36, -0.28 + Math.sin(rot * 0.6) * 0.08, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.42)';
-        ctx.lineWidth = 1.25;
+        ctx.ellipse(cx, cy, rad * 1.10, rad * 0.36, -0.26 + Math.sin(rot * 0.6) * 0.08, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.52)';
+        ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.restore();
 
-        // Outer silhouette ring
+        // Crisp solid outer ring + 24 subtle radial tick marks
         ctx.beginPath();
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.36)';
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.50)';
+        ctx.lineWidth = 1.25;
         ctx.stroke();
+        ctx.save();
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.45)';
+        ctx.lineWidth = 1;
+        for (var tk = 0; tk < 24; tk++) {{
+          var ta = (tk / 24) * Math.PI * 2 + rot * 0.25;
+          var tLen = (tk % 6 === 0) ? 6 : 3;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ta) * (rad + 1), cy + Math.sin(ta) * (rad + 1));
+          ctx.lineTo(cx + Math.cos(ta) * (rad + 1 + tLen), cy + Math.sin(ta) * (rad + 1 + tLen));
+          ctx.stroke();
+        }}
+        ctx.restore();
 
         // Latitude arcs
         ctx.lineWidth = 0.9;
