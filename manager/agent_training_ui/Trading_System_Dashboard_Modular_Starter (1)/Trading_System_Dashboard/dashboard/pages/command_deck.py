@@ -4254,21 +4254,18 @@ def render_command_deck_page() -> str:
     }}
 
     // =========================================================================
-    // 3D HOLOGRAPHIC QUANTUM LIQUIDITY REACTOR (TRUE 3D SPHERICAL WIREFRAME)
-    // Rotated latitude/longitude wireframe with depth dimming, soft radial
-    // cyan/amber/emerald glow core, ~180 drifting 3D particles, and smooth
-    // cubic Bezier energy filaments connecting left/right rails to sphere rim.
+    // Full-bleed 3D Reactor Canvas (Bezier filaments + wireframe sphere)
     // =========================================================================
     (function initLiquidityReactor() {{
       var canvas = document.getElementById('reactor-canvas') || document.getElementById('reactorCanvas');
       if (!canvas) return;
-      var ctx = canvas.getContext('2d');
       var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var rState = {{
         activeCount: 4,
         regime: 'CHOP',
         regimeLabel: 'XAU CHOP · BTC CHOP',
-        engines: {{ AMD_SMC: true, SR_SHIFT: true, EMA_PULL12: true, TG_SIGNAL: true }}
+        engines: {{ AMD_SMC: true, SR_SHIFT: true, EMA_PULL12: true, TG_SIGNAL: true }},
+        time: 0
       }};
 
       window.__updateReactorState = function (activeCount, engList) {{
@@ -4296,7 +4293,6 @@ def render_command_deck_page() -> str:
             var tagEl = document.getElementById('reactorRegimeTag');
             if (tagEl) {{
               tagEl.textContent = rState.regimeLabel;
-              tagEl.className = 'reactor-regime-tag' + (primary === 'TREND' ? ' is-trend' : (primary === 'NEWS/SPIKE' ? ' is-spike' : ''));
             }}
           }})
           .catch(function () {{}});
@@ -4304,270 +4300,114 @@ def render_command_deck_page() -> str:
       pollReactorRegime();
       setInterval(pollReactorRegime, 30000);
 
-      // ~180 3D drifting particle points distributed in a spherical shell
-      var PARTICLE_COUNT = 180;
+      // Subtle ambient drifting particles (~140 points)
       var particles = [];
-      for (var i = 0; i < PARTICLE_COUNT; i++) {{
-        var u = Math.random();
-        var v = Math.random();
-        var theta = u * Math.PI * 2;
-        var phi = Math.acos(2 * v - 1);
-        var rad = 0.65 + Math.random() * 0.72;
-        var huePick = i % 3; // 0: cyan, 1: emerald, 2: amber
+      for (var pi = 0; pi < 140; pi++) {{
         particles.push({{
-          theta: theta,
-          phi: phi,
-          rad: rad,
-          dTheta: (0.002 + Math.random() * 0.006) * (i % 2 === 0 ? 1 : -1),
-          dPhi: (Math.random() - 0.5) * 0.003,
-          r: 0.7 + Math.random() * 1.45,
-          phase: Math.random() * Math.PI * 2,
-          hue: huePick
+          a: Math.random() * Math.PI * 2,
+          d: 0.25 + Math.random() * 0.92,
+          s: 0.55 + Math.random() * 1.15,
+          spd: (0.00025 + Math.random() * 0.00065) * (pi % 2 === 0 ? 1 : -1),
+          hue: pi % 3
         }});
       }}
 
-      function project3D(x, y, z, cx, cy, fov) {{
-        var scale = fov / (fov + z);
-        return {{ x: cx + x * scale, y: cy + y * scale, scale: scale, z: z }};
-      }}
-
-      function rotPoint(x, y, z, rx, ry, rz) {{
-        var cy1 = Math.cos(ry), sy1 = Math.sin(ry);
-        var x1 = x * cy1 + z * sy1, z1 = -x * sy1 + z * cy1;
-        var cx1 = Math.cos(rx), sx1 = Math.sin(rx);
-        var y2 = y * cx1 - z1 * sx1, z2 = y * sx1 + z1 * cx1;
-        var cz1 = Math.cos(rz), sz1 = Math.sin(rz);
-        return {{ x: x1 * cz1 - y2 * sz1, y: x1 * sz1 + y2 * cz1, z: z2 }};
-      }}
-
-      function draw3DCurve(pts, cx, cy, sphereR, fov, rgbBase, lineW, dashed) {{
-        ctx.save();
-        if (dashed) ctx.setLineDash([3, 5]);
-        ctx.lineWidth = lineW;
-        for (var s = 0; s < pts.length - 1; s++) {{
-          var p0 = pts[s], p1 = pts[s + 1];
-          var pr0 = project3D(p0.x, p0.y, p0.z, cx, cy, fov);
-          var pr1 = project3D(p1.x, p1.y, p1.z, cx, cy, fov);
-          var zAvg = (p0.z + p1.z) * 0.5;
-          // Depth dimming: back faces (z > 0) dim softly, front faces (z < 0) stay crisp
-          var depthNorm = 0.5 - (zAvg / (sphereR * 2.1));
-          var alpha = Math.max(0.08, Math.min(0.84, 0.10 + depthNorm * 0.72));
-          ctx.strokeStyle = 'rgba(' + rgbBase + ',' + alpha.toFixed(2) + ')';
-          ctx.beginPath();
-          ctx.moveTo(pr0.x, pr0.y);
-          ctx.lineTo(pr1.x, pr1.y);
-          ctx.stroke();
+      function renderQuantumCore(targetCanvas, state) {{
+        state = state || {{}};
+        var ctx = targetCanvas.getContext('2d');
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = targetCanvas.clientWidth;
+        var h = targetCanvas.clientHeight;
+        if (!w || !h || w < 10 || h < 10) return;
+        if (targetCanvas.width !== Math.floor(w * dpr) || targetCanvas.height !== Math.floor(h * dpr)) {{
+          targetCanvas.width = Math.floor(w * dpr);
+          targetCanvas.height = Math.floor(h * dpr);
         }}
-        ctx.restore();
-      }}
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
 
-      function drawSphericalWireframe(cx, cy, sphereR, rx, ry, rz, fov, isLight) {{
-        var cyanRgb = isLight ? '2,132,199' : '56,189,248';
-        var emRgb = isLight ? '5,150,105' : '16,185,129';
-        var ambRgb = isLight ? '217,119,6' : '251,191,36';
+        var cx = w / 2;
+        var cy = h / 2;
+        var radius = Math.min(w * 0.44, h * 0.46); // ~90% height fill
+        var t = (state.time || 0) * 0.0008;
 
-        // Latitude rings (-60°, -30°, 0°, +30°, +60°)
-        var lats = [-1.05, -0.52, 0.0, 0.52, 1.05];
-        var segs = 48;
-        for (var li = 0; li < lats.length; li++) {{
-          var lat = lats[li];
-          var y0 = Math.sin(lat) * sphereR;
-          var rLat = Math.cos(lat) * sphereR;
-          var pts = [];
-          for (var s = 0; s <= segs; s++) {{
-            var a = (s / segs) * Math.PI * 2;
-            pts.push(rotPoint(Math.cos(a) * rLat, y0, Math.sin(a) * rLat, rx, ry, rz));
-          }}
-          var isEq = (li === 2);
-          draw3DCurve(pts, cx, cy, sphereR, fov, isEq ? cyanRgb : (li % 2 === 0 ? ambRgb : emRgb), isEq ? 1.35 : 0.85, !isEq && (li === 0 || li === 4));
-        }}
+        // 1. Soft radial aura
+        var aura = ctx.createRadialGradient(cx, cy, radius * 0.08, cx, cy, radius * 1.22);
+        aura.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
+        aura.addColorStop(0.45, 'rgba(24, 210, 182, 0.14)');
+        aura.addColorStop(1, 'rgba(7, 11, 16, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.22, 0, Math.PI * 2);
+        ctx.fill();
 
-        // Longitude meridians (6 full great-circle arcs)
-        var lonCount = 6;
-        for (var mi = 0; mi < lonCount; mi++) {{
-          var lon = (mi / lonCount) * Math.PI;
-          var mPts = [];
-          for (var k = 0; k <= segs; k++) {{
-            var b = (k / segs) * Math.PI * 2;
-            var px = Math.cos(b) * Math.cos(lon) * sphereR;
-            var py = Math.sin(b) * sphereR;
-            var pz = Math.cos(b) * Math.sin(lon) * sphereR;
-            mPts.push(rotPoint(px, py, pz, rx, ry, rz));
-          }}
-          draw3DCurve(mPts, cx, cy, sphereR, fov, (mi % 2 === 0) ? cyanRgb : ambRgb, 0.8, false);
-        }}
+        // 2. Left/Right Bezier filaments anchored to sphere rim
+        var anchors = [-0.62, -0.22, 0.22, 0.62];
+        var sides = [-1, 1];
+        for (var si = 0; si < sides.length; si++) {{
+          var side = sides[si];
+          for (var ai = 0; ai < anchors.length; ai++) {{
+            var yRatio = anchors[ai];
+            var startX = side < 0 ? 0 : w;
+            var startY = cy + yRatio * (h * 0.42);
+            var endX = cx + side * radius * 0.94;
+            var endY = cy + yRatio * radius * 0.68;
+            var cp1X = startX + (endX - startX) * 0.45;
+            var cp2X = cx + side * radius * 1.25;
 
-        // Outer tilted orbital ring
-        var orbPts = [];
-        var orbR = sphereR * 1.14;
-        for (var o = 0; o <= segs; o++) {{
-          var oa = (o / segs) * Math.PI * 2;
-          orbPts.push(rotPoint(Math.cos(oa) * orbR, Math.sin(oa) * orbR, 0, rx * 0.7 + 1.08, ry * 1.25, -rz * 0.6));
-        }}
-        draw3DCurve(orbPts, cx, cy, orbR, fov, emRgb, 1.15, true);
-      }}
-
-      function drawBezierFilaments(W, H, cx, cy, sphereR, tNow, isLight) {{
-        var filaments = [
-          {{ sx: 0, sy: H * 0.28, ex: cx - sphereR * 0.96, ey: cy - sphereR * 0.24, c: isLight ? '2,132,199' : '56,189,248', side: -1 }},
-          {{ sx: 0, sy: H * 0.72, ex: cx - sphereR * 0.96, ey: cy + sphereR * 0.24, c: isLight ? '5,150,105' : '16,185,129', side: -1 }},
-          {{ sx: W, sy: H * 0.28, ex: cx + sphereR * 0.96, ey: cy - sphereR * 0.24, c: isLight ? '217,119,6' : '251,191,36', side: 1 }},
-          {{ sx: W, sy: H * 0.72, ex: cx + sphereR * 0.96, ey: cy + sphereR * 0.24, c: isLight ? '2,132,199' : '56,189,248', side: 1 }}
-        ];
-        filaments.forEach(function (f, idx) {{
-          var cp1x = f.sx + (f.ex - f.sx) * 0.48;
-          var cp1y = f.sy;
-          var cp2x = f.sx + (f.ex - f.sx) * 0.56;
-          var cp2y = f.ey;
-          var grad = ctx.createLinearGradient(f.sx, f.sy, f.ex, f.ey);
-          grad.addColorStop(0, 'rgba(' + f.c + ', 0.14)');
-          grad.addColorStop(0.65, 'rgba(' + f.c + ', 0.52)');
-          grad.addColorStop(1, 'rgba(' + f.c + ', 0.85)');
-          ctx.save();
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(f.sx, f.sy);
-          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, f.ex, f.ey);
-          ctx.stroke();
-
-          // Rim anchor dot
-          ctx.beginPath();
-          ctx.arc(f.ex, f.ey, 2.4, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(' + f.c + ', 0.9)';
-          ctx.fill();
-
-          // Traveling energy pulse along Bezier
-          if (!reducedMotion) {{
-            var u = ((tNow * 0.42 + idx * 0.27) % 1);
-            var inv = 1 - u;
-            var bx = inv*inv*inv*f.sx + 3*inv*inv*u*cp1x + 3*inv*u*u*cp2x + u*u*u*f.ex;
-            var by = inv*inv*inv*f.sy + 3*inv*inv*u*cp1y + 3*inv*u*u*cp2y + u*u*u*f.ey;
             ctx.beginPath();
-            ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(' + f.c + ', 0.95)';
-            ctx.shadowColor = 'rgba(' + f.c + ', 0.85)';
-            ctx.shadowBlur = 8;
-            ctx.fill();
-            ctx.shadowBlur = 0;
-          }}
-          ctx.restore();
-        }});
-      }}
-
-      var t = 0;
-      function drawReactor() {{
-        var rect = canvas.getBoundingClientRect();
-        if (rect.width > 10 && rect.height > 10) {{
-          var dpr = Math.min(window.devicePixelRatio || 1, 2);
-          var cw = Math.floor(rect.width * dpr);
-          var ch = Math.floor(rect.height * dpr);
-          if (canvas.width !== cw || canvas.height !== ch) {{
-            canvas.width = cw;
-            canvas.height = ch;
-          }}
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          var W = rect.width, H = rect.height;
-          var cx = W * 0.5, cy = H * 0.5;
-          var sphereR = Math.max(46, Math.min(W * 0.36, H * 0.41));
-          var fov = Math.max(260, sphereR * 3.6);
-          var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-
-          var speedMul = (rState.regime === 'NEWS/SPIKE' ? 1.55 : (rState.regime === 'TREND' ? 1.25 : 0.85))
-            * (0.65 + (rState.activeCount / 4) * 0.42);
-          if (!reducedMotion) {{
-            t += 0.011 * speedMul;
-          }}
-
-          ctx.clearRect(0, 0, W, H);
-
-          // 1. Soft Radial Cyan / Emerald / Amber Glow Core
-          var glowPulse = reducedMotion ? 1.0 : (0.92 + Math.sin(t * 2.2) * 0.08);
-          var coreGlow = ctx.createRadialGradient(cx, cy, sphereR * 0.08, cx, cy, sphereR * 1.25 * glowPulse);
-          if (rState.regime === 'NEWS/SPIKE') {{
-            coreGlow.addColorStop(0, isLight ? 'rgba(239, 68, 68, 0.24)' : 'rgba(245, 158, 11, 0.34)');
-            coreGlow.addColorStop(0.42, 'rgba(239, 68, 68, 0.16)');
-            coreGlow.addColorStop(0.75, 'rgba(56, 189, 248, 0.08)');
-            coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          }} else {{
-            coreGlow.addColorStop(0, isLight ? 'rgba(2, 132, 199, 0.20)' : 'rgba(56, 189, 248, 0.30)');
-            coreGlow.addColorStop(0.38, isLight ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.18)');
-            coreGlow.addColorStop(0.72, isLight ? 'rgba(217, 119, 6, 0.08)' : 'rgba(255, 140, 0, 0.12)');
-            coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          }}
-          ctx.fillStyle = coreGlow;
-          ctx.beginPath();
-          ctx.arc(cx, cy, sphereR * 1.25 * glowPulse, 0, Math.PI * 2);
-          ctx.fill();
-
-          // 2. Smooth Cubic Bezier Energy Filaments from Left/Right Edges to Sphere Rim
-          drawBezierFilaments(W, H, cx, cy, sphereR, t, isLight);
-
-          // 3. Back-half Drifting 3D Particles
-          var rx = 0.42 + Math.sin(t * 0.35) * 0.18;
-          var ry = t * 0.52;
-          var rz = 0.18 + Math.cos(t * 0.28) * 0.10;
-          var frontParticles = [];
-          for (var i = 0; i < particles.length; i++) {{
-            var p = particles[i];
-            if (!reducedMotion) {{
-              p.theta += p.dTheta * speedMul;
-              p.phi += p.dPhi * speedMul;
-              if (p.phi < 0.12 || p.phi > Math.PI - 0.12) p.dPhi *= -1;
-            }}
-            var prRad = sphereR * p.rad;
-            var sx = prRad * Math.sin(p.phi) * Math.cos(p.theta);
-            var sy = prRad * Math.cos(p.phi);
-            var sz = prRad * Math.sin(p.phi) * Math.sin(p.theta);
-            var rp = rotPoint(sx, sy, sz, rx * 0.5, ry * 0.7, rz * 0.4);
-            var pr = project3D(rp.x, rp.y, rp.z, cx, cy, fov);
-            var colRgb = p.hue === 0 ? (isLight ? '2,132,199' : '56,189,248')
-              : (p.hue === 1 ? (isLight ? '5,150,105' : '16,185,129') : (isLight ? '217,119,6' : '251,191,36'));
-            if (rp.z >= 0) {{
-              var bAlpha = Math.max(0.10, 0.38 - (rp.z / (sphereR * 2.2)) * 0.26);
-              ctx.beginPath();
-              ctx.arc(pr.x, pr.y, Math.max(0.6, p.r * pr.scale), 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(' + colRgb + ',' + bAlpha.toFixed(2) + ')';
-              ctx.fill();
-            }} else {{
-              frontParticles.push({{ pr: pr, r: p.r, z: rp.z, colRgb: colRgb }});
-            }}
-          }}
-
-          // 4. True 3D Multi-Ring Spherical Wireframe (Latitude + Longitude + Orbital Ring)
-          drawSphericalWireframe(cx, cy, sphereR, rx, ry, rz, fov, isLight);
-
-          // 5. Subtle Inner Core Orb Behind HUD Badge
-          var innerR = sphereR * 0.44 * (reducedMotion ? 1.0 : (0.97 + Math.sin(t * 2.6) * 0.03));
-          var innerGrad = ctx.createRadialGradient(cx, cy, innerR * 0.1, cx, cy, innerR);
-          innerGrad.addColorStop(0, isLight ? 'rgba(248, 250, 252, 0.85)' : 'rgba(11, 17, 30, 0.82)');
-          innerGrad.addColorStop(0.75, isLight ? 'rgba(224, 242, 254, 0.55)' : 'rgba(18, 27, 45, 0.62)');
-          innerGrad.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
-          ctx.beginPath();
-          ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-          ctx.fillStyle = innerGrad;
-          ctx.fill();
-          ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(56, 189, 248, 0.32)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
-          // 6. Front-half Drifting 3D Particles
-          for (var j = 0; j < frontParticles.length; j++) {{
-            var fp = frontParticles[j];
-            var fAlpha = Math.min(0.92, 0.48 + (-fp.z / (sphereR * 1.8)) * 0.44);
-            ctx.beginPath();
-            ctx.arc(fp.pr.x, fp.pr.y, Math.max(0.8, fp.r * fp.pr.scale), 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(' + fp.colRgb + ',' + fAlpha.toFixed(2) + ')';
-            ctx.fill();
+            ctx.moveTo(startX, startY);
+            ctx.bezierCurveTo(cp1X, startY, cp2X, endY, endX, endY);
+            ctx.strokeStyle = side < 0 ? 'rgba(24, 210, 182, 0.34)' : 'rgba(245, 158, 11, 0.30)';
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
           }}
         }}
+
+        // 3. 3D-projected latitude & longitude wireframe
+        ctx.lineWidth = 0.9;
+        for (var i = -2; i <= 2; i++) {{
+          var lat = (i / 3) * (Math.PI / 2);
+          var rLat = Math.cos(lat) * radius;
+          var yOff = Math.sin(lat) * radius * 0.88;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + yOff, rLat, rLat * 0.32, t * 0.25, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+          ctx.stroke();
+        }}
+        for (var m = 0; m < 6; m++) {{
+          var angle = t + (m * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, Math.abs(Math.cos(angle)) * radius + 4, radius, 0.22, 0, Math.PI * 2);
+          ctx.strokeStyle = m % 2 === 0 ? 'rgba(24, 210, 182, 0.25)' : 'rgba(245, 158, 11, 0.20)';
+          ctx.stroke();
+        }}
+
+        // 4. Drifting micro-particles
+        for (var k = 0; k < particles.length; k++) {{
+          var p = particles[k];
+          var pa = p.a + (reducedMotion ? 0 : (state.time || 0) * p.spd);
+          var px = cx + Math.cos(pa) * radius * p.d;
+          var py = cy + Math.sin(pa * 1.15) * radius * p.d * 0.88;
+          ctx.beginPath();
+          ctx.arc(px, py, p.s, 0, Math.PI * 2);
+          ctx.fillStyle = p.hue === 0 ? 'rgba(24, 210, 182, 0.48)'
+            : (p.hue === 1 ? 'rgba(245, 158, 11, 0.42)' : 'rgba(125, 211, 252, 0.38)');
+          ctx.fill();
+        }}
+      }}
+      window.renderQuantumCore = renderQuantumCore;
+
+      function loopReactor(now) {{
+        rState.time = now || 0;
+        renderQuantumCore(canvas, rState);
         if (!reducedMotion) {{
-          requestAnimationFrame(drawReactor);
+          requestAnimationFrame(loopReactor);
         }}
       }}
-      requestAnimationFrame(drawReactor);
+      requestAnimationFrame(loopReactor);
       if (reducedMotion) {{
-        window.addEventListener('resize', drawReactor);
+        window.addEventListener('resize', function () {{ renderQuantumCore(canvas, rState); }});
       }}
     }})();
 
