@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Noufal Trading Bot v2.0 — Spatial Cockpit Preview</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --glass: rgba(16, 21, 30, 0.72);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef2f7;
+      --muted: #0c49ac;
+      --orange: #4c476c;
+      --green: #22d38a;
+      --blue: #4da3ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(77, 163, 255, 0.09), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(255, 138, 61, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 26px;
+      gap: 16px;
+      overflow-x: hidden;
+    }
+    .pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      font-size: 13px;
+      letter-spacing: 0.2px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--orange); display: inline-block; margin-right: 6px;
+    }
+    .sep { color: var(--muted); }
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: #ff6b6b; font-weight: 600; }
+
+    .stage {
+      width: min(1240px, 100%);
+      height: min(62vh, 560px);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(20, 27, 39, 0.65), rgba(9, 12, 18, 0.85));
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .hud-tag {
+      position: absolute;
+      top: 16px; left: 20px;
+      display: flex; gap: 10px; align-items: center;
+      font-size: 12px; color: var(--muted);
+      pointer-events: none;
+    }
+    .badge {
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .dock {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+    }
+    .dial {
+      width: 170px; height: 170px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.08), rgba(12,16,24,0.92));
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 14px; gap: 4px;
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,0.02);
+    }
+    .dial small { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .dial strong { font-size: 22px; }
+    .dial span { font-size: 11px; color: var(--muted); }
+
+    details {
+      width: min(1240px, 100%);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+    summary { cursor: pointer; color: var(--muted); }
+    .levels-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .lvl { padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.03); }
+  </style>
+</head>
+<body>
+  <div class="pill-bar">
+    <span><i class="dot"></i>ENGINE <strong>270005</strong> · XAUUSDm [H1] (DRY_RUN)</span>
+    <span class="sep">|</span>
+    <span>Daily Profit: <strong class="pos">$0.00</strong></span>
+    <span>Daily SL: <strong>$0.00</strong></span>
+    <span>Weekly P&amp;L: <strong>$0.00</strong></span>
+    <span class="sep">|</span>
+    <span>ACCOUNT B <strong>473214462</strong>: <span class="neg">-$7.58</span></span>
+    <span class="sep">|</span>
+    <span class="pos">Watchdog ARMED · DEMO_ONLY</span>
+  </div>
+
+  <div class="stage">
+    <div class="hud-tag">
+      <span class="badge">XAUUSDm · H1</span>
+      <span>EMA 12 (Orange) · EMA 200 (Blue) · Liquidity Rivers (Preview Mock Data)</span>
+    </div>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div class="dock">
+    <div class="dial">
+      <small>Risk &amp; Account</small>
+      <strong class="neg">-$7.58</strong>
+      <span>Equity $207.03</span>
+      <span class="pos">60m Cooldown ACTIVE</span>
+    </div>
+    <div class="dial" style="border-color: rgba(255,138,61,0.45);">
+      <small>Promoted Dry-Run</small>
+      <strong style="color:var(--orange)">270005</strong>
+      <span>XAUUSDm [H1]</span>
+      <span>WAIT / IDLE</span>
+    </div>
+    <div class="dial">
+      <small>Active Engines</small>
+      <strong class="pos">6/6 LIVE</strong>
+      <span>270001–270004</span>
+      <span>USTECm SHADOW_ONLY</span>
+    </div>
+  </div>
+
+  <details>
+    <summary>Major Market Levels (Moved off front ticker — click to expand)</summary>
+    <div class="levels-grid">
+      <div class="lvl"><strong>XAUUSDm</strong><br/>Asia Hi 3579.58 · Lo 3508.94</div>
+      <div class="lvl"><strong>BTCUSDm</strong><br/>CHOP Range · 60m Guard ON</div>
+      <div class="lvl"><strong>USTECm</strong><br/>Shadow Only · Min 0.05L</div>
+      <div class="lvl"><strong>DXY / US10Y</strong><br/>Secondary Reference</div>
+    </div>
+  </details>
+
+  <script>
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(rect.width, rect.height);
+    }
+
+    function draw(w, h) {
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle liquidity rivers
+      const drawRiver = (offset, amp, color) => {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 16) {
+          const y = h * offset + Math.sin(x * 0.008 + offset * 10) * amp;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      };
+      drawRiver(0.58, 36, "rgba(77, 163, 255, 0.12)");
+      drawRiver(0.46, 28, "rgba(255, 138, 61, 0.11)");
+
+      // Demo candles (visual preview only)
+      const count = 54;
+      const padX = 48;
+      const step = (w - padX * 2) / count;
+      let price = h * 0.62;
+      const ema12 = [], ema200 = [];
+
+      for (let i = 0; i < count; i++) {
+        const wave = Math.sin(i * 0.22) * 18 + Math.cos(i * 0.09) * 10;
+        const open = price;
+        const close = Math.max(h * 0.18, Math.min(h * 0.84, open + wave * 0.45 + (i % 3 === 0 ? -12 : 9)));
+        const high = Math.min(open, close) - (6 + (i % 5) * 3);
+        const low = Math.max(open, close) + (6 + (i % 4) * 4);
+        const x = padX + i * step;
+        const bull = close < open;
+
+        ctx.strokeStyle = bull ? "#22d38a" : "#ff8a3d";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, high);
+        ctx.lineTo(x, low);
+        ctx.stroke();
+
+        ctx.fillStyle = bull ? "#22d38a" : "#ff8a3d";
+        ctx.fillRect(x - 4, Math.min(open, close), 8, Math.max(3, Math.abs(close - open)));
+
+        const prev12 = ema12.length ? ema12[ema12.length - 1] : close;
+        const prev200 = ema200.length ? ema200[ema200.length - 1] : h * 0.6;
+        ema12.push(prev12 * 0.78 + close * 0.22);
+        ema200.push(prev200 * 0.94 + close * 0.06);
+
+        price = close;
+      }
+
+      const drawLine = (arr, color, width) => {
+        ctx.beginPath();
+        arr.forEach((y, i) => {
+          const x = padX + i * step;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      };
+
+      drawLine(ema200, "rgba(77, 163, 255, 0.85)", 2);
+      drawLine(ema12, "rgba(255, 138, 61, 0.95)", 2.2);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+  </script>
+</body>
+</html>
