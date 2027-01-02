@@ -2302,8 +2302,136 @@ def render_command_deck_page() -> str:
     th, td {{ padding: 6px 8px; border-bottom: 1px solid rgba(255, 140, 66, 0.14); text-align: left; white-space: nowrap; }}
     th {{ color: var(--amber); font-weight: 600; font-size: 11px; }}
     ::-webkit-scrollbar {{ width: 6px; height: 6px; }}
-    ::-webkit-scrollbar-thumb {{ background: rgba(255, 107, 26, 0.35); border-radius: 6px; }}
+    ::-webkit-scrollbar-thumb {{ background: rgba(34, 211, 238, 0.35); border-radius: 6px; }}
   </style>
+  <!-- === NOUFAL_UI_LOCK_V4_FINAL_START === -->
+  <style id="noufal-ui-lock-v4-final">
+    /* 1. Global anti-clipping inside 100dvh Command Deck */
+    .cd4-grid, .cd4-col, .cd4-card, .r-reactor-box, .r-rail, .r-node, .eng-card {{
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }}
+
+    /* 2. Left 4 Engine Cards: prevent DEMO_AL & WR clipping */
+    .eng-card-hdr, .cd4-col-left .eng-top {{
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      gap: 6px !important;
+    }}
+    .eng-badge, .demo-auto-pill, .cd4-col-left .eng-top .pill {{
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      font-size: 8.5px !important;
+      padding: 1px 5px !important;
+    }}
+    .eng-stat-row {{
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 6px !important;
+      font-size: 9.5px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+    }}
+    .eng-stat-row > span {{
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }}
+
+    /* 3. Quantum Reactor rails & full engine names */
+    .r-reactor-box {{
+      display: grid !important;
+      grid-template-columns: minmax(146px, 168px) minmax(0, 1fr) minmax(146px, 168px) !important;
+      gap: 8px !important;
+      align-items: center !important;
+    }}
+    .r-globe-cell {{
+      position: relative !important;
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }}
+    .r-node {{
+      width: 100% !important;
+      padding: 5px 7px !important;
+      overflow: hidden !important;
+    }}
+    .r-node-title, .r-node .top {{
+      font-size: 9.2px !important;
+      letter-spacing: 0.02em !important;
+      white-space: nowrap !important;
+      text-overflow: clip !important;
+      overflow: hidden !important;
+    }}
+    .r-node-sub, .r-node .sub {{
+      font-size: 8.5px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }}
+
+    /* 4. Center Quantum Core legibility over filaments */
+    .r-core-badge {{
+      background: rgba(6, 9, 17, 0.74) !important;
+      border: 1px solid rgba(34, 211, 238, 0.35) !important;
+      border-radius: 999px !important;
+      padding: 5px 12px !important;
+      backdrop-filter: blur(4px) !important;
+      z-index: 3 !important;
+    }}
+
+    /* 5. Trajectory Mesh banner & Account A/B bar spacing */
+    .traj-empty-banner, .no-telemetry-badge {{
+      position: relative !important;
+      z-index: 2 !important;
+      display: inline-flex !important;
+      padding: 2px 8px !important;
+      font-size: 9.5px !important;
+      background: rgba(6, 9, 17, 0.78) !important;
+      border-radius: 4px !important;
+    }}
+    .acct-bar {{
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }}
+    .acct-bar .pill, .acct-bar .badge {{
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }}
+
+    /* 6. 7x3 Heatmap & Shadow Table right-edge breathing room */
+    .hm-tile, .cd4-heatmap-grid .q-hm-tile {{
+      min-width: 0 !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      padding: 3px 4px !important;
+    }}
+    .shadow-table-wrap, .shadow-lb-wrap {{
+      padding-right: 10px !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+    }}
+  </style>
+  <script id="noufal-ui-lock-v4-js">
+  (() => {{
+    const fixText = () => {{
+      document.querySelectorAll(".eng-badge, .demo-auto-pill, .eng-top .pill").forEach((el) => {{
+        if (el.textContent && el.textContent.trim() === "DEMO_AL") {{
+          el.textContent = "DEMO_AUTO";
+        }}
+      }});
+    }};
+    if (document.readyState === "loading") {{
+      document.addEventListener("DOMContentLoaded", fixText, {{ once: true }});
+    }} else {{
+      fixText();
+    }}
+  }})();
+  </script>
+  <!-- === NOUFAL_UI_LOCK_V4_FINAL_END === -->
 </head>
 <body>
   <div class="app-frame">
