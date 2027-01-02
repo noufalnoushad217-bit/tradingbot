@@ -1375,36 +1375,39 @@ def render_command_deck_page() -> str:
       display: flex; flex-direction: column; align-items: center; gap: 6px;
     }}
 
-    /* Main Right Side: Topbar + View Stage */
+    /* Main Right Side: Topbar (36px) + Ticker (26px) = 62px + View Stage */
     .deck-shell {{
       display: grid;
-      grid-template-rows: 48px minmax(0, 1fr);
-      height: 100vh; max-height: 100vh; width: 100%; min-width: 0; overflow: hidden;
+      grid-template-rows: 36px 26px minmax(0, 1fr);
+      height: 100dvh; max-height: 100dvh; width: 100%; min-width: 0; overflow: hidden;
     }}
     .topbar {{
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 0 10px; min-width: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      height: 36px; max-height: 36px; padding: 0 8px; min-width: 0; overflow: hidden;
       background: rgba(18, 14, 12, 0.92);
       border-bottom: 1px solid var(--line);
       backdrop-filter: blur(10px);
     }}
-    .brand {{ display: flex; align-items: center; gap: 7px; font-weight: 700; letter-spacing: 0.6px; font-size: 13px; flex-shrink: 0; white-space: nowrap; }}
-    .brand-dot {{ width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); flex-shrink: 0; }}
+    .brand {{ display: flex; align-items: center; gap: 6px; font-weight: 700; letter-spacing: 0.5px; font-size: 12px; flex-shrink: 0; white-space: nowrap; min-width: 0; }}
+    .brand-dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); flex-shrink: 0; }}
     .pill {{
-      font-size: 10.5px; padding: 3px 8px; border-radius: 999px;
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
       border: 1px solid var(--line); background: rgba(34, 26, 22, 0.82); color: var(--text);
       white-space: nowrap; flex-shrink: 0;
     }}
     .pill-orange {{ border-color: rgba(255, 107, 26, 0.6); color: var(--amber-soft); background: rgba(255, 107, 26, 0.12); }}
     .pill-green {{ border-color: rgba(34, 197, 94, 0.55); color: var(--green); background: rgba(34, 197, 94, 0.10); }}
     .pill-red {{ border-color: rgba(239, 68, 68, 0.72); color: #FCA5A5; background: rgba(239, 68, 68, 0.18); animation: corePulse 1.8s ease-in-out infinite; }}
-    .top-metrics {{ display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; overflow: hidden; flex: 1 1 auto; justify-content: center; }}
-    .top-actions {{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }}
+    .top-metrics {{ display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; min-width: 0; overflow: hidden; flex: 0 1 auto; justify-content: center; }}
+    @media (max-width: 1599px) {{
+      #topMetrics {{ display: none !important; }}
+    }}
+    .top-actions {{ display: flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap; min-width: 0; }}
     .btn {{
       background: rgba(32, 24, 20, 0.9); color: var(--text);
-      border: 1px solid var(--line); border-radius: 8px;
-      padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none;
-      white-space: nowrap; transition: all .15s ease;
+      border: 1px solid var(--line); border-radius: 7px;
+      padding: 3px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+      white-space: nowrap; flex-shrink: 0; transition: all .15s ease;
     }}
     .btn:hover {{ border-color: var(--amber); box-shadow: 0 0 14px rgba(255, 107, 26, 0.3); transform: translateY(-1px); }}
     .btn-orange {{
@@ -1413,11 +1416,20 @@ def render_command_deck_page() -> str:
     }}
     .btn-orange:hover {{ box-shadow: 0 0 18px rgba(255, 107, 26, 0.55); color: #0D0A09; }}
 
-    /* Tab Views (exact 100% zero-overflow container) */
-    .view-pane {{ display: none; height: 100%; width: 100%; min-height: 0; min-width: 0; overflow: hidden; padding: 10px; }}
-    .view-pane.active {{ display: flex; flex-direction: column; gap: 10px; }}
+    .q-ticker-strip {{
+      height: 26px !important; max-height: 26px !important; padding: 0 8px !important;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: nowrap; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 10.5px;
+    }}
+    .q-ticker-seg {{
+      display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }}
 
-    /* Command Deck v4.0 — Mockup-Matched Grid & Reactor CSS (UI ONLY) */
+    /* Tab Views (exact 100% zero-overflow container) */
+    .view-pane {{ display: none; height: 100%; width: 100%; min-height: 0; min-width: 0; overflow: hidden; padding: 6px; }}
+    .view-pane.active {{ display: flex; flex-direction: column; gap: 6px; }}
+
+    /* Command Deck v4.0 — Exact Demo-Mockup Measurements (UI ONLY) */
     :root {{
       --bg-obsidian: #070b10;
       --panel-bg: #0c1219;
@@ -1429,30 +1441,40 @@ def render_command_deck_page() -> str:
     .deck-grid,
     .cd4-grid {{
       display: grid;
-      grid-template-columns: minmax(250px, 22fr) minmax(480px, 52fr) minmax(290px, 26fr);
-      gap: 8px;
-      height: 100%;
+      grid-template-columns: calc(20.5% - 4px) calc(53.5% - 4px) calc(26% - 4px);
+      gap: 6px;
+      height: calc(100dvh - 74px);
+      max-height: calc(100dvh - 74px);
       width: 100%;
       min-height: 0;
       min-width: 0;
       background: var(--bg-obsidian);
       overflow: hidden;
     }}
-    .col {{ display: flex; flex-direction: column; gap: 7px; min-height: 0; min-width: 0; overflow: hidden; }}
+    .col {{ display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; overflow: hidden; }}
     .cd4-col-left {{
       display: grid;
-      grid-template-rows: 118px auto minmax(0, 1fr);
-      gap: 7px;
+      grid-template-rows: calc(21% - 5px) repeat(4, minmax(0, 1fr));
+      gap: 6px;
       height: 100%;
       min-height: 0;
       min-width: 0;
       overflow: hidden;
     }}
+    .cd4-col-left > .engine-stack {{
+      display: contents;
+    }}
+    .cd4-col-left .eng-card {{
+      padding: 6px 8px;
+      border-radius: 9px;
+      min-height: 0;
+      overflow: hidden;
+    }}
     .col-center,
     .cd4-col-center {{
       display: grid;
-      grid-template-rows: minmax(0, 52fr) minmax(0, 24fr) minmax(0, 24fr);
-      gap: 7px;
+      grid-template-rows: calc(48% - 4px) calc(26% - 4px) calc(26% - 4px);
+      gap: 6px;
       height: 100%;
       min-height: 0;
       min-width: 0;
@@ -1461,8 +1483,8 @@ def render_command_deck_page() -> str:
     }}
     .cd4-col-right {{
       display: grid;
-      grid-template-rows: minmax(0, 27fr) minmax(0, 53fr) minmax(0, 20fr);
-      gap: 7px;
+      grid-template-rows: calc(26% - 4px) calc(54% - 4px) calc(20% - 4px);
+      gap: 6px;
       height: 100%;
       min-height: 0;
       min-width: 0;
@@ -1480,7 +1502,7 @@ def render_command_deck_page() -> str:
     .cd4-reactor-shell {{
       position: relative;
       display: grid;
-      grid-template-columns: 118px minmax(0, 1fr) 118px;
+      grid-template-columns: minmax(92px, 112px) minmax(0, 1fr) minmax(92px, 112px);
       align-items: center;
       width: 100%;
       height: 100%;
@@ -1493,8 +1515,9 @@ def render_command_deck_page() -> str:
     .cd4-reactor-rail {{
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 8px;
+      gap: 6px;
+      padding: 6px;
+      max-width: 112px;
       z-index: 3;
     }}
     .cd4-engine-pill {{
@@ -1502,11 +1525,14 @@ def render_command_deck_page() -> str:
       border: 1px solid rgba(24, 210, 182, 0.35);
       border-left: 3px solid var(--glow-amber);
       border-radius: 4px;
-      padding: 5px 7px;
-      font-size: 10px;
+      padding: 4px 6px;
+      font-size: 9.5px;
       font-weight: 700;
       color: #e2e8f0;
-      line-height: 1.25;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       backdrop-filter: blur(4px);
     }}
     .cd4-core-tag {{
@@ -1518,10 +1544,10 @@ def render_command_deck_page() -> str:
       z-index: 3;
       padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(7, 11, 16, 0.56);
+      background: rgba(7, 11, 16, 0.48);
       border: 1px solid rgba(245, 158, 11, 0.45);
       color: #fde68a;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
       white-space: nowrap;
@@ -1537,10 +1563,19 @@ def render_command_deck_page() -> str:
       height: 100%;
     }}
     .cd4-heatmap-grid .q-hm-tile {{
-      padding: 3px 4px;
+      padding: 2px 3px;
       font-size: 8.5px;
       justify-content: space-between;
+      min-width: 0;
       overflow: hidden;
+    }}
+    .cd4-heatmap-grid .q-hm-tile span,
+    .cd4-heatmap-grid .q-hm-tile strong {{
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }}
     .cd4-heatmap-grid .q-hm-tile strong {{
       font-size: 9.5px;
@@ -1622,9 +1657,9 @@ def render_command_deck_page() -> str:
     .reactor-regime-tag.is-spike {{ border-color: rgba(239, 68, 68, 0.75); color: #FCA5A5; }}
     @keyframes corePulse {{ 0%,100% {{ transform: scale(1); }} 50% {{ transform: scale(1.045); }} }}
 
-    .market-strip {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }}
-    .mkt-tile {{ background: rgba(13, 10, 9, 0.8); border: 1px solid var(--line-soft); border-radius: 10px; padding: 8px 10px; font-size: 11px; }}
-    .mkt-tile strong {{ color: var(--amber); font-size: 12px; }}
+    .market-strip {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; width: 100%; min-width: 0; overflow: hidden; }}
+    .mkt-tile {{ background: rgba(13, 10, 9, 0.8); border: 1px solid var(--line-soft); border-radius: 7px; padding: 4px 7px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .mkt-tile strong {{ color: var(--amber); font-size: 10.5px; }}
 
     /* Right Column: Shadow Trading Engines Leaderboard Panel */
     .shadow-lb-card {{
@@ -1651,9 +1686,11 @@ def render_command_deck_page() -> str:
       min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
+      padding-right: 8px;
       border: 1px solid rgba(255,255,255,0.06);
       border-radius: 7px;
       background: rgba(6,10,18,0.65);
+      scroll-snap-type: y proximity;
     }}
     .shadow-lb-tbl {{
       width: 100%;
@@ -1676,15 +1713,21 @@ def render_command_deck_page() -> str:
       overflow: hidden;
       text-overflow: ellipsis;
     }}
+    .shadow-lb-tbl th:last-child,
+    .shadow-lb-tbl td:last-child {{
+      padding-right: 6px;
+    }}
     .shadow-lb-tbl td {{
-      padding: 4px 3px;
+      height: 24px;
+      line-height: 1.2;
+      padding: 3px 3px;
       border-bottom: 1px solid rgba(255,255,255,0.045);
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }}
-    .shadow-lb-tbl tr {{ cursor: pointer; }}
+    .shadow-lb-tbl tr {{ cursor: pointer; scroll-snap-align: start; }}
     .shadow-lb-tbl tr:hover td {{
       background: rgba(255,107,26,0.10);
     }}
@@ -2248,16 +2291,12 @@ def render_command_deck_page() -> str:
         <div class="deck-grid cd4-grid">
           <div class="col cd4-col-left">
             <div class="holo-panel q-hero-kpi" id="heroKpiCard" title="Live Account B &amp; Shadow Telemetry Pulse">
-              <div>
-                <div style="font-size:9.5px;font-weight:800;letter-spacing:0.6px;color:var(--muted);text-transform:uppercase;">QUANTUM AI SIGNAL PULSE</div>
+              <div style="min-width:0;overflow:hidden;">
+                <div style="font-size:9px;font-weight:800;letter-spacing:0.6px;color:var(--muted);text-transform:uppercase;white-space:nowrap;">QUANTUM AI SIGNAL PULSE</div>
                 <div class="q-hero-num" id="heroKpiValue">--</div>
-                <div style="font-size:10px;color:var(--muted);margin-top:2px;" id="heroKpiSub">4 Live + 1 Dry-Run · DEMO_ONLY</div>
+                <div style="font-size:9.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="heroKpiSub">4 Live · DEMO_AUTO · 270005 DRY_RUN</div>
               </div>
               <canvas class="q-hero-spark" id="heroSparkCanvas"></canvas>
-            </div>
-            <div class="sec-head" style="margin:0 4px;">
-              <span>4 Engine Units (Click for Full-Screen)</span>
-              <span style="color:var(--green);">DEMO_AUTO</span>
             </div>
             <div class="engine-stack" id="engineStack"></div>
           </div>
@@ -3428,27 +3467,43 @@ def render_command_deck_page() -> str:
         if (heroVal) heroVal.textContent = String(heroNodes);
         if (heroSub) heroSub.textContent = 'AI Signals & Shadow Nodes · 6/6 LIVE';
 
-        // Dense 21-tile (7x3) Quantitative Heatmap Matrix
+        // Dense 21-tile (7x3) Quantitative Heatmap Matrix with distinct row sources & short ellipsis labels
         var hmEl = document.getElementById('quantHeatmapGrid');
         if (hmEl) {{
           var hmTiles = [];
-          engArr.slice(0, 4).forEach(function (eng) {{
+          var shortEngName = function (nm) {{
+            var u = String(nm || '').toUpperCase();
+            if (u.indexOf('SR') !== -1) return 'SR';
+            if (u.indexOf('EMA') !== -1) return 'EMA';
+            if (u.indexOf('TG') !== -1) return 'TG';
+            if (u.indexOf('AMD') !== -1) return 'AMD';
+            return u.slice(0, 6);
+          }};
+          // Row 1 (7 tiles): Live Engines (SR, EMA, TG, AMD) + 270005 + Live Markets (XAU, BTC)
+          var engOrder = ['SR_SHIFT', 'EMA_PULL12', 'TG_SIGNAL', 'AMD_SMC'];
+          engOrder.forEach(function (key) {{
+            var eng = engArr.find(function (e) {{ return String(e.engine || e.name || '').toUpperCase().indexOf(key.split('_')[0]) !== -1; }}) || {{ engine: key, net_pnl: 0 }};
             var np = Number(eng.net_pnl != null ? eng.net_pnl : eng.realized_pnl_7d || 0);
             var cls = np > 0 ? 'pos' : (np < 0 ? 'neg' : 'neu');
-            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(String(eng.engine || eng.name).slice(0, 8)) + '</span><strong>' + esc(fmtPnl(np)) + '</strong></div>');
+            hmTiles.push('<div class="q-hm-tile ' + cls + '" title="' + esc(eng.engine || key) + '"><span style="color:var(--muted);">' + esc(shortEngName(eng.engine || key)) + '</span><strong>' + esc(fmtPnl(np)) + '</strong></div>');
           }});
-          hmTiles.push('<div class="q-hm-tile ' + (w27Pnl >= 0 ? 'pos' : 'neg') + '"><span style="color:var(--muted);">270005</span><strong>' + esc(fmtPnl(w27Pnl)) + '</strong></div>');
-          (STATE.markets || []).slice(0, 3).forEach(function (m) {{
+          hmTiles.push('<div class="q-hm-tile ' + (w27Pnl >= 0 ? 'pos' : 'neg') + '" title="270005 XAUUSDm H1 DRY_RUN"><span style="color:var(--muted);">270005</span><strong>' + esc(fmtPnl(w27Pnl)) + '</strong></div>');
+          var mkts = Array.isArray(STATE.markets) ? STATE.markets : [];
+          ['XAUUSDm', 'BTCUSDm'].forEach(function (sym) {{
+            var m = mkts.find(function (x) {{ return String(x.symbol || '') === sym; }}) || {{ symbol: sym, d1_change_pct: 0, bid: null }};
             var chg = Number(m.d1_change_pct || 0);
             var cls = chg > 0 ? 'pos' : (chg < 0 ? 'neg' : 'neu');
-            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(String(m.symbol || '--').replace('USDm','')) + '</span><strong>' + esc(m.bid != null ? Number(m.bid).toFixed(0) : '--') + '</strong></div>');
+            var lbl = sym.replace('USDm', '');
+            hmTiles.push('<div class="q-hm-tile ' + cls + '" title="' + esc(sym) + '"><span style="color:var(--muted);">' + esc(lbl) + '</span><strong>' + esc(m.bid != null ? Number(m.bid).toFixed(0) : '--') + '</strong></div>');
           }});
+          // Row 2 & Row 3 (14 tiles): Top 14 distinct Shadow / Backtest variants
           var shRows = (STATE.shadow_engines_leaderboard && Array.isArray(STATE.shadow_engines_leaderboard.rows)) ? STATE.shadow_engines_leaderboard.rows : [];
-          shRows.slice(0, 13).forEach(function (r, idx) {{
+          shRows.slice(0, 14).forEach(function (r, idx) {{
             var sp = Number(r.net_pnl_usd || 0);
             var cls = sp > 0 ? 'pos' : (sp < 0 ? 'neg' : 'neu');
-            var shortNm = String(r.name || ('SH#' + (idx + 1))).replace('XAUUSDm_', 'XAU ').replace('USTECm_', 'NAS ').slice(0, 7);
-            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(shortNm) + '</span><strong>' + esc(fmtPnl(sp)) + '</strong></div>');
+            var rawNm = String(r.name || ('SH#' + (idx + 1)));
+            var shortNm = rawNm.replace('XAUUSDm_', 'X·').replace('USTECm_', 'N·').replace('BTCUSDm_', 'B·').replace('SESSION_RANGE_BO', 'SRBO').replace('SMC_SWEEP_REV', 'SMC').slice(0, 7);
+            hmTiles.push('<div class="q-hm-tile ' + cls + '" title="' + esc(rawNm) + '"><span style="color:var(--muted);">' + esc(shortNm) + '</span><strong>' + esc(fmtPnl(sp)) + '</strong></div>');
           }});
           hmEl.innerHTML = hmTiles.slice(0, 21).join('');
         }}
@@ -4328,7 +4383,7 @@ def render_command_deck_page() -> str:
 
         var cx = w / 2;
         var cy = h / 2;
-        var radius = Math.min(w * 0.44, h * 0.46); // ~90% height fill
+        var radius = Math.min(w * 0.44, h * 0.44); // ~88% box height fill
         var t = (state.time || 0) * 0.0008;
 
         // 1. Soft radial aura
