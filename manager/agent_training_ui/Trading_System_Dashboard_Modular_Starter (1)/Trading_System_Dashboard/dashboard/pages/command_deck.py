@@ -1422,6 +1422,21 @@ def render_command_deck_page() -> str:
       height: 100%; width: 100%; min-height: 0; min-width: 0; overflow: hidden;
     }}
     .col {{ display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; overflow: hidden; }}
+    .col-center {{
+      display: grid;
+      grid-template-rows: minmax(210px, 1fr) minmax(130px, 0.54fr) minmax(168px, 0.72fr);
+      gap: 10px;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      align-items: stretch;
+      overflow: hidden;
+    }}
+    .col-center > .holo-panel {{
+      align-self: stretch;
+      height: 100%;
+      min-height: 0;
+    }}
     .holo-panel {{
       background: var(--panel);
       border: 1px solid var(--line);
@@ -1472,10 +1487,10 @@ def render_command_deck_page() -> str:
       box-shadow: 0 0 32px rgba(255, 107, 26, 0.30), inset 0 0 22px rgba(255, 140, 66, 0.12);
     }}
     .core-stage {{
-      position: relative; width: 100%; flex: 1; min-height: 190px;
+      position: relative; width: 100%; flex: 1; min-height: 0;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }}
-    #reactorCanvas {{
+    #reactor-canvas, #reactorCanvas {{
       position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
     }}
     .reactor-center-hud {{
@@ -1933,7 +1948,8 @@ def render_command_deck_page() -> str:
     }}
     .q-viz-box {{
       position: relative;
-      height: 112px;
+      flex: 1 1 auto;
+      min-height: 76px;
       width: 100%;
       border-radius: 7px;
       background: rgba(6, 10, 16, 0.85);
@@ -1944,34 +1960,55 @@ def render_command_deck_page() -> str:
     .q-reactor-wrap {{
       position: relative;
       width: 100%;
-      flex: 1;
-      min-height: 205px;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: stretch;
+      gap: 6px;
+    }}
+    .q-reactor-canvas-frame {{
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }}
     .q-reactor-side {{
-      position: absolute;
-      top: 12%;
-      bottom: 12%;
+      position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: space-around;
+      padding: 12px 0;
       z-index: 4;
       pointer-events: auto;
+      flex-shrink: 0;
     }}
-    .q-reactor-side.left {{ left: 6px; align-items: flex-start; }}
-    .q-reactor-side.right {{ right: 6px; align-items: flex-end; }}
+    .q-reactor-side.left {{ align-items: flex-start; }}
+    .q-reactor-side.right {{ align-items: flex-end; }}
     .q-flank-pill {{
       font-size: 9.5px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 999px;
-      background: rgba(10, 16, 28, 0.9);
+      background: rgba(10, 16, 28, 0.92);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
       white-space: nowrap;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }}
+    [data-theme="light"] .q-flank-pill {{
+      background: rgba(241, 245, 249, 0.95);
+      border-color: rgba(2, 132, 199, 0.45);
+      color: #0369a1;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }}
+    [data-theme="light"] .q-viz-box {{
+      background: rgba(241, 245, 249, 0.9);
     }}
     .q-heatmap-grid {{
       display: grid;
@@ -2116,9 +2153,9 @@ def render_command_deck_page() -> str:
             <div class="engine-stack" id="engineStack"></div>
           </div>
 
-          <div class="col">
-            <div class="holo-panel core-card" id="neuralCoreBtn" style="flex:1.45;min-height:0;" title="Click to open Self-Learner & Research Lab Diagnostics">
-              <div class="sec-head" style="width:100%;margin-bottom:2px;">
+          <div class="col col-center">
+            <div class="holo-panel core-card" id="neuralCoreBtn" title="Click to open Self-Learner & Research Lab Diagnostics">
+              <div class="sec-head" style="width:100%;margin-bottom:2px;flex-shrink:0;">
                 <span>Holographic Quantum Liquidity Reactor</span>
                 <span class="pill pill-green" id="reactorLivePill">4/4 LIVE</span>
               </div>
@@ -2127,35 +2164,37 @@ def render_command_deck_page() -> str:
                   <span class="q-flank-pill">270001 · AMD_SMC</span>
                   <span class="q-flank-pill">270002 · SR_SHIFT</span>
                 </div>
-                <canvas id="reactorCanvas"></canvas>
-                <div class="reactor-center-hud">
-                  <strong>QUANTUM CORE</strong>
-                  <span id="coreSub">4/4 Live</span>
-                  <div class="reactor-regime-tag" id="reactorRegimeTag">XAU CHOP · BTC CHOP</div>
+                <div class="q-reactor-canvas-frame">
+                  <canvas id="reactor-canvas"></canvas>
+                  <div class="reactor-center-hud">
+                    <strong>QUANTUM CORE</strong>
+                    <span id="coreSub">4/4 Live</span>
+                    <div class="reactor-regime-tag" id="reactorRegimeTag">XAU CHOP · BTC CHOP</div>
+                  </div>
                 </div>
                 <div class="q-reactor-side right">
                   <span class="q-flank-pill">270003 · EMA_PULL12</span>
                   <span class="q-flank-pill">270004 · TG_SIGNAL</span>
                 </div>
               </div>
-              <div id="coreDiagLine" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.25;"></div>
+              <div id="coreDiagLine" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.25;flex-shrink:0;"></div>
             </div>
 
-            <div class="holo-panel q-canvas-card" style="flex:0.82;">
-              <div class="sec-head" style="margin-bottom:2px;">
+            <div class="holo-panel q-canvas-card">
+              <div class="sec-head" style="margin-bottom:2px;flex-shrink:0;">
                 <span>Multi-Frequency Liquidity Flow &amp; Depth</span>
                 <span style="font-size:9.5px;color:var(--green);">BSL / SSL SPECTROGRAM</span>
               </div>
               <div class="q-viz-box"><canvas id="liqDepthCanvas"></canvas></div>
             </div>
 
-            <div class="holo-panel q-canvas-card" style="flex:0.88;">
-              <div class="sec-head" style="margin-bottom:2px;">
+            <div class="holo-panel q-canvas-card">
+              <div class="sec-head" style="margin-bottom:2px;flex-shrink:0;">
                 <span>Predictive Liquidity Trajectory &amp; Order Flow Mesh</span>
                 <span style="font-size:9.5px;color:var(--amber);">READ-ONLY TELEMETRY</span>
               </div>
               <div class="q-viz-box"><canvas id="trajMeshCanvas"></canvas></div>
-              <div class="market-strip" id="dualAccountsMini" style="margin-top:3px;"></div>
+              <div class="market-strip" id="dualAccountsMini" style="margin-top:auto;padding-top:4px;flex-shrink:0;"></div>
               <div id="marketStrip" style="display:none;"></div>
             </div>
           </div>
@@ -4107,19 +4146,20 @@ def render_command_deck_page() -> str:
     }}
 
     // =========================================================================
-    // 3D HOLOGRAPHIC LIQUIDITY REACTOR (CENTER COMMAND DECK)
-    // Multi-ring 3D gyroscope, glowing amber/gold core, 4 orbiting engine nodes
-    // (AMD_SMC, SR_SHIFT, EMA_PULL12, TG_SIGNAL), rising liquidity filaments,
-    // reactive to active engine count (4/4 LIVE) & read-only regime (TREND/CHOP).
+    // 3D HOLOGRAPHIC QUANTUM LIQUIDITY REACTOR (TRUE 3D SPHERICAL WIREFRAME)
+    // Rotated latitude/longitude wireframe with depth dimming, soft radial
+    // cyan/amber/emerald glow core, ~180 drifting 3D particles, and smooth
+    // cubic Bezier energy filaments connecting left/right rails to sphere rim.
     // =========================================================================
     (function initLiquidityReactor() {{
-      var canvas = document.getElementById('reactorCanvas');
+      var canvas = document.getElementById('reactor-canvas') || document.getElementById('reactorCanvas');
       if (!canvas) return;
       var ctx = canvas.getContext('2d');
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var rState = {{
         activeCount: 4,
-        regime: 'TREND',
-        regimeLabel: 'XAU TREND · BTC CHOP',
+        regime: 'CHOP',
+        regimeLabel: 'XAU CHOP · BTC CHOP',
         engines: {{ AMD_SMC: true, SR_SHIFT: true, EMA_PULL12: true, TG_SIGNAL: true }}
       }};
 
@@ -4156,25 +4196,27 @@ def render_command_deck_page() -> str:
       pollReactorRegime();
       setInterval(pollReactorRegime, 30000);
 
-      // Rising liquidity particles & filaments
+      // ~180 3D drifting particle points distributed in a spherical shell
+      var PARTICLE_COUNT = 180;
       var particles = [];
-      for (var i = 0; i < 34; i++) {{
+      for (var i = 0; i < PARTICLE_COUNT; i++) {{
+        var u = Math.random();
+        var v = Math.random();
+        var theta = u * Math.PI * 2;
+        var phi = Math.acos(2 * v - 1);
+        var rad = 0.65 + Math.random() * 0.72;
+        var huePick = i % 3; // 0: cyan, 1: emerald, 2: amber
         particles.push({{
-          x: (Math.random() - 0.5) * 2.1,
-          y: Math.random() * 2 - 1,
-          vy: 0.004 + Math.random() * 0.009,
-          r: 1.0 + Math.random() * 1.9,
+          theta: theta,
+          phi: phi,
+          rad: rad,
+          dTheta: (0.002 + Math.random() * 0.006) * (i % 2 === 0 ? 1 : -1),
+          dPhi: (Math.random() - 0.5) * 0.003,
+          r: 0.7 + Math.random() * 1.45,
           phase: Math.random() * Math.PI * 2,
-          len: 8 + Math.random() * 16
+          hue: huePick
         }});
       }}
-
-      var nodeSpecs = [
-        {{ key: 'AMD_SMC',    label: 'AMD_SMC',    tiltX: 0.95, tiltY: 0.28, offset: 0.0,               radiusMul: 0.86 }},
-        {{ key: 'SR_SHIFT',   label: 'SR_SHIFT',   tiltX: 0.95, tiltY: 0.28, offset: Math.PI * 0.5,     radiusMul: 0.86 }},
-        {{ key: 'EMA_PULL12', label: 'EMA_PULL12', tiltX: -0.78, tiltY: 0.42, offset: Math.PI,          radiusMul: 0.78 }},
-        {{ key: 'TG_SIGNAL',  label: 'TG_SIGNAL',  tiltX: -0.78, tiltY: 0.42, offset: Math.PI * 1.5,    radiusMul: 0.78 }}
-      ];
 
       function project3D(x, y, z, cx, cy, fov) {{
         var scale = fov / (fov + z);
@@ -4190,26 +4232,119 @@ def render_command_deck_page() -> str:
         return {{ x: x1 * cz1 - y2 * sz1, y: x1 * sz1 + y2 * cz1, z: z2 }};
       }}
 
-      function drawGyroRing(cx, cy, radius, rx, ry, rz, colorStr, lineW, dashed, fov) {{
-        var segs = 68;
+      function draw3DCurve(pts, cx, cy, sphereR, fov, rgbBase, lineW, dashed) {{
         ctx.save();
-        if (dashed) ctx.setLineDash([5, 6]);
+        if (dashed) ctx.setLineDash([3, 5]);
         ctx.lineWidth = lineW;
-        for (var s = 0; s < segs; s++) {{
-          var a0 = (s / segs) * Math.PI * 2;
-          var a1 = ((s + 1) / segs) * Math.PI * 2;
-          var p0 = rotPoint(Math.cos(a0) * radius, Math.sin(a0) * radius, 0, rx, ry, rz);
-          var p1 = rotPoint(Math.cos(a1) * radius, Math.sin(a1) * radius, 0, rx, ry, rz);
+        for (var s = 0; s < pts.length - 1; s++) {{
+          var p0 = pts[s], p1 = pts[s + 1];
           var pr0 = project3D(p0.x, p0.y, p0.z, cx, cy, fov);
           var pr1 = project3D(p1.x, p1.y, p1.z, cx, cy, fov);
-          var depthAlpha = Math.max(0.14, Math.min(0.95, 0.56 - (p0.z / (radius * 1.8)) * 0.42));
-          ctx.strokeStyle = colorStr.replace('ALPHA', depthAlpha.toFixed(2));
+          var zAvg = (p0.z + p1.z) * 0.5;
+          // Depth dimming: back faces (z > 0) dim softly, front faces (z < 0) stay crisp
+          var depthNorm = 0.5 - (zAvg / (sphereR * 2.1));
+          var alpha = Math.max(0.08, Math.min(0.84, 0.10 + depthNorm * 0.72));
+          ctx.strokeStyle = 'rgba(' + rgbBase + ',' + alpha.toFixed(2) + ')';
           ctx.beginPath();
           ctx.moveTo(pr0.x, pr0.y);
           ctx.lineTo(pr1.x, pr1.y);
           ctx.stroke();
         }}
         ctx.restore();
+      }}
+
+      function drawSphericalWireframe(cx, cy, sphereR, rx, ry, rz, fov, isLight) {{
+        var cyanRgb = isLight ? '2,132,199' : '56,189,248';
+        var emRgb = isLight ? '5,150,105' : '16,185,129';
+        var ambRgb = isLight ? '217,119,6' : '251,191,36';
+
+        // Latitude rings (-60°, -30°, 0°, +30°, +60°)
+        var lats = [-1.05, -0.52, 0.0, 0.52, 1.05];
+        var segs = 48;
+        for (var li = 0; li < lats.length; li++) {{
+          var lat = lats[li];
+          var y0 = Math.sin(lat) * sphereR;
+          var rLat = Math.cos(lat) * sphereR;
+          var pts = [];
+          for (var s = 0; s <= segs; s++) {{
+            var a = (s / segs) * Math.PI * 2;
+            pts.push(rotPoint(Math.cos(a) * rLat, y0, Math.sin(a) * rLat, rx, ry, rz));
+          }}
+          var isEq = (li === 2);
+          draw3DCurve(pts, cx, cy, sphereR, fov, isEq ? cyanRgb : (li % 2 === 0 ? ambRgb : emRgb), isEq ? 1.35 : 0.85, !isEq && (li === 0 || li === 4));
+        }}
+
+        // Longitude meridians (6 full great-circle arcs)
+        var lonCount = 6;
+        for (var mi = 0; mi < lonCount; mi++) {{
+          var lon = (mi / lonCount) * Math.PI;
+          var mPts = [];
+          for (var k = 0; k <= segs; k++) {{
+            var b = (k / segs) * Math.PI * 2;
+            var px = Math.cos(b) * Math.cos(lon) * sphereR;
+            var py = Math.sin(b) * sphereR;
+            var pz = Math.cos(b) * Math.sin(lon) * sphereR;
+            mPts.push(rotPoint(px, py, pz, rx, ry, rz));
+          }}
+          draw3DCurve(mPts, cx, cy, sphereR, fov, (mi % 2 === 0) ? cyanRgb : ambRgb, 0.8, false);
+        }}
+
+        // Outer tilted orbital ring
+        var orbPts = [];
+        var orbR = sphereR * 1.14;
+        for (var o = 0; o <= segs; o++) {{
+          var oa = (o / segs) * Math.PI * 2;
+          orbPts.push(rotPoint(Math.cos(oa) * orbR, Math.sin(oa) * orbR, 0, rx * 0.7 + 1.08, ry * 1.25, -rz * 0.6));
+        }}
+        draw3DCurve(orbPts, cx, cy, orbR, fov, emRgb, 1.15, true);
+      }}
+
+      function drawBezierFilaments(W, H, cx, cy, sphereR, tNow, isLight) {{
+        var filaments = [
+          {{ sx: 0, sy: H * 0.28, ex: cx - sphereR * 0.96, ey: cy - sphereR * 0.24, c: isLight ? '2,132,199' : '56,189,248', side: -1 }},
+          {{ sx: 0, sy: H * 0.72, ex: cx - sphereR * 0.96, ey: cy + sphereR * 0.24, c: isLight ? '5,150,105' : '16,185,129', side: -1 }},
+          {{ sx: W, sy: H * 0.28, ex: cx + sphereR * 0.96, ey: cy - sphereR * 0.24, c: isLight ? '217,119,6' : '251,191,36', side: 1 }},
+          {{ sx: W, sy: H * 0.72, ex: cx + sphereR * 0.96, ey: cy + sphereR * 0.24, c: isLight ? '2,132,199' : '56,189,248', side: 1 }}
+        ];
+        filaments.forEach(function (f, idx) {{
+          var cp1x = f.sx + (f.ex - f.sx) * 0.48;
+          var cp1y = f.sy;
+          var cp2x = f.sx + (f.ex - f.sx) * 0.56;
+          var cp2y = f.ey;
+          var grad = ctx.createLinearGradient(f.sx, f.sy, f.ex, f.ey);
+          grad.addColorStop(0, 'rgba(' + f.c + ', 0.14)');
+          grad.addColorStop(0.65, 'rgba(' + f.c + ', 0.52)');
+          grad.addColorStop(1, 'rgba(' + f.c + ', 0.85)');
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(f.sx, f.sy);
+          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, f.ex, f.ey);
+          ctx.stroke();
+
+          // Rim anchor dot
+          ctx.beginPath();
+          ctx.arc(f.ex, f.ey, 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + f.c + ', 0.9)';
+          ctx.fill();
+
+          // Traveling energy pulse along Bezier
+          if (!reducedMotion) {{
+            var u = ((tNow * 0.42 + idx * 0.27) % 1);
+            var inv = 1 - u;
+            var bx = inv*inv*inv*f.sx + 3*inv*inv*u*cp1x + 3*inv*u*u*cp2x + u*u*u*f.ex;
+            var by = inv*inv*inv*f.sy + 3*inv*inv*u*cp1y + 3*inv*u*u*cp2y + u*u*u*f.ey;
+            ctx.beginPath();
+            ctx.arc(bx, by, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + f.c + ', 0.95)';
+            ctx.shadowColor = 'rgba(' + f.c + ', 0.85)';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }}
+          ctx.restore();
+        }});
       }}
 
       var t = 0;
@@ -4226,143 +4361,106 @@ def render_command_deck_page() -> str:
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           var W = rect.width, H = rect.height;
           var cx = W * 0.5, cy = H * 0.5;
-          var baseR = Math.min(W, H) * 0.42;
-          var fov = Math.max(260, baseR * 3.4);
+          var sphereR = Math.max(46, Math.min(W * 0.36, H * 0.41));
+          var fov = Math.max(260, sphereR * 3.6);
+          var isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
-          var speedMul = (rState.regime === 'NEWS/SPIKE' ? 1.85 : (rState.regime === 'TREND' ? 1.38 : 0.85))
-            * (0.65 + (rState.activeCount / 4) * 0.45);
-          t += 0.014 * speedMul;
+          var speedMul = (rState.regime === 'NEWS/SPIKE' ? 1.55 : (rState.regime === 'TREND' ? 1.25 : 0.85))
+            * (0.65 + (rState.activeCount / 4) * 0.42);
+          if (!reducedMotion) {{
+            t += 0.011 * speedMul;
+          }}
 
           ctx.clearRect(0, 0, W, H);
 
-          // 1. Rising Liquidity Filaments & Micro-Particles
+          // 1. Soft Radial Cyan / Emerald / Amber Glow Core
+          var glowPulse = reducedMotion ? 1.0 : (0.92 + Math.sin(t * 2.2) * 0.08);
+          var coreGlow = ctx.createRadialGradient(cx, cy, sphereR * 0.08, cx, cy, sphereR * 1.25 * glowPulse);
+          if (rState.regime === 'NEWS/SPIKE') {{
+            coreGlow.addColorStop(0, isLight ? 'rgba(239, 68, 68, 0.24)' : 'rgba(245, 158, 11, 0.34)');
+            coreGlow.addColorStop(0.42, 'rgba(239, 68, 68, 0.16)');
+            coreGlow.addColorStop(0.75, 'rgba(56, 189, 248, 0.08)');
+            coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          }} else {{
+            coreGlow.addColorStop(0, isLight ? 'rgba(2, 132, 199, 0.20)' : 'rgba(56, 189, 248, 0.30)');
+            coreGlow.addColorStop(0.38, isLight ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.18)');
+            coreGlow.addColorStop(0.72, isLight ? 'rgba(217, 119, 6, 0.08)' : 'rgba(255, 140, 0, 0.12)');
+            coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          }}
+          ctx.fillStyle = coreGlow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, sphereR * 1.25 * glowPulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 2. Smooth Cubic Bezier Energy Filaments from Left/Right Edges to Sphere Rim
+          drawBezierFilaments(W, H, cx, cy, sphereR, t, isLight);
+
+          // 3. Back-half Drifting 3D Particles
+          var rx = 0.42 + Math.sin(t * 0.35) * 0.18;
+          var ry = t * 0.52;
+          var rz = 0.18 + Math.cos(t * 0.28) * 0.10;
+          var frontParticles = [];
           for (var i = 0; i < particles.length; i++) {{
             var p = particles[i];
-            p.y -= p.vy * (0.8 + speedMul * 0.35);
-            if (p.y < -1.05) {{
-              p.y = 1.08;
-              p.x = (Math.random() - 0.5) * 1.9;
+            if (!reducedMotion) {{
+              p.theta += p.dTheta * speedMul;
+              p.phi += p.dPhi * speedMul;
+              if (p.phi < 0.12 || p.phi > Math.PI - 0.12) p.dPhi *= -1;
             }}
-            var px = cx + p.x * baseR * 1.35 + Math.sin(t * 2 + p.phase) * 5;
-            var py = cy + p.y * (H * 0.48);
-            var fade = Math.max(0, 1 - Math.abs(p.y));
-            var filGrad = ctx.createLinearGradient(px, py, px, py + p.len);
-            filGrad.addColorStop(0, 'rgba(255, 196, 92, ' + (fade * 0.55).toFixed(2) + ')');
-            filGrad.addColorStop(1, 'rgba(255, 107, 26, 0)');
-            ctx.strokeStyle = filGrad;
-            ctx.lineWidth = 1.1;
-            ctx.beginPath();
-            ctx.moveTo(px, py);
-            ctx.lineTo(px, py + p.len);
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(px, py, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(254, 243, 199, ' + (fade * 0.72).toFixed(2) + ')';
-            ctx.fill();
+            var prRad = sphereR * p.rad;
+            var sx = prRad * Math.sin(p.phi) * Math.cos(p.theta);
+            var sy = prRad * Math.cos(p.phi);
+            var sz = prRad * Math.sin(p.phi) * Math.sin(p.theta);
+            var rp = rotPoint(sx, sy, sz, rx * 0.5, ry * 0.7, rz * 0.4);
+            var pr = project3D(rp.x, rp.y, rp.z, cx, cy, fov);
+            var colRgb = p.hue === 0 ? (isLight ? '2,132,199' : '56,189,248')
+              : (p.hue === 1 ? (isLight ? '5,150,105' : '16,185,129') : (isLight ? '217,119,6' : '251,191,36'));
+            if (rp.z >= 0) {{
+              var bAlpha = Math.max(0.10, 0.38 - (rp.z / (sphereR * 2.2)) * 0.26);
+              ctx.beginPath();
+              ctx.arc(pr.x, pr.y, Math.max(0.6, p.r * pr.scale), 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(' + colRgb + ',' + bAlpha.toFixed(2) + ')';
+              ctx.fill();
+            }} else {{
+              frontParticles.push({{ pr: pr, r: p.r, z: rp.z, colRgb: colRgb }});
+            }}
           }}
 
-          // 2. Ambient Reactor Halo
-          var glowPulse = 0.88 + Math.sin(t * 2.6) * 0.12;
-          var halo = ctx.createRadialGradient(cx, cy, baseR * 0.12, cx, cy, baseR * 1.15);
-          var haloCore = rState.regime === 'NEWS/SPIKE' ? 'rgba(239, 68, 68, 0.34)' : 'rgba(255, 122, 26, 0.34)';
-          halo.addColorStop(0, haloCore);
-          halo.addColorStop(0.55, 'rgba(245, 158, 11, 0.10)');
-          halo.addColorStop(1, 'rgba(13, 10, 9, 0)');
-          ctx.fillStyle = halo;
+          // 4. True 3D Multi-Ring Spherical Wireframe (Latitude + Longitude + Orbital Ring)
+          drawSphericalWireframe(cx, cy, sphereR, rx, ry, rz, fov, isLight);
+
+          // 5. Subtle Inner Core Orb Behind HUD Badge
+          var innerR = sphereR * 0.44 * (reducedMotion ? 1.0 : (0.97 + Math.sin(t * 2.6) * 0.03));
+          var innerGrad = ctx.createRadialGradient(cx, cy, innerR * 0.1, cx, cy, innerR);
+          innerGrad.addColorStop(0, isLight ? 'rgba(248, 250, 252, 0.85)' : 'rgba(11, 17, 30, 0.82)');
+          innerGrad.addColorStop(0.75, isLight ? 'rgba(224, 242, 254, 0.55)' : 'rgba(18, 27, 45, 0.62)');
+          innerGrad.addColorStop(1, 'rgba(56, 189, 248, 0.06)');
           ctx.beginPath();
-          ctx.arc(cx, cy, baseR * 1.15 * glowPulse, 0, Math.PI * 2);
+          ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+          ctx.fillStyle = innerGrad;
           ctx.fill();
-
-          // 3. Rotating 3D Multi-Ring Gyroscope
-          drawGyroRing(cx, cy, baseR * 1.02, 1.12 + Math.sin(t * 0.4) * 0.12, t * 0.55, t * 0.35, 'rgba(255, 138, 36, ALPHA)', 1.6, false, fov);
-          drawGyroRing(cx, cy, baseR * 0.86, 0.95, 0.28, t * 0.85, 'rgba(251, 191, 36, ALPHA)', 1.35, false, fov);
-          drawGyroRing(cx, cy, baseR * 0.78, -0.78, 0.42, -t * 0.72, 'rgba(255, 196, 120, ALPHA)', 1.2, true, fov);
-          var accentRing = rState.regime === 'TREND' ? 'rgba(52, 211, 153, ALPHA)' : 'rgba(245, 158, 11, ALPHA)';
-          drawGyroRing(cx, cy, baseR * 0.62, Math.PI * 0.35 + t * 0.3, t * 0.7, 0.4, accentRing, 1.3, true, fov);
-
-          // 4. Compute 4 Orbiting Engine Nodes & Split Back/Front of Core
-          var projectedNodes = nodeSpecs.map(function (ns) {{
-            var ang = t * 0.85 + ns.offset;
-            var r = baseR * ns.radiusMul;
-            var pt = rotPoint(Math.cos(ang) * r, Math.sin(ang) * r, 0, ns.tiltX, ns.tiltY, 0.15);
-            var pr = project3D(pt.x, pt.y, pt.z, cx, cy, fov);
-            return {{ spec: ns, pt: pt, pr: pr, active: !!rState.engines[ns.key] }};
-          }});
-
-          function drawNode(item) {{
-            var pr = item.pr;
-            var isFront = item.pt.z < 0;
-            var alpha = isFront ? 0.98 : 0.58;
-            // Energy tether to core
-            ctx.strokeStyle = item.active
-              ? 'rgba(251, 191, 36, ' + (alpha * 0.26).toFixed(2) + ')'
-              : 'rgba(156, 163, 175, 0.14)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(pr.x, pr.y);
-            ctx.stroke();
-
-            // Glowing Node Orb (clean orb only; flanking pills sit outside the sphere to prevent overlap)
-            var nr = Math.max(3.4, 4.8 * pr.scale);
-            ctx.beginPath();
-            ctx.arc(pr.x, pr.y, nr, 0, Math.PI * 2);
-            ctx.fillStyle = item.active ? '#38bdf8' : '#6B7280';
-            ctx.shadowColor = item.active ? '#38bdf8' : 'transparent';
-            ctx.shadowBlur = item.active ? 12 : 0;
-            ctx.fill();
-            ctx.shadowBlur = 0;
-          }}
-
-          // Side Bezier energy connectors to flanking left/right engine pills
-          var bezTargets = [
-            [14, H * 0.22], [14, H * 0.78],
-            [W - 14, H * 0.22], [W - 14, H * 0.78]
-          ];
-          bezTargets.forEach(function (bt, idx) {{
-            ctx.strokeStyle = (idx % 2 === 0) ? 'rgba(56, 189, 248, 0.34)' : 'rgba(255, 140, 66, 0.34)';
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.bezierCurveTo(cx + (bt[0] - cx) * 0.45, cy, cx + (bt[0] - cx) * 0.55, bt[1], bt[0], bt[1]);
-            ctx.stroke();
-          }});
-
-          // Draw nodes behind core first
-          projectedNodes.filter(function (n) {{ return n.pt.z >= 0; }}).forEach(drawNode);
-
-          // 5. Glowing Amber/Gold Plasma Core Sphere
-          var coreR = baseR * 0.36 * (0.96 + Math.sin(t * 3.1) * 0.04);
-          var sphere = ctx.createRadialGradient(
-            cx - coreR * 0.28, cy - coreR * 0.28, coreR * 0.08,
-            cx, cy, coreR
-          );
-          sphere.addColorStop(0, '#FFF4D6');
-          sphere.addColorStop(0.35, '#FFB347');
-          sphere.addColorStop(0.72, '#FF6B1A');
-          sphere.addColorStop(1, '#4A1804');
-          ctx.beginPath();
-          ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-          ctx.fillStyle = sphere;
-          ctx.shadowColor = 'rgba(255, 107, 26, 0.78)';
-          ctx.shadowBlur = 28;
-          ctx.fill();
-          ctx.shadowBlur = 0;
-
-          // Inner equatorial shimmer ring on core
-          ctx.strokeStyle = 'rgba(255, 243, 214, 0.45)';
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, coreR * 0.92, coreR * 0.34, Math.sin(t * 0.7) * 0.25, 0, Math.PI * 2);
+          ctx.strokeStyle = isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(56, 189, 248, 0.32)';
+          ctx.lineWidth = 1;
           ctx.stroke();
 
-          // Draw nodes in front of core last
-          projectedNodes.filter(function (n) {{ return n.pt.z < 0; }}).forEach(drawNode);
+          // 6. Front-half Drifting 3D Particles
+          for (var j = 0; j < frontParticles.length; j++) {{
+            var fp = frontParticles[j];
+            var fAlpha = Math.min(0.92, 0.48 + (-fp.z / (sphereR * 1.8)) * 0.44);
+            ctx.beginPath();
+            ctx.arc(fp.pr.x, fp.pr.y, Math.max(0.8, fp.r * fp.pr.scale), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + fp.colRgb + ',' + fAlpha.toFixed(2) + ')';
+            ctx.fill();
+          }}
         }}
-        requestAnimationFrame(drawReactor);
+        if (!reducedMotion) {{
+          requestAnimationFrame(drawReactor);
+        }}
       }}
       requestAnimationFrame(drawReactor);
+      if (reducedMotion) {{
+        window.addEventListener('resize', drawReactor);
+      }}
     }})();
 
     // Shadow Trading Engines Popup Modal ($100/$200 · Daily / Weekly / Monthly)
