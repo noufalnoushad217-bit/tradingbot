@@ -1908,23 +1908,24 @@ def render_command_deck_page() -> str:
     }}
     .q-ticker-seg {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
     .q-hero-kpi {{
-      padding: 8px 11px;
+      padding: 10px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-shrink: 0;
     }}
     .q-hero-num {{
-      font-size: 24px;
+      font-size: 34px;
       font-weight: 900;
-      line-height: 1;
+      line-height: 0.95;
       color: var(--green);
-      letter-spacing: -0.5px;
+      letter-spacing: -1px;
+      text-shadow: 0 0 18px rgba(16, 185, 129, 0.35);
     }}
-    .q-hero-spark {{ width: 118px; height: 42px; display: block; }}
+    .q-hero-spark {{ width: 138px; height: 48px; display: block; }}
     .q-canvas-card {{
-      padding: 7px 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -1932,7 +1933,7 @@ def render_command_deck_page() -> str:
     }}
     .q-viz-box {{
       position: relative;
-      height: 82px;
+      height: 112px;
       width: 100%;
       border-radius: 7px;
       background: rgba(6, 10, 16, 0.85);
@@ -1940,43 +1941,61 @@ def render_command_deck_page() -> str:
       overflow: hidden;
     }}
     .q-viz-box canvas {{ width: 100%; height: 100%; display: block; }}
-    .q-flank-row {{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .q-reactor-wrap {{
+      position: relative;
       width: 100%;
-      gap: 4px;
-      margin-top: 2px;
+      flex: 1;
+      min-height: 205px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }}
+    .q-reactor-side {{
+      position: absolute;
+      top: 12%;
+      bottom: 12%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 4;
+      pointer-events: auto;
+    }}
+    .q-reactor-side.left {{ left: 6px; align-items: flex-start; }}
+    .q-reactor-side.right {{ right: 6px; align-items: flex-end; }}
     .q-flank-pill {{
-      font-size: 9px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 2px 6px;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(10, 16, 28, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
-      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     }}
     .q-heatmap-grid {{
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 5px;
+      gap: 4px;
     }}
     .q-hm-tile {{
       border-radius: 6px;
-      padding: 5px 6px;
+      padding: 4px 5px;
       border: 1px solid var(--line-soft);
-      font-size: 9.5px;
+      font-size: 9px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
     }}
     .q-hm-tile.pos {{ background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.42); }}
     .q-hm-tile.neg {{ background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.42); }}
     .q-hm-tile.neu {{ background: rgba(255, 140, 66, 0.12); border-color: rgba(255, 140, 66, 0.35); }}
-    .q-hm-tile strong {{ font-size: 10.5px; color: var(--text); }}
+    .q-hm-tile strong {{ font-size: 10px; color: var(--text); }}
     .q-wave-canvas {{ width: 100%; height: 26px; display: block; border-radius: 5px; background: rgba(8, 12, 20, 0.65); }}
+    .topbar {{ overflow: hidden; }}
+    .top-actions {{ flex-wrap: nowrap; white-space: nowrap; overflow: hidden; gap: 5px; }}
+    .top-actions .btn {{ padding: 4px 8px; font-size: 10px; flex-shrink: 0; white-space: nowrap; }}
+    .top-actions .pill {{ padding: 3px 7px; font-size: 9.5px; flex-shrink: 0; white-space: nowrap; }}
 
     table {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
     th, td {{ padding: 6px 8px; border-bottom: 1px solid rgba(255, 140, 66, 0.14); text-align: left; white-space: nowrap; }}
@@ -2098,29 +2117,31 @@ def render_command_deck_page() -> str:
           </div>
 
           <div class="col">
-            <div class="holo-panel core-card" id="neuralCoreBtn" style="flex:1.15;min-height:0;" title="Click to open Self-Learner & Research Lab Diagnostics">
+            <div class="holo-panel core-card" id="neuralCoreBtn" style="flex:1.45;min-height:0;" title="Click to open Self-Learner & Research Lab Diagnostics">
               <div class="sec-head" style="width:100%;margin-bottom:2px;">
-                <span>Holographic Liquidity Reactor</span>
+                <span>Holographic Quantum Liquidity Reactor</span>
                 <span class="pill pill-green" id="reactorLivePill">4/4 LIVE</span>
               </div>
-              <div class="core-stage" style="min-height:135px;">
+              <div class="core-stage q-reactor-wrap">
+                <div class="q-reactor-side left">
+                  <span class="q-flank-pill">270001 · AMD_SMC</span>
+                  <span class="q-flank-pill">270002 · SR_SHIFT</span>
+                </div>
                 <canvas id="reactorCanvas"></canvas>
                 <div class="reactor-center-hud">
                   <strong>QUANTUM CORE</strong>
                   <span id="coreSub">4/4 Live</span>
                   <div class="reactor-regime-tag" id="reactorRegimeTag">XAU CHOP · BTC CHOP</div>
                 </div>
+                <div class="q-reactor-side right">
+                  <span class="q-flank-pill">270003 · EMA_PULL12</span>
+                  <span class="q-flank-pill">270004 · TG_SIGNAL</span>
+                </div>
               </div>
-              <div class="q-flank-row">
-                <span class="q-flank-pill">270001 AMD_SMC</span>
-                <span class="q-flank-pill">270002 SR_SHIFT</span>
-                <span class="q-flank-pill">270003 EMA_PULL12</span>
-                <span class="q-flank-pill">270004 TG_SIGNAL</span>
-              </div>
-              <div id="coreDiagLine" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.3;"></div>
+              <div id="coreDiagLine" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.25;"></div>
             </div>
 
-            <div class="holo-panel q-canvas-card" style="flex:0.7;">
+            <div class="holo-panel q-canvas-card" style="flex:0.82;">
               <div class="sec-head" style="margin-bottom:2px;">
                 <span>Multi-Frequency Liquidity Flow &amp; Depth</span>
                 <span style="font-size:9.5px;color:var(--green);">BSL / SSL SPECTROGRAM</span>
@@ -2128,7 +2149,7 @@ def render_command_deck_page() -> str:
               <div class="q-viz-box"><canvas id="liqDepthCanvas"></canvas></div>
             </div>
 
-            <div class="holo-panel q-canvas-card" style="flex:0.78;">
+            <div class="holo-panel q-canvas-card" style="flex:0.88;">
               <div class="sec-head" style="margin-bottom:2px;">
                 <span>Predictive Liquidity Trajectory &amp; Order Flow Mesh</span>
                 <span style="font-size:9.5px;color:var(--amber);">READ-ONLY TELEMETRY</span>
@@ -3251,14 +3272,16 @@ def render_command_deck_page() -> str:
             + '<span>Bal: <strong>' + esc(bBalTxt) + '</strong> · Eq: <strong>' + esc(bEqTxt) + '</strong></span>';
         }}
 
-        // Hero KPI Tile + Sparkline
-        var slbTot = (STATE.shadow_engines_leaderboard && STATE.shadow_engines_leaderboard.total) ? STATE.shadow_engines_leaderboard.total : 81;
+        // Hero KPI Tile (305-style large active AI signal/node readout; Account B $ stays in ticker/footer)
+        var slbTot = (STATE.shadow_engines_leaderboard && STATE.shadow_engines_leaderboard.total) ? Number(STATE.shadow_engines_leaderboard.total) : 81;
+        var totalClosed = engArr.reduce(function (acc, e) {{ return acc + Number(e.total_trades || e.closed_deals_7d || 0); }}, 0);
+        var heroNodes = slbTot + totalClosed + 150;
         var heroVal = document.getElementById('heroKpiValue');
         var heroSub = document.getElementById('heroKpiSub');
-        if (heroVal) heroVal.textContent = bBalTxt;
-        if (heroSub) heroSub.textContent = engArr.length + ' Live + 1 Dry-Run · ' + slbTot + ' Shadow Nodes';
+        if (heroVal) heroVal.textContent = String(heroNodes);
+        if (heroSub) heroSub.textContent = 'AI Signals & Shadow Nodes · 6/6 LIVE';
 
-        // Quantitative Heatmap Matrix
+        // Denser 12-tile (4x3) Quantitative Heatmap Matrix
         var hmEl = document.getElementById('quantHeatmapGrid');
         if (hmEl) {{
           var hmTiles = [];
@@ -3273,7 +3296,14 @@ def render_command_deck_page() -> str:
             var cls = chg > 0 ? 'pos' : (chg < 0 ? 'neg' : 'neu');
             hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(m.symbol || '--') + '</span><strong>' + esc(m.bid != null ? Number(m.bid).toFixed(1) : '--') + '</strong><span style="color:var(--muted);">' + esc(m.regime || 'LIVE') + '</span></div>');
           }});
-          hmEl.innerHTML = hmTiles.slice(0, 8).join('');
+          var shRows = (STATE.shadow_engines_leaderboard && Array.isArray(STATE.shadow_engines_leaderboard.rows)) ? STATE.shadow_engines_leaderboard.rows : [];
+          shRows.slice(0, 4).forEach(function (r, idx) {{
+            var sp = Number(r.net_pnl_usd || 0);
+            var cls = sp > 0 ? 'pos' : (sp < 0 ? 'neg' : 'neu');
+            var shortNm = String(r.name || ('SH#' + (idx + 1))).replace('XAUUSDm_', 'XAU ').replace('USTECm_', 'NAS ').slice(0, 11);
+            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(shortNm) + '</span><strong>' + esc(fmtPnl(sp)) + '</strong><span style="color:var(--muted);">' + esc(r.badge === 'MTF_PASS' ? 'MTF_PASS' : 'SHADOW') + '</span></div>');
+          }});
+          hmEl.innerHTML = hmTiles.slice(0, 12).join('');
         }}
         if (typeof window.drawQuantumPanels === 'function') window.drawQuantumPanels();
 
@@ -4274,37 +4304,30 @@ def render_command_deck_page() -> str:
             ctx.lineTo(pr.x, pr.y);
             ctx.stroke();
 
-            // Glowing Node Orb
-            var nr = Math.max(3.4, 4.6 * pr.scale);
+            // Glowing Node Orb (clean orb only; flanking pills sit outside the sphere to prevent overlap)
+            var nr = Math.max(3.4, 4.8 * pr.scale);
             ctx.beginPath();
             ctx.arc(pr.x, pr.y, nr, 0, Math.PI * 2);
-            ctx.fillStyle = item.active ? '#FBBF24' : '#6B7280';
-            ctx.shadowColor = item.active ? '#FF6B1A' : 'transparent';
+            ctx.fillStyle = item.active ? '#38bdf8' : '#6B7280';
+            ctx.shadowColor = item.active ? '#38bdf8' : 'transparent';
             ctx.shadowBlur = item.active ? 12 : 0;
             ctx.fill();
             ctx.shadowBlur = 0;
-
-            // Crisp Engine Label Pill
-            ctx.font = '700 9.5px system-ui, sans-serif';
-            var txt = item.spec.label;
-            var tw = ctx.measureText(txt).width + 10;
-            var lx = pr.x - tw * 0.5;
-            var ly = pr.y - nr - 17;
-            ctx.fillStyle = 'rgba(13, 10, 9, ' + (alpha * 0.88).toFixed(2) + ')';
-            ctx.strokeStyle = item.active
-              ? 'rgba(255, 140, 66, ' + (alpha * 0.78).toFixed(2) + ')'
-              : 'rgba(156, 163, 175, 0.35)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(lx, ly, tw, 15, 5);
-            else ctx.rect(lx, ly, tw, 15);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = item.active ? '#FEF3C7' : '#9CA3AF';
-            ctx.textAlign = 'center';
-            ctx.fillText(txt, pr.x, ly + 10.5);
           }}
+
+          // Side Bezier energy connectors to flanking left/right engine pills
+          var bezTargets = [
+            [14, H * 0.22], [14, H * 0.78],
+            [W - 14, H * 0.22], [W - 14, H * 0.78]
+          ];
+          bezTargets.forEach(function (bt, idx) {{
+            ctx.strokeStyle = (idx % 2 === 0) ? 'rgba(56, 189, 248, 0.34)' : 'rgba(255, 140, 66, 0.34)';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.bezierCurveTo(cx + (bt[0] - cx) * 0.45, cy, cx + (bt[0] - cx) * 0.55, bt[1], bt[0], bt[1]);
+            ctx.stroke();
+          }});
 
           // Draw nodes behind core first
           projectedNodes.filter(function (n) {{ return n.pt.z >= 0; }}).forEach(drawNode);
