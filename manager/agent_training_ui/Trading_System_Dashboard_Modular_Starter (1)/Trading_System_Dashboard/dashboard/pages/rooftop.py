@@ -397,25 +397,33 @@ def render() -> str:
     --rt-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
   }}
 
-  body.rooftop-classic-mode {{
+  body.rooftop-classic-mode,
+  html:has(#rtRoot),
+  body:has(#rtRoot) {{
     background: var(--rt-bg) !important;
     color: var(--rt-text) !important;
     transition: background 0.2s ease, color 0.2s ease;
   }}
   body.rooftop-classic-mode .page-header,
   body.rooftop-classic-mode .hero-banner,
-  body.rooftop-classic-mode .app-footer {{ display: none !important; }}
+  body.rooftop-classic-mode .app-footer,
+  body:has(#rtRoot) .page-header,
+  body:has(#rtRoot) .hero-banner,
+  body:has(#rtRoot) .app-footer {{ display: none !important; }}
   body.rooftop-classic-mode .main-content,
-  body.rooftop-classic-mode .container {{
+  body.rooftop-classic-mode .container,
+  body:has(#rtRoot) .main-container,
+  body:has(#rtRoot) .page-container {{
     max-width: 100% !important;
-    padding: 8px 14px 14px !important;
+    width: 100% !important;
+    padding: 6px 10px !important;
     margin: 0 !important;
   }}
 
   .rt2-wrap {{
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 7px;
     color: var(--rt-text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   }}
@@ -426,27 +434,27 @@ def render() -> str:
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     background: var(--rt-card);
     border: 1px solid var(--rt-border);
     border-left: 4px solid var(--rt-orange);
-    border-radius: 10px;
-    padding: 8px 14px;
+    border-radius: 9px;
+    padding: 5px 12px;
     box-shadow: var(--rt-shadow);
   }}
-  .rt2-brand {{ display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; }}
+  .rt2-brand {{ display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; }}
   .rt2-brand span.ver {{
-    font-size: 10px; padding: 2px 7px; border-radius: 999px;
+    font-size: 9.5px; padding: 1px 6px; border-radius: 999px;
     background: rgba(255, 140, 0, 0.16); color: var(--rt-orange); border: 1px solid var(--rt-border-strong);
   }}
-  .rt2-controls {{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }}
+  .rt2-controls {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
   .rt2-btn {{
     background: var(--rt-card2);
     color: var(--rt-text);
     border: 1px solid var(--rt-border);
-    border-radius: 8px;
-    padding: 5px 11px;
-    font-size: 11.5px;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
@@ -463,61 +471,65 @@ def render() -> str:
   .rt2-ticker {{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 7px;
   }}
   .rt2-tick-card {{
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: var(--rt-card);
     border: 1px solid var(--rt-border);
-    border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 12px;
+    border-radius: 9px;
+    padding: 5px 12px;
+    font-size: 11.5px;
     box-shadow: var(--rt-shadow);
   }}
   .rt2-tick-card.promoted {{ border-left: 3px solid var(--rt-orange); }}
   .rt2-tick-card.accountb {{ border-left: 3px solid var(--rt-green); }}
-  .rt2-tick-stats {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }}
+  .rt2-tick-stats {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }}
 
   /* 3-Chart Front Row */
   .rt2-charts-row {{
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: 7px;
+    min-height: 0;
   }}
   .rt2-card {{
     background: var(--rt-card);
     border: 1px solid var(--rt-border);
-    border-radius: 10px;
-    padding: 10px 12px;
+    border-radius: 9px;
+    padding: 7px 9px;
     box-shadow: var(--rt-shadow);
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
   }}
   .rt2-card-head {{
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 6px;
-    padding-bottom: 6px;
-    margin-bottom: 6px;
+    padding-bottom: 4px;
+    margin-bottom: 4px;
     border-bottom: 1px solid var(--rt-border);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
     letter-spacing: 0.4px;
     text-transform: uppercase;
     color: var(--rt-orange);
+    flex-shrink: 0;
   }}
   .rt2-chart-box {{
     position: relative;
-    height: 240px;
+    flex: 1 1 auto;
+    min-height: 170px;
     background: var(--rt-chart-bg);
     border: 1px solid var(--rt-border);
-    border-radius: 8px;
+    border-radius: 7px;
     overflow: hidden;
   }}
   .rt2-chart-box canvas {{ width: 100%; height: 100%; display: block; }}
@@ -525,117 +537,126 @@ def render() -> str:
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--rt-muted);
-    margin-top: 5px;
+    margin-top: 3px;
+    flex-shrink: 0;
   }}
 
   /* Bottom 3-Column Section */
   .rt2-bottom-grid {{
     display: grid;
     grid-template-columns: 1.05fr 1.45fr 1.05fr;
-    gap: 10px;
+    gap: 7px;
+    min-height: 0;
   }}
   .rt-wl-row {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 8px;
-    border-radius: 7px;
+    padding: 4px 7px;
+    border-radius: 6px;
     background: var(--rt-card2);
     border: 1px solid var(--rt-border);
-    margin-bottom: 6px;
-    font-size: 12px;
+    margin-bottom: 4px;
+    font-size: 11px;
   }}
-  .rt-price {{ font-weight: 800; font-size: 13px; color: var(--rt-text); }}
-  .rt-sub {{ font-size: 10.5px; color: var(--rt-muted); }}
+  .rt-price {{ font-weight: 800; font-size: 12px; color: var(--rt-text); }}
+  .rt-sub {{ font-size: 9.5px; color: var(--rt-muted); }}
   .rt-pos {{ color: var(--rt-green); font-weight: 700; }}
   .rt-neg {{ color: var(--rt-red); font-weight: 700; }}
 
   .rt-pill-green, .rt-pill-orange, .rt-pill-blue, .rt-pill-muted {{
     display: inline-block;
-    padding: 2px 7px;
+    padding: 1.5px 6px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.25px;
   }}
   .rt-pill-green {{ background: rgba(16, 185, 129, 0.16); color: var(--rt-green); border: 1px solid rgba(16, 185, 129, 0.4); }}
   .rt-pill-orange {{ background: rgba(255, 140, 0, 0.16); color: var(--rt-orange); border: 1px solid rgba(255, 140, 0, 0.4); }}
   .rt-pill-blue {{ background: rgba(56, 189, 248, 0.16); color: var(--rt-blue); border: 1px solid rgba(56, 189, 248, 0.4); }}
   .rt-pill-muted {{ background: var(--rt-tile-flat-bg); color: var(--rt-muted); border: 1px solid var(--rt-border); }}
 
-  .rt2-pills-wrap {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }}
+  .rt2-pills-wrap {{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }}
 
   /* Monthly P&L Calendar */
   .rt2-cal-kpis {{
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 8px;
+    gap: 4px;
+    margin-bottom: 5px;
+    flex-shrink: 0;
   }}
   .rt2-cal-kpi {{
     background: var(--rt-card2);
     border: 1px solid var(--rt-border);
-    border-radius: 7px;
-    padding: 5px 7px;
+    border-radius: 6px;
+    padding: 3px 5px;
     text-align: center;
   }}
-  .rt2-cal-kpi small {{ display: block; font-size: 9.5px; color: var(--rt-muted); text-transform: uppercase; }}
-  .rt2-cal-kpi strong {{ font-size: 12px; }}
+  .rt2-cal-kpi small {{ display: block; font-size: 8.5px; color: var(--rt-muted); text-transform: uppercase; }}
+  .rt2-cal-kpi strong {{ font-size: 11px; }}
   .rt2-cal-grid {{
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 3px;
+    flex: 1 1 auto;
+    min-height: 0;
   }}
-  .rt2-cal-dow {{ text-align: center; font-size: 9.5px; font-weight: 800; color: var(--rt-muted); padding: 2px 0; }}
+  .rt2-cal-dow {{ text-align: center; font-size: 9px; font-weight: 800; color: var(--rt-muted); padding: 1px 0; }}
   .rt2-cal-cell {{
-    min-height: 40px;
-    border-radius: 6px;
+    min-height: 26px;
+    border-radius: 5px;
     border: 1px solid var(--rt-border);
     background: var(--rt-tile-flat-bg);
-    padding: 3px 4px;
-    font-size: 10px;
+    padding: 2px 3px;
+    font-size: 9px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow: hidden;
   }}
   .rt2-cal-cell.pos {{ background: var(--rt-tile-pos-bg); border-color: rgba(16, 185, 129, 0.45); }}
   .rt2-cal-cell.neg {{ background: var(--rt-tile-neg-bg); border-color: rgba(239, 68, 68, 0.45); }}
-  .rt2-cal-cell .dnum {{ font-size: 9.5px; color: var(--rt-muted); font-weight: 700; }}
-  .rt2-cal-cell .dpnl {{ font-size: 10px; font-weight: 800; }}
+  .rt2-cal-cell .dnum {{ font-size: 8.5px; color: var(--rt-muted); font-weight: 700; line-height: 1; }}
+  .rt2-cal-cell .dpnl {{ font-size: 9px; font-weight: 800; line-height: 1.05; }}
 
   /* Risk & Open Pos */
   .rt2-risk-item {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 8px;
-    border-radius: 7px;
+    padding: 4px 7px;
+    border-radius: 6px;
     background: var(--rt-card2);
     border: 1px solid var(--rt-border);
-    margin-bottom: 5px;
-    font-size: 11.5px;
+    margin-bottom: 3px;
+    font-size: 10.5px;
   }}
   .rt-pos-row {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 5px 8px;
+    padding: 4px 7px;
     border-radius: 6px;
     background: var(--rt-card2);
     border: 1px solid var(--rt-border);
-    margin-bottom: 4px;
-    font-size: 11.5px;
+    margin-bottom: 3px;
+    font-size: 10.5px;
   }}
 
   /* Collapsed Major Market Levels Drawer */
   .rt2-drawer {{
     background: var(--rt-card);
     border: 1px solid var(--rt-border);
-    border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 12px;
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 11px;
+    flex-shrink: 0;
   }}
   .rt2-drawer summary {{
     cursor: pointer;
@@ -782,7 +803,73 @@ def render() -> str:
   .rt2-day-tbl th, .rt2-day-tbl td {{ padding: 6px 5px; border-bottom: 1px solid var(--rt-border); text-align: left; }}
   .rt2-day-tbl th {{ color: var(--rt-muted); font-size: 10px; text-transform: uppercase; }}
 
-  @media (max-width: 1180px) {{
+  /* Single-Viewport Lock on Desktop (>= 1200px) — Zero Vertical Page Scroll */
+  @media (min-width: 1200px) {{
+    html:has(#rtRoot),
+    body:has(#rtRoot) {{
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow: hidden !important;
+    }}
+    .app-shell:has(#rtRoot) {{
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow: hidden !important;
+    }}
+    body:has(#rtRoot) .topbar {{
+      flex-shrink: 0 !important;
+      padding: 4px 12px !important;
+      min-height: 44px !important;
+      background: var(--rt-surface) !important;
+      border-bottom: 1px solid var(--rt-border) !important;
+    }}
+    body:has(#rtRoot) .main-container,
+    body:has(#rtRoot) .page-container {{
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      padding: 6px 10px !important;
+    }}
+    .rt2-wrap {{
+      flex: 1 1 auto;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 56fr) minmax(0, 38fr) auto;
+      gap: 6px;
+    }}
+    .rt2-charts-row,
+    .rt2-bottom-grid {{
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }}
+    .rt2-charts-row > .rt2-card,
+    .rt2-bottom-grid > .rt2-card {{
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }}
+    .rt2-chart-box {{
+      min-height: 0;
+      height: auto;
+    }}
+    .rt2-cal-cell {{
+      min-height: 0;
+    }}
+    .rt2-drawer[open] {{
+      max-height: 120px;
+      overflow-y: auto;
+    }}
+  }}
+
+  @media (max-width: 1199px) {{
     .rt2-charts-row, .rt2-bottom-grid, .rt2-ticker, .rt2-fs-cal-split {{ grid-template-columns: 1fr; }}
   }}
 </style>
