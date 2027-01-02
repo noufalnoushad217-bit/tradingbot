@@ -1569,61 +1569,56 @@ def render_command_deck_page() -> str:
       min-height: 0;
       overflow: hidden;
     }}
-    .cd4-reactor-shell {{
+    .cd4-reactor-shell,
+    .r-reactor-box {{
       position: relative;
-      display: grid;
-      grid-template-columns: minmax(86px, 104px) minmax(0, 1fr) minmax(86px, 104px);
-      align-items: center;
       width: 100%;
       height: 100%;
       min-height: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.09), rgba(168, 85, 247, 0.05) 48%, var(--panel-bg) 76%);
-      border: 1px solid var(--panel-border);
-      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), var(--panel-bg) 72%);
       overflow: hidden;
     }}
-    .cd4-reactor-rail {{
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 5px;
-      max-width: 104px;
-      z-index: 3;
-    }}
-    .cd4-engine-pill {{
-      background: rgba(12, 19, 34, 0.84);
-      border: 1px solid rgba(34, 211, 238, 0.34);
-      border-left: 3px solid #a855f7;
-      border-radius: 4px;
-      padding: 4px 5px;
-      font-size: 9px;
-      font-weight: 700;
-      color: #e2e8f0;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      backdrop-filter: blur(4px);
-    }}
-    .cd4-core-tag {{
+    .r-core-badge {{
       position: absolute;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 3;
-      padding: 3px 9px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: rgba(6, 9, 17, 0.42);
+      background: rgba(6, 9, 17, 0.62);
       border: 1px solid rgba(34, 211, 238, 0.45);
-      color: #e0f2fe;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      white-space: nowrap;
       text-align: center;
-      backdrop-filter: blur(3px);
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      z-index: 4;
+      white-space: nowrap;
     }}
+    .r-core-badge .t {{ font-size: 10.5px; letter-spacing: 0.1em; color: #22d3ee; font-weight: 800; }}
+    .r-core-badge .s {{ font-size: 9.5px; color: #cbd5e1; margin-top: 1px; font-weight: 600; }}
+    .r-node {{
+      position: absolute;
+      width: 150px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(12, 19, 34, 0.76);
+      border: 1px solid rgba(34, 211, 238, 0.30);
+      backdrop-filter: blur(5px);
+      z-index: 4;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }}
+    .r-node:hover {{ border-color: #22d3ee; transform: translateY(-1px); }}
+    .r-node .top {{ display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 800; color: #f1f5f9; gap: 4px; }}
+    .r-node .sub {{ font-size: 9px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .r-n-tl {{ left: 10px; top: 10px; border-left: 3px solid #22d3ee; }}
+    .r-n-bl {{ left: 10px; bottom: 10px; border-left: 3px solid #10b981; }}
+    .r-n-tr {{ right: 10px; top: 10px; border-right: 3px solid #a855f7; }}
+    .r-n-br {{ right: 10px; bottom: 10px; border-right: 3px solid #f59e0b; }}
+    .r-ok {{ color: #10b981; }}
+    .r-dry {{ color: #f59e0b; }}
+    .r-neg {{ color: #f43f5e; }}
     .cd4-heatmap-grid {{
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -2378,21 +2373,27 @@ def render_command_deck_page() -> str:
                 <span>Holographic Quantum Liquidity Reactor</span>
                 <span class="pill pill-green" id="reactorLivePill">4/4 LIVE</span>
               </div>
-              <div class="core-stage cd4-reactor-shell">
-                <div class="cd4-reactor-rail">
-                  <div class="cd4-engine-pill"><span style="color:var(--glow-teal);">270001</span><br/>AMD_SMC</div>
-                  <div class="cd4-engine-pill"><span style="color:var(--glow-teal);">270002</span><br/>SR_SHIFT</div>
+              <div class="core-stage cd4-reactor-shell r-reactor-box">
+                <canvas id="reactor-canvas"></canvas>
+                <div class="r-node r-n-tl" id="rNodeAmd" data-magic="270001" title="AMD_SMC (270001)">
+                  <div class="top"><span>AMD_SMC</span><span class="r-ok" id="rNodeAmdWr">--%</span></div>
+                  <div class="sub" id="rNodeAmdSub">270001 · DEMO_AUTO · --</div>
                 </div>
-                <div class="q-reactor-canvas-frame">
-                  <canvas id="reactor-canvas"></canvas>
-                  <div class="cd4-core-tag">
-                    <span style="color:#fff;">QUANTUM CORE</span> · <span id="coreSub" style="color:var(--glow-teal);">4/4 LIVE</span>
-                    <div id="reactorRegimeTag" style="font-size:9px;color:#fde68a;margin-top:1px;">XAU CHOP · BTC CHOP</div>
-                  </div>
+                <div class="r-node r-n-bl" id="rNodeSr" data-magic="270002" title="SR_SHIFT (270002)">
+                  <div class="top"><span>SR_SHIFT</span><span class="r-ok" id="rNodeSrWr">--%</span></div>
+                  <div class="sub" id="rNodeSrSub">270002 · DEMO_AUTO · --</div>
                 </div>
-                <div class="cd4-reactor-rail">
-                  <div class="cd4-engine-pill"><span style="color:var(--glow-amber);">270003</span><br/>EMA_PULL12</div>
-                  <div class="cd4-engine-pill"><span style="color:var(--glow-amber);">270004</span><br/>TG_SIGNAL</div>
+                <div class="r-node r-n-tr" id="rNodeEma" data-magic="270003" title="EMA_PULL12 (270003)">
+                  <div class="top"><span>EMA_PULL12</span><span class="r-dry" id="rNodeEmaWr">--%</span></div>
+                  <div class="sub" id="rNodeEmaSub">270003 · DEMO_AUTO · --</div>
+                </div>
+                <div class="r-node r-n-br" id="rNodeTg" data-magic="270004" title="TG_SIGNAL (270004)">
+                  <div class="top"><span>TG_SIGNAL</span><span class="r-ok" id="rNodeTgWr">--%</span></div>
+                  <div class="sub" id="rNodeTgSub">270004 · DEMO_AUTO · --</div>
+                </div>
+                <div class="r-core-badge">
+                  <div class="t">QUANTUM CORE · <span id="coreSub">4/4 LIVE</span></div>
+                  <div class="s" id="reactorRegimeTag">XAU CHOP · BTC CHOP</div>
                 </div>
               </div>
               <div id="coreDiagLine" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.25;margin-top:3px;flex-shrink:0;"></div>
@@ -4396,12 +4397,35 @@ def render_command_deck_page() -> str:
 
       window.__updateReactorState = function (activeCount, engList) {{
         rState.activeCount = Number(activeCount || 0);
+        var setNode = function (prefix, e, magicFallback) {{
+          var wrEl = document.getElementById(prefix + 'Wr');
+          var subEl = document.getElementById(prefix + 'Sub');
+          var cardEl = document.getElementById(prefix);
+          if (!e) return;
+          var wrVal = (e.win_rate_pct != null && isFinite(Number(e.win_rate_pct))) ? Number(e.win_rate_pct) : null;
+          var netVal = Number(e.floating_pnl || 0) + Number(e.realized_pnl || 0);
+          var mode = e.runner_active ? (e.run_mode || 'DEMO_AUTO') : 'IDLE';
+          if (wrEl) {{
+            wrEl.textContent = wrVal != null ? (wrVal.toFixed(1) + '%') : '--%';
+            wrEl.className = wrVal != null ? (wrVal >= 55 ? 'r-ok' : (wrVal >= 45 ? 'r-dry' : 'r-neg')) : 'r-dry';
+          }}
+          if (subEl) {{
+            var netTxt = isFinite(netVal) ? ((netVal >= 0 ? '+' : '') + netVal.toFixed(2)) : '--';
+            subEl.textContent = (e.magic || magicFallback) + ' · ' + mode + ' · ' + netTxt;
+          }}
+          if (cardEl && e.source) {{
+            cardEl.onclick = function (ev) {{
+              ev.stopPropagation();
+              if (typeof openEngineModal === 'function') openEngineModal(e.source);
+            }};
+          }}
+        }};
         (engList || []).forEach(function (e) {{
           var k = String(e.engine || '').toUpperCase();
-          if (k.indexOf('AMD') !== -1) rState.engines.AMD_SMC = !!e.runner_active;
-          else if (k.indexOf('SR') !== -1) rState.engines.SR_SHIFT = !!e.runner_active;
-          else if (k.indexOf('EMA') !== -1) rState.engines.EMA_PULL12 = !!e.runner_active;
-          else if (k.indexOf('TG') !== -1) rState.engines.TG_SIGNAL = !!e.runner_active;
+          if (k.indexOf('AMD') !== -1) {{ rState.engines.AMD_SMC = !!e.runner_active; setNode('rNodeAmd', e, '270001'); }}
+          else if (k.indexOf('SR') !== -1) {{ rState.engines.SR_SHIFT = !!e.runner_active; setNode('rNodeSr', e, '270002'); }}
+          else if (k.indexOf('EMA') !== -1) {{ rState.engines.EMA_PULL12 = !!e.runner_active; setNode('rNodeEma', e, '270003'); }}
+          else if (k.indexOf('TG') !== -1) {{ rState.engines.TG_SIGNAL = !!e.runner_active; setNode('rNodeTg', e, '270004'); }}
         }});
       }};
 
@@ -4426,15 +4450,14 @@ def render_command_deck_page() -> str:
       pollReactorRegime();
       setInterval(pollReactorRegime, 30000);
 
-      // Subtle ambient drifting particles (~140 points)
-      var particles = [];
-      for (var pi = 0; pi < 140; pi++) {{
-        particles.push({{
-          a: Math.random() * Math.PI * 2,
-          d: 0.25 + Math.random() * 0.92,
-          s: 0.55 + Math.random() * 1.15,
-          spd: (0.00025 + Math.random() * 0.00065) * (pi % 2 === 0 ? 1 : -1),
-          hue: pi % 3
+      // 160 true 3D spherical particles
+      var pts = [];
+      for (var pi = 0; pi < 160; pi++) {{
+        pts.push({{
+          theta: Math.random() * Math.PI * 2,
+          phi: Math.acos(2 * Math.random() - 1),
+          r: 0.72 + Math.random() * 0.28,
+          speed: (Math.random() - 0.5) * 0.008
         }});
       }}
 
@@ -4454,88 +4477,83 @@ def render_command_deck_page() -> str:
 
         var cx = w / 2;
         var cy = h / 2;
-        var radius = Math.min(w * 0.45, h * 0.46); // ~92% box height fill
-        var t = (state.time || 0) * 0.0008;
+        var rad = Math.min(w * 0.26, h * 0.44);
+        var tMs = state.time || 0;
+        var rot = tMs * 0.0007;
 
-        // 1. Soft dual-tone Quantum Cyan & Electric Violet radial aura
-        var aura = ctx.createRadialGradient(cx, cy, radius * 0.08, cx, cy, radius * 1.24);
-        aura.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
-        aura.addColorStop(0.45, 'rgba(168, 85, 247, 0.16)');
+        // 1. Soft radial Quantum Cyan + Electric Violet aura
+        var aura = ctx.createRadialGradient(cx, cy, rad * 0.1, cx, cy, rad * 1.25);
+        aura.addColorStop(0, 'rgba(34, 211, 238, 0.24)');
+        aura.addColorStop(0.5, 'rgba(168, 85, 247, 0.13)');
         aura.addColorStop(1, 'rgba(6, 9, 17, 0)');
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(cx, cy, radius * 1.24, 0, Math.PI * 2);
+        ctx.arc(cx, cy, rad * 1.25, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Left/Right Bezier filaments anchored to sphere rim + brighter traveling pulses
-        var anchors = [-0.62, -0.22, 0.22, 0.62];
-        var sides = [-1, 1];
-        for (var si = 0; si < sides.length; si++) {{
-          var side = sides[si];
-          for (var ai = 0; ai < anchors.length; ai++) {{
-            var yRatio = anchors[ai];
-            var startX = side < 0 ? 0 : w;
-            var startY = cy + yRatio * (h * 0.42);
-            var endX = cx + side * radius * 0.94;
-            var endY = cy + yRatio * radius * 0.68;
-            var cp1X = startX + (endX - startX) * 0.45;
-            var cp2X = cx + side * radius * 1.25;
+        // 2. Cyan + Violet Bezier trails from 4 embedded corner nodes to sphere rim + traveling pulses
+        var edgeX = Math.min(162, w * 0.24);
+        var corners = [
+          [edgeX, 34, -0.7, -0.55],
+          [edgeX, h - 34, -0.7, 0.55],
+          [w - edgeX, 34, 0.7, -0.55],
+          [w - edgeX, h - 34, 0.7, 0.55]
+        ];
+        corners.forEach(function (c, i) {{
+          var sx = c[0], sy = c[1], nx = c[2], ny = c[3];
+          var ex = cx + nx * rad, ey = cy + ny * rad;
+          var cp1x = cx + nx * rad * 1.6, cp2x = cx + nx * rad * 1.2;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.bezierCurveTo(cp1x, sy, cp2x, ey, ex, ey);
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(34,211,238,0.42)' : 'rgba(168,85,247,0.42)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
 
+          if (!reducedMotion) {{
+            var u = ((tMs * 0.00045 + i * 0.25) % 1);
+            var inv = 1 - u;
+            var bx = inv*inv*inv*sx + 3*inv*inv*u*cp1x + 3*inv*u*u*cp2x + u*u*u*ex;
+            var by = inv*inv*inv*sy + 3*inv*inv*u*sy + 3*inv*u*u*ey + u*u*u*ey;
+            var pCol = i % 2 === 0 ? '#22d3ee' : '#c084fc';
+            ctx.save();
             ctx.beginPath();
-            ctx.moveTo(startX, startY);
-            ctx.bezierCurveTo(cp1X, startY, cp2X, endY, endX, endY);
-            ctx.strokeStyle = side < 0 ? 'rgba(34, 211, 238, 0.44)' : 'rgba(168, 85, 247, 0.44)';
-            ctx.lineWidth = 1.35;
-            ctx.stroke();
-
-            // Brighter traveling energy pulse along cubic Bezier trail
-            if (!reducedMotion) {{
-              var u = ((t * 0.55 + ai * 0.23 + (side > 0 ? 0.4 : 0)) % 1);
-              var inv = 1 - u;
-              var bx = inv*inv*inv*startX + 3*inv*inv*u*cp1X + 3*inv*u*u*cp2X + u*u*u*endX;
-              var by = inv*inv*inv*startY + 3*inv*inv*u*startY + 3*inv*u*u*endY + u*u*u*endY;
-              var pulseCol = side < 0 ? '#22d3ee' : '#c084fc';
-              ctx.save();
-              ctx.beginPath();
-              ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
-              ctx.fillStyle = pulseCol;
-              ctx.shadowColor = pulseCol;
-              ctx.shadowBlur = 10;
-              ctx.fill();
-              ctx.restore();
-            }}
+            ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = pCol;
+            ctx.shadowColor = pCol;
+            ctx.shadowBlur = 9;
+            ctx.fill();
+            ctx.restore();
           }}
-        }}
+        }});
 
-        // 3. Dual-tone Cyan/Violet 3D-projected latitude & longitude wireframe
-        ctx.lineWidth = 0.95;
-        for (var i = -2; i <= 2; i++) {{
-          var lat = (i / 3) * (Math.PI / 2);
-          var rLat = Math.cos(lat) * radius;
-          var yOff = Math.sin(lat) * radius * 0.88;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy + yOff, rLat, rLat * 0.32, t * 0.25, 0, Math.PI * 2);
-          ctx.strokeStyle = i === 0 ? 'rgba(34, 211, 238, 0.42)' : 'rgba(168, 85, 247, 0.26)';
-          ctx.stroke();
-        }}
+        // 3. Wireframe sphere (6 rotated meridians + subtle equator)
+        ctx.lineWidth = 1;
         for (var m = 0; m < 6; m++) {{
-          var angle = t + (m * Math.PI) / 6;
+          var a = rot + (m * Math.PI) / 6;
           ctx.beginPath();
-          ctx.ellipse(cx, cy, Math.abs(Math.cos(angle)) * radius + 4, radius, 0.22, 0, Math.PI * 2);
-          ctx.strokeStyle = m % 2 === 0 ? 'rgba(34, 211, 238, 0.34)' : 'rgba(168, 85, 247, 0.28)';
+          ctx.ellipse(cx, cy, Math.max(4, Math.abs(Math.cos(a)) * rad), rad, 0.25, 0, Math.PI * 2);
+          ctx.strokeStyle = m % 2 === 0 ? 'rgba(34,211,238,0.28)' : 'rgba(168,85,247,0.22)';
           ctx.stroke();
         }}
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rad, rad * 0.28, 0.25, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(34,211,238,0.32)';
+        ctx.stroke();
 
-        // 4. Drifting micro-particles
-        for (var k = 0; k < particles.length; k++) {{
-          var p = particles[k];
-          var pa = p.a + (reducedMotion ? 0 : (state.time || 0) * p.spd);
-          var px = cx + Math.cos(pa) * radius * p.d;
-          var py = cy + Math.sin(pa * 1.15) * radius * p.d * 0.88;
+        // 4. 160 3D spherical particles (z-depth Cyan front / Violet back)
+        for (var k = 0; k < pts.length; k++) {{
+          var p = pts[k];
+          if (!reducedMotion) p.theta += p.speed;
+          var x = Math.sin(p.phi) * Math.cos(p.theta);
+          var y = Math.cos(p.phi);
+          var z = Math.sin(p.phi) * Math.sin(p.theta);
+          var alpha = 0.2 + ((z + 1) / 2) * 0.75;
+          ctx.fillStyle = z > 0
+            ? ('rgba(34,211,238,' + alpha.toFixed(2) + ')')
+            : ('rgba(168,85,247,' + (alpha * 0.7).toFixed(2) + ')');
           ctx.beginPath();
-          ctx.arc(px, py, p.s, 0, Math.PI * 2);
-          ctx.fillStyle = p.hue === 0 ? 'rgba(34, 211, 238, 0.56)'
-            : (p.hue === 1 ? 'rgba(168, 85, 247, 0.50)' : 'rgba(16, 185, 129, 0.44)');
+          ctx.arc(cx + x * rad * p.r, cy + y * rad * p.r, 1.6, 0, Math.PI * 2);
           ctx.fill();
         }}
       }}
