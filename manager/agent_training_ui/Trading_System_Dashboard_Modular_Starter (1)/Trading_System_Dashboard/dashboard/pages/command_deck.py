@@ -2312,31 +2312,42 @@ def render_command_deck_page() -> str:
       box-sizing: border-box !important;
     }}
 
-    /* 2. Left 4 Engine Cards: prevent DEMO_AL & WR clipping */
+    /* 2. Left 4 Engine Cards: prevent DEMO_AUTO & WR% clipping */
+    .cd4-col-left .eng-card {{
+      padding: 5px 7px !important;
+    }}
     .eng-card-hdr, .cd4-col-left .eng-top {{
       display: grid !important;
       grid-template-columns: minmax(0, 1fr) auto !important;
       align-items: center !important;
-      gap: 6px !important;
+      gap: 4px !important;
     }}
     .eng-badge, .demo-auto-pill, .cd4-col-left .eng-top .pill {{
       flex-shrink: 0 !important;
       white-space: nowrap !important;
-      font-size: 8.5px !important;
-      padding: 1px 5px !important;
+      font-size: 8px !important;
+      padding: 1px 4px !important;
+      overflow: visible !important;
     }}
     .eng-stat-row {{
       display: flex !important;
       justify-content: space-between !important;
       align-items: center !important;
-      gap: 6px !important;
-      font-size: 9.5px !important;
+      gap: 4px !important;
+      font-size: 9.2px !important;
       white-space: nowrap !important;
       overflow: hidden !important;
     }}
-    .eng-stat-row > span {{
+    .eng-stat-row > span:first-child {{
+      min-width: 0 !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
+    }}
+    .eng-stat-row > span:last-child,
+    .eng-stat-row > strong:last-child {{
+      flex-shrink: 0 !important;
+      overflow: visible !important;
+      white-space: nowrap !important;
     }}
 
     /* 3. Quantum Reactor rails & full engine names */
@@ -3587,15 +3598,16 @@ def render_command_deck_page() -> str:
           var tdTp = Number(b.today_tp || 0);
           var tdSl = Number(b.today_sl || 0);
           var tdPnl = (b.today_pnl != null && isFinite(Number(b.today_pnl))) ? Number(b.today_pnl) : null;
+          var runModeLbl = (b.runner_active ? String(b.run_mode || 'DEMO_AUTO') : 'IDLE').replace(/^DEMO_AL$/i, 'DEMO_AUTO');
           return '<article class="eng-card" data-source="' + esc(b.source) + '" title="Click for date-wise history drill-down">'
-            + '<div class="eng-top"><div><div class="eng-title">' + esc(b.engine) + ' · ' + esc(b.magic) + '</div><div class="eng-sub">Net: <strong style="color:' + (net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (isFinite(net) ? ((net >= 0 ? '+' : '') + fmt(net, 2)) : '--') + '</strong> · ' + esc(b.label) + '</div></div>'
-            + '<span class="pill ' + (b.runner_active ? 'pill-green' : '') + '">' + (b.runner_active ? esc(b.run_mode) : 'IDLE') + '</span></div>'
+            + '<div class="eng-top eng-card-hdr"><div><div class="eng-title">' + esc(b.engine) + ' · ' + esc(b.magic) + '</div><div class="eng-sub">Net: <strong style="color:' + (net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (isFinite(net) ? ((net >= 0 ? '+' : '') + fmt(net, 2)) : '--') + '</strong> · ' + esc(b.label) + '</div></div>'
+            + '<span class="pill demo-auto-pill ' + (b.runner_active ? 'pill-green' : '') + '">' + esc(runModeLbl) + '</span></div>'
             + '<div class="eng-stat-row eng-stat-today">'
             + '<span><strong style="color:#6ee7b7;">Today:</strong> ' + esc(tdT) + 'T·<strong style="color:var(--green)">' + esc(tdTp) + 'TP</strong>·<strong style="color:var(--red)">' + esc(tdSl) + 'SL</strong></span>'
             + '<strong style="color:' + ((tdPnl || 0) >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + (tdPnl != null ? ((tdPnl >= 0 ? '+' : '') + fmt(tdPnl, 2)) : '--') + '</strong></div>'
             + '<div class="eng-stat-row eng-stat-total">'
             + '<span><strong style="color:var(--cyan);">Tot:</strong> <strong style="color:var(--green)">' + esc(b.tp_hits != null ? b.tp_hits : '--') + 'TP</strong>·<strong style="color:var(--red)">' + esc(b.sl_hits != null ? b.sl_hits : '--') + 'SL</strong></span>'
-            + '<span>WR <strong>' + esc(wr) + '</strong></span></div>'
+            + '<strong style="color:#e2e8f0;" title="Win Rate">' + esc(wr) + '</strong></div>'
             + '</article>';
         }}).join('');
         document.querySelectorAll('.eng-card').forEach(function (c) {{
