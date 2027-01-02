@@ -1265,22 +1265,24 @@ def render_command_deck_page() -> str:
   <meta name="apple-mobile-web-app-title" content="NOUFAL">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/svg+xml" href="/static/icon-noufal.svg">
-  <title>NOUFAL — 3D Holographic Command Deck (Obsidian &amp; Burnt-Orange)</title>
+  <title>NOUFAL — Command Deck v4.0 // Quantum Cyan &amp; Electric Violet</title>
   <style>
     :root, [data-skin="obsidian"] {{
-      --bg: #0D0A09;
-      --bg-elev: #161210;
-      --panel: rgba(22, 18, 16, 0.84);
-      --panel-strong: rgba(28, 22, 19, 0.94);
-      --line: rgba(255, 140, 66, 0.24);
-      --line-soft: rgba(255, 140, 66, 0.14);
-      --orange: #FF6B1A;
-      --amber: #FF8C42;
-      --amber-soft: #FFB37A;
-      --green: #22C55E;
-      --red: #EF4444;
-      --text: #FAFAFA;
-      --muted: #B8A89E;
+      --bg: #060911;
+      --bg-elev: #0c1322;
+      --panel: rgba(12, 19, 34, 0.88);
+      --panel-strong: rgba(15, 23, 42, 0.96);
+      --line: rgba(34, 211, 238, 0.24);
+      --line-soft: rgba(168, 85, 247, 0.16);
+      --cyan: #22d3ee;
+      --violet: #a855f7;
+      --orange: #a855f7;
+      --amber: #22d3ee;
+      --amber-soft: #67e8f9;
+      --green: #10b981;
+      --red: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
     }}
     [data-skin="cyan"] {{
       --bg: #050B14;
@@ -1320,9 +1322,9 @@ def render_command_deck_page() -> str:
     html, body {{
       margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
       background:
-        radial-gradient(circle at 48% 38%, rgba(255, 107, 26, 0.16), transparent 44%),
-        radial-gradient(circle at 12% 14%, rgba(255, 140, 66, 0.10), transparent 36%),
-        radial-gradient(circle at 88% 86%, rgba(34, 197, 94, 0.06), transparent 38%),
+        radial-gradient(circle at 50% 36%, rgba(34, 211, 238, 0.12), transparent 46%),
+        radial-gradient(circle at 18% 18%, rgba(168, 85, 247, 0.11), transparent 38%),
+        radial-gradient(circle at 86% 84%, rgba(16, 185, 129, 0.07), transparent 40%),
         var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -1339,7 +1341,7 @@ def render_command_deck_page() -> str:
     .nav-rail {{
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       padding: 10px 0; min-height: 0; overflow: hidden;
-      background: linear-gradient(180deg, #130F0D 0%, #0D0A09 100%);
+      background: linear-gradient(180deg, #0b1120 0%, #060911 100%);
       border-right: 1px solid var(--line);
       z-index: 20;
     }}
@@ -1384,37 +1386,40 @@ def render_command_deck_page() -> str:
     .topbar {{
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       height: 36px; max-height: 36px; padding: 0 8px; min-width: 0; overflow: hidden;
-      background: rgba(18, 14, 12, 0.92);
+      background: rgba(12, 19, 34, 0.94);
       border-bottom: 1px solid var(--line);
       backdrop-filter: blur(10px);
     }}
-    .brand {{ display: flex; align-items: center; gap: 6px; font-weight: 700; letter-spacing: 0.5px; font-size: 12px; flex-shrink: 0; white-space: nowrap; min-width: 0; }}
-    .brand-dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); flex-shrink: 0; }}
+    .brand {{ display: flex; align-items: center; gap: 6px; font-weight: 700; letter-spacing: 0.4px; font-size: 11.5px; flex: 0 1 auto; white-space: nowrap; min-width: 0; overflow: hidden; }}
+    .brand-dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); flex-shrink: 0; }}
     .pill {{
-      font-size: 10px; padding: 2px 7px; border-radius: 999px;
-      border: 1px solid var(--line); background: rgba(34, 26, 22, 0.82); color: var(--text);
+      font-size: 9.5px; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(15, 23, 42, 0.88); color: var(--text);
       white-space: nowrap; flex-shrink: 0;
     }}
-    .pill-orange {{ border-color: rgba(255, 107, 26, 0.6); color: var(--amber-soft); background: rgba(255, 107, 26, 0.12); }}
-    .pill-green {{ border-color: rgba(34, 197, 94, 0.55); color: var(--green); background: rgba(34, 197, 94, 0.10); }}
-    .pill-red {{ border-color: rgba(239, 68, 68, 0.72); color: #FCA5A5; background: rgba(239, 68, 68, 0.18); animation: corePulse 1.8s ease-in-out infinite; }}
+    .pill-orange {{ border-color: rgba(168, 85, 247, 0.6); color: #d8b4fe; background: rgba(168, 85, 247, 0.14); }}
+    .pill-green {{ border-color: rgba(16, 185, 129, 0.55); color: var(--green); background: rgba(16, 185, 129, 0.12); }}
+    .pill-red {{ border-color: rgba(244, 63, 94, 0.72); color: #fda4af; background: rgba(244, 63, 94, 0.18); animation: corePulse 1.8s ease-in-out infinite; }}
     .top-metrics {{ display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; min-width: 0; overflow: hidden; flex: 0 1 auto; justify-content: center; }}
     @media (max-width: 1599px) {{
       #topMetrics {{ display: none !important; }}
     }}
+    @media (max-width: 1380px) {{
+      #viewTitlePill {{ display: none !important; }}
+    }}
     .top-actions {{ display: flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap; min-width: 0; }}
     .btn {{
-      background: rgba(32, 24, 20, 0.9); color: var(--text);
+      background: rgba(15, 23, 42, 0.92); color: var(--text);
       border: 1px solid var(--line); border-radius: 7px;
-      padding: 3px 8px; font-size: 10.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+      padding: 3px 8px; font-size: 10px; font-weight: 600; cursor: pointer; text-decoration: none;
       white-space: nowrap; flex-shrink: 0; transition: all .15s ease;
     }}
-    .btn:hover {{ border-color: var(--amber); box-shadow: 0 0 14px rgba(255, 107, 26, 0.3); transform: translateY(-1px); }}
+    .btn:hover {{ border-color: var(--cyan); box-shadow: 0 0 14px rgba(34, 211, 238, 0.32); transform: translateY(-1px); }}
     .btn-orange {{
-      background: linear-gradient(135deg, var(--orange), var(--amber));
-      color: #0D0A09; border-color: transparent; font-weight: 700;
+      background: linear-gradient(135deg, #22d3ee, #a855f7);
+      color: #060911; border-color: transparent; font-weight: 800;
     }}
-    .btn-orange:hover {{ box-shadow: 0 0 18px rgba(255, 107, 26, 0.55); color: #0D0A09; }}
+    .btn-orange:hover {{ box-shadow: 0 0 18px rgba(168, 85, 247, 0.55); color: #060911; }}
 
     .q-ticker-strip {{
       height: 26px !important; max-height: 26px !important; padding: 0 8px !important;
@@ -1429,14 +1434,14 @@ def render_command_deck_page() -> str:
     .view-pane {{ display: none; height: 100%; width: 100%; min-height: 0; min-width: 0; overflow: hidden; padding: 6px; }}
     .view-pane.active {{ display: flex; flex-direction: column; gap: 6px; }}
 
-    /* Command Deck v4.0 — Exact Demo-Mockup Measurements (UI ONLY) */
+    /* Command Deck v4.0 — Quantum Cyan & Electric Violet Palette (UI ONLY) */
     :root {{
-      --bg-obsidian: #070b10;
-      --panel-bg: #0c1219;
-      --panel-border: rgba(94, 142, 168, 0.22);
-      --glow-teal: #18d2b6;
-      --glow-amber: #f59e0b;
-      --glow-crimson: #ef4444;
+      --bg-obsidian: #060911;
+      --panel-bg: #0c1322;
+      --panel-border: rgba(34, 211, 238, 0.22);
+      --glow-teal: #22d3ee;
+      --glow-amber: #a855f7;
+      --glow-crimson: #f43f5e;
     }}
     .deck-grid,
     .cd4-grid {{
@@ -1465,10 +1470,75 @@ def render_command_deck_page() -> str:
       display: contents;
     }}
     .cd4-col-left .eng-card {{
-      padding: 6px 8px;
+      padding: 7px 9px;
       border-radius: 9px;
       min-height: 0;
+      min-width: 0;
       overflow: hidden;
+      background: linear-gradient(145deg, rgba(12, 19, 34, 0.95), rgba(6, 9, 17, 0.98));
+      border: 1px solid rgba(34, 211, 238, 0.22);
+    }}
+    .cd4-col-left .eng-card:hover {{
+      border-color: #22d3ee;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.22), inset 0 0 12px rgba(168, 85, 247, 0.12);
+    }}
+    .cd4-col-left .eng-top {{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }}
+    .cd4-col-left .eng-top > div {{
+      min-width: 0;
+      overflow: hidden;
+    }}
+    .cd4-col-left .eng-title {{
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .cd4-col-left .eng-sub {{
+      font-size: 9.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .cd4-col-left .eng-top .pill {{
+      font-size: 8.5px;
+      padding: 1.5px 6px;
+      flex-shrink: 0;
+    }}
+    .eng-stat-row {{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }}
+    .eng-stat-row > span:first-child {{
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .eng-stat-row > span:last-child,
+    .eng-stat-row > strong:last-child {{
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+    .eng-stat-today {{
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }}
+    .eng-stat-total {{
+      background: rgba(168, 85, 247, 0.10);
+      border: 1px solid rgba(168, 85, 247, 0.28);
     }}
     .col-center,
     .cd4-col-center {{
@@ -1502,12 +1572,12 @@ def render_command_deck_page() -> str:
     .cd4-reactor-shell {{
       position: relative;
       display: grid;
-      grid-template-columns: minmax(92px, 112px) minmax(0, 1fr) minmax(92px, 112px);
+      grid-template-columns: minmax(86px, 104px) minmax(0, 1fr) minmax(86px, 104px);
       align-items: center;
       width: 100%;
       height: 100%;
       min-height: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(24, 210, 182, 0.08), var(--panel-bg) 72%);
+      background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.09), rgba(168, 85, 247, 0.05) 48%, var(--panel-bg) 76%);
       border: 1px solid var(--panel-border);
       border-radius: 6px;
       overflow: hidden;
@@ -1516,17 +1586,17 @@ def render_command_deck_page() -> str:
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: 6px;
-      max-width: 112px;
+      padding: 5px;
+      max-width: 104px;
       z-index: 3;
     }}
     .cd4-engine-pill {{
-      background: rgba(10, 17, 24, 0.78);
-      border: 1px solid rgba(24, 210, 182, 0.35);
-      border-left: 3px solid var(--glow-amber);
+      background: rgba(12, 19, 34, 0.84);
+      border: 1px solid rgba(34, 211, 238, 0.34);
+      border-left: 3px solid #a855f7;
       border-radius: 4px;
-      padding: 4px 6px;
-      font-size: 9.5px;
+      padding: 4px 5px;
+      font-size: 9px;
       font-weight: 700;
       color: #e2e8f0;
       line-height: 1.2;
@@ -1544,14 +1614,15 @@ def render_command_deck_page() -> str:
       z-index: 3;
       padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(7, 11, 16, 0.48);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
+      background: rgba(6, 9, 17, 0.42);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #e0f2fe;
       font-size: 9.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
       white-space: nowrap;
       text-align: center;
+      backdrop-filter: blur(3px);
     }}
     .cd4-heatmap-grid {{
       display: grid;
@@ -3338,11 +3409,11 @@ def render_command_deck_page() -> str:
           return '<article class="eng-card" data-source="' + esc(b.source) + '" title="Click for date-wise history drill-down">'
             + '<div class="eng-top"><div><div class="eng-title">' + esc(b.engine) + ' · ' + esc(b.magic) + '</div><div class="eng-sub">' + esc(b.label) + '</div></div>'
             + '<span class="pill ' + (b.runner_active ? 'pill-green' : '') + '">' + (b.runner_active ? esc(b.run_mode) : 'IDLE') + '</span></div>'
-            + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin:4px 0 3px;padding:3px 7px;border-radius:6px;background:rgba(34,197,94,0.10);border:1px solid rgba(34,197,94,0.28);">'
-            + '<span><strong style="color:#86efac;">Today:</strong> ' + esc(tdT) + 'T • <strong style="color:var(--green)">' + esc(tdTp) + ' TP</strong> • <strong style="color:var(--red)">' + esc(tdSl) + ' SL</strong></span>'
-            + '<strong style="color:' + ((tdPnl || 0) >= 0 ? 'var(--green)' : 'var(--red)') + ';font-size:10.5px;">' + (tdPnl != null ? ((tdPnl >= 0 ? '+' : '') + fmt(tdPnl, 2)) : '--') + '</strong></div>'
-            + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:3px 7px;border-radius:6px;background:rgba(255,107,26,0.08);border:1px solid rgba(255,107,26,0.22);">'
-            + '<span><strong style="color:var(--amber);">Total:</strong> <strong style="color:var(--green)">' + esc(b.tp_hits != null ? b.tp_hits : '--') + ' TP</strong> • <strong style="color:var(--red)">' + esc(b.sl_hits != null ? b.sl_hits : '--') + ' SL</strong></span>'
+            + '<div class="eng-stat-row eng-stat-today">'
+            + '<span><strong style="color:#6ee7b7;">Today:</strong> ' + esc(tdT) + 'T · <strong style="color:var(--green)">' + esc(tdTp) + 'TP</strong> · <strong style="color:var(--red)">' + esc(tdSl) + 'SL</strong></span>'
+            + '<strong style="color:' + ((tdPnl || 0) >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + (tdPnl != null ? ((tdPnl >= 0 ? '+' : '') + fmt(tdPnl, 2)) : '--') + '</strong></div>'
+            + '<div class="eng-stat-row eng-stat-total">'
+            + '<span><strong style="color:var(--cyan);">Tot:</strong> <strong style="color:var(--green)">' + esc(b.tp_hits != null ? b.tp_hits : '--') + 'TP</strong> · <strong style="color:var(--red)">' + esc(b.sl_hits != null ? b.sl_hits : '--') + 'SL</strong></span>'
             + '<span>WR <strong>' + esc(wr) + '</strong> · <strong style="color:' + (net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (isFinite(net) ? ((net >= 0 ? '+' : '') + fmt(net, 2)) : '--') + '</strong></span></div>'
             + '</article>';
         }}).join('');
@@ -4383,20 +4454,20 @@ def render_command_deck_page() -> str:
 
         var cx = w / 2;
         var cy = h / 2;
-        var radius = Math.min(w * 0.44, h * 0.44); // ~88% box height fill
+        var radius = Math.min(w * 0.45, h * 0.46); // ~92% box height fill
         var t = (state.time || 0) * 0.0008;
 
-        // 1. Soft radial aura
-        var aura = ctx.createRadialGradient(cx, cy, radius * 0.08, cx, cy, radius * 1.22);
-        aura.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
-        aura.addColorStop(0.45, 'rgba(24, 210, 182, 0.14)');
-        aura.addColorStop(1, 'rgba(7, 11, 16, 0)');
+        // 1. Soft dual-tone Quantum Cyan & Electric Violet radial aura
+        var aura = ctx.createRadialGradient(cx, cy, radius * 0.08, cx, cy, radius * 1.24);
+        aura.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
+        aura.addColorStop(0.45, 'rgba(168, 85, 247, 0.16)');
+        aura.addColorStop(1, 'rgba(6, 9, 17, 0)');
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(cx, cy, radius * 1.22, 0, Math.PI * 2);
+        ctx.arc(cx, cy, radius * 1.24, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Left/Right Bezier filaments anchored to sphere rim
+        // 2. Left/Right Bezier filaments anchored to sphere rim + brighter traveling pulses
         var anchors = [-0.62, -0.22, 0.22, 0.62];
         var sides = [-1, 1];
         for (var si = 0; si < sides.length; si++) {{
@@ -4413,28 +4484,45 @@ def render_command_deck_page() -> str:
             ctx.beginPath();
             ctx.moveTo(startX, startY);
             ctx.bezierCurveTo(cp1X, startY, cp2X, endY, endX, endY);
-            ctx.strokeStyle = side < 0 ? 'rgba(24, 210, 182, 0.34)' : 'rgba(245, 158, 11, 0.30)';
-            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = side < 0 ? 'rgba(34, 211, 238, 0.44)' : 'rgba(168, 85, 247, 0.44)';
+            ctx.lineWidth = 1.35;
             ctx.stroke();
+
+            // Brighter traveling energy pulse along cubic Bezier trail
+            if (!reducedMotion) {{
+              var u = ((t * 0.55 + ai * 0.23 + (side > 0 ? 0.4 : 0)) % 1);
+              var inv = 1 - u;
+              var bx = inv*inv*inv*startX + 3*inv*inv*u*cp1X + 3*inv*u*u*cp2X + u*u*u*endX;
+              var by = inv*inv*inv*startY + 3*inv*inv*u*startY + 3*inv*u*u*endY + u*u*u*endY;
+              var pulseCol = side < 0 ? '#22d3ee' : '#c084fc';
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(bx, by, 2.6, 0, Math.PI * 2);
+              ctx.fillStyle = pulseCol;
+              ctx.shadowColor = pulseCol;
+              ctx.shadowBlur = 10;
+              ctx.fill();
+              ctx.restore();
+            }}
           }}
         }}
 
-        // 3. 3D-projected latitude & longitude wireframe
-        ctx.lineWidth = 0.9;
+        // 3. Dual-tone Cyan/Violet 3D-projected latitude & longitude wireframe
+        ctx.lineWidth = 0.95;
         for (var i = -2; i <= 2; i++) {{
           var lat = (i / 3) * (Math.PI / 2);
           var rLat = Math.cos(lat) * radius;
           var yOff = Math.sin(lat) * radius * 0.88;
           ctx.beginPath();
           ctx.ellipse(cx, cy + yOff, rLat, rLat * 0.32, t * 0.25, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+          ctx.strokeStyle = i === 0 ? 'rgba(34, 211, 238, 0.42)' : 'rgba(168, 85, 247, 0.26)';
           ctx.stroke();
         }}
         for (var m = 0; m < 6; m++) {{
           var angle = t + (m * Math.PI) / 6;
           ctx.beginPath();
           ctx.ellipse(cx, cy, Math.abs(Math.cos(angle)) * radius + 4, radius, 0.22, 0, Math.PI * 2);
-          ctx.strokeStyle = m % 2 === 0 ? 'rgba(24, 210, 182, 0.25)' : 'rgba(245, 158, 11, 0.20)';
+          ctx.strokeStyle = m % 2 === 0 ? 'rgba(34, 211, 238, 0.34)' : 'rgba(168, 85, 247, 0.28)';
           ctx.stroke();
         }}
 
@@ -4446,8 +4534,8 @@ def render_command_deck_page() -> str:
           var py = cy + Math.sin(pa * 1.15) * radius * p.d * 0.88;
           ctx.beginPath();
           ctx.arc(px, py, p.s, 0, Math.PI * 2);
-          ctx.fillStyle = p.hue === 0 ? 'rgba(24, 210, 182, 0.48)'
-            : (p.hue === 1 ? 'rgba(245, 158, 11, 0.42)' : 'rgba(125, 211, 252, 0.38)');
+          ctx.fillStyle = p.hue === 0 ? 'rgba(34, 211, 238, 0.56)'
+            : (p.hue === 1 ? 'rgba(168, 85, 247, 0.50)' : 'rgba(16, 185, 129, 0.44)');
           ctx.fill();
         }}
       }}
