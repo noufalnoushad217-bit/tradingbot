@@ -1446,7 +1446,7 @@ def render_command_deck_page() -> str:
     .deck-grid,
     .cd4-grid {{
       display: grid;
-      grid-template-columns: calc(20.5% - 4px) calc(53.5% - 4px) calc(26% - 4px);
+      grid-template-columns: calc(23.5% - 4px) calc(48.5% - 4px) calc(28% - 4px);
       gap: 6px;
       height: calc(100dvh - 74px);
       max-height: calc(100dvh - 74px);
@@ -3442,14 +3442,12 @@ def render_command_deck_page() -> str:
         var miniEl = document.getElementById('dualAccountsMini');
         if (miniEl) {{
           miniEl.innerHTML =
-            '<div class="mkt-tile" style="border-color:rgba(245,158,11,0.35);">'
-            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><strong style="color:var(--amber);">A · ' + esc(accA.login || '472599021') + '</strong><span style="font-size:9px;color:#fde68a;">READ-ONLY</span></div>'
-            + '<div style="color:var(--muted);margin-top:2px;">Bal: <strong style="color:#fff;">' + safeNum(accA.balance, 2) + '</strong></div>'
-            + '<div style="color:var(--muted);">Eq: <strong>' + safeNum(accA.equity, 2) + '</strong> · Pos: ' + esc(unmA.length) + '</div></div>'
-            + '<div class="mkt-tile" style="border-color:' + (accB.routing_ready ? 'rgba(34,197,94,0.55)' : 'rgba(255,107,26,0.55)') + ';">'
-            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><strong style="color:#86efac;">B · ' + esc(accB.login || '473214462') + '</strong><span style="font-size:9px;color:' + (accB.routing_ready ? '#86efac' : '#fbbf24') + ';">' + esc(accB.status || 'PRIMARY') + '</span></div>'
-            + '<div style="color:var(--muted);margin-top:2px;">Bal: <strong style="color:#fff;">' + safeNum(accB.balance, 2) + '</strong> · Eq: <strong style="color:var(--green);">' + safeNum(accB.equity, 2) + '</strong></div>'
-            + '<div style="color:var(--muted);">Algo: <strong style="color:' + (accB.algo_trading_on ? 'var(--green)' : 'var(--red)') + ';">' + (accB.algo_trading_on === true ? 'ON' : (accB.algo_trading_on === false ? 'OFF' : '--')) + '</strong> · XAU/BTC: ' + ((accB.symbols_ready && accB.symbols_ready.XAUUSDm && accB.symbols_ready.BTCUSDm) ? 'OK' : '--') + '</div></div>';
+            '<div class="mkt-tile" style="border-color:rgba(168,85,247,0.35);">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><strong style="color:var(--cyan);">A · ' + esc(accA.login || '472599021') + '</strong><span style="font-size:8.5px;color:#d8b4fe;">READ-ONLY</span></div>'
+            + '<div style="color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;">Bal <strong style="color:#fff;">' + safeNum(accA.balance, 2) + '</strong> · Eq <strong>' + safeNum(accA.equity, 2) + '</strong> · P:' + esc(unmA.length) + '</div></div>'
+            + '<div class="mkt-tile" style="border-color:' + (accB.routing_ready ? 'rgba(16,185,129,0.5)' : 'rgba(168,85,247,0.5)') + ';">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><strong style="color:#34d399;">B · ' + esc(accB.login || '473214462') + '</strong><span style="font-size:8.5px;color:' + (accB.routing_ready ? '#34d399' : '#fbbf24') + ';">' + esc(accB.status || 'PRIMARY') + '</span></div>'
+            + '<div style="color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;">Bal <strong style="color:#fff;">' + safeNum(accB.balance, 2) + '</strong> · Eq <strong style="color:var(--green);">' + safeNum(accB.equity, 2) + '</strong> · Algo <strong style="color:' + (accB.algo_trading_on ? 'var(--green)' : 'var(--red)') + ';">' + (accB.algo_trading_on === true ? 'ON' : (accB.algo_trading_on === false ? 'OFF' : '--')) + '</strong></div></div>';
         }}
         var fullEl = document.getElementById('dualAccountsFull');
         if (fullEl) {{
