@@ -1576,8 +1576,8 @@ def render_command_deck_page() -> str:
     .r-reactor-box {{
       position: relative;
       display: grid;
-      grid-template-columns: minmax(136px, 158px) minmax(0, 1fr) minmax(136px, 158px);
-      gap: 8px;
+      grid-template-columns: minmax(152px, 172px) minmax(0, 1fr) minmax(152px, 172px);
+      gap: 6px;
       align-items: stretch;
       padding: 8px;
       width: 100%;
@@ -1654,8 +1654,8 @@ def render_command_deck_page() -> str:
       transition: border-color 0.15s ease, transform 0.15s ease;
     }}
     .r-node:hover {{ border-color: #22d3ee; transform: translateY(-1px); }}
-    .r-node .top {{ display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; font-weight: 800; color: #f1f5f9; gap: 4px; min-width: 0; }}
-    .r-node .top span:first-child {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }}
+    .r-node .top {{ display: flex; justify-content: space-between; align-items: center; font-size: 9px; letter-spacing: 0.02em; font-weight: 800; color: #f1f5f9; gap: 4px; min-width: 0; }}
+    .r-node .top span:first-child {{ overflow: visible; text-overflow: clip; white-space: nowrap; }}
     .r-node .sub {{ font-size: 8.5px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
     .r-n-tl {{ border-left: 3px solid #22d3ee; }}
     .r-n-bl {{ border-left: 3px solid #10b981; }}
@@ -3459,14 +3459,14 @@ def render_command_deck_page() -> str:
           var tdSl = Number(b.today_sl || 0);
           var tdPnl = (b.today_pnl != null && isFinite(Number(b.today_pnl))) ? Number(b.today_pnl) : null;
           return '<article class="eng-card" data-source="' + esc(b.source) + '" title="Click for date-wise history drill-down">'
-            + '<div class="eng-top"><div><div class="eng-title">' + esc(b.engine) + ' · ' + esc(b.magic) + '</div><div class="eng-sub">' + esc(b.label) + '</div></div>'
+            + '<div class="eng-top"><div><div class="eng-title">' + esc(b.engine) + ' · ' + esc(b.magic) + '</div><div class="eng-sub">Net: <strong style="color:' + (net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (isFinite(net) ? ((net >= 0 ? '+' : '') + fmt(net, 2)) : '--') + '</strong> · ' + esc(b.label) + '</div></div>'
             + '<span class="pill ' + (b.runner_active ? 'pill-green' : '') + '">' + (b.runner_active ? esc(b.run_mode) : 'IDLE') + '</span></div>'
             + '<div class="eng-stat-row eng-stat-today">'
             + '<span><strong style="color:#6ee7b7;">Today:</strong> ' + esc(tdT) + 'T·<strong style="color:var(--green)">' + esc(tdTp) + 'TP</strong>·<strong style="color:var(--red)">' + esc(tdSl) + 'SL</strong></span>'
             + '<strong style="color:' + ((tdPnl || 0) >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + (tdPnl != null ? ((tdPnl >= 0 ? '+' : '') + fmt(tdPnl, 2)) : '--') + '</strong></div>'
             + '<div class="eng-stat-row eng-stat-total">'
             + '<span><strong style="color:var(--cyan);">Tot:</strong> <strong style="color:var(--green)">' + esc(b.tp_hits != null ? b.tp_hits : '--') + 'TP</strong>·<strong style="color:var(--red)">' + esc(b.sl_hits != null ? b.sl_hits : '--') + 'SL</strong></span>'
-            + '<span>WR <strong>' + esc(wr) + '</strong> <strong style="color:' + (net >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (isFinite(net) ? ((net >= 0 ? '+' : '') + fmt(net, 2)) : '--') + '</strong></span></div>'
+            + '<span>WR <strong>' + esc(wr) + '</strong></span></div>'
             + '</article>';
         }}).join('');
         document.querySelectorAll('.eng-card').forEach(function (c) {{
