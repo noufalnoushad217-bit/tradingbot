@@ -1417,25 +1417,134 @@ def render_command_deck_page() -> str:
     .view-pane {{ display: none; height: 100%; width: 100%; min-height: 0; min-width: 0; overflow: hidden; padding: 10px; }}
     .view-pane.active {{ display: flex; flex-direction: column; gap: 10px; }}
 
-    .deck-grid {{
-      display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1.22fr) minmax(0, 0.96fr); gap: 10px;
-      height: 100%; width: 100%; min-height: 0; min-width: 0; overflow: hidden;
+    /* Command Deck v4.0 — Mockup-Matched Grid & Reactor CSS (UI ONLY) */
+    :root {{
+      --bg-obsidian: #070b10;
+      --panel-bg: #0c1219;
+      --panel-border: rgba(94, 142, 168, 0.22);
+      --glow-teal: #18d2b6;
+      --glow-amber: #f59e0b;
+      --glow-crimson: #ef4444;
     }}
-    .col {{ display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; overflow: hidden; }}
-    .col-center {{
+    .deck-grid,
+    .cd4-grid {{
       display: grid;
-      grid-template-rows: minmax(210px, 1fr) minmax(130px, 0.54fr) minmax(168px, 0.72fr);
-      gap: 10px;
+      grid-template-columns: minmax(250px, 22fr) minmax(480px, 52fr) minmax(290px, 26fr);
+      gap: 8px;
+      height: 100%;
+      width: 100%;
+      min-height: 0;
+      min-width: 0;
+      background: var(--bg-obsidian);
+      overflow: hidden;
+    }}
+    .col {{ display: flex; flex-direction: column; gap: 7px; min-height: 0; min-width: 0; overflow: hidden; }}
+    .cd4-col-left {{
+      display: grid;
+      grid-template-rows: 118px auto minmax(0, 1fr);
+      gap: 7px;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }}
+    .col-center,
+    .cd4-col-center {{
+      display: grid;
+      grid-template-rows: minmax(0, 52fr) minmax(0, 24fr) minmax(0, 24fr);
+      gap: 7px;
       height: 100%;
       min-height: 0;
       min-width: 0;
       align-items: stretch;
       overflow: hidden;
     }}
-    .col-center > .holo-panel {{
+    .cd4-col-right {{
+      display: grid;
+      grid-template-rows: minmax(0, 27fr) minmax(0, 53fr) minmax(0, 20fr);
+      gap: 7px;
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      align-items: stretch;
+      overflow: hidden;
+    }}
+    .cd4-col-center > .holo-panel,
+    .cd4-col-right > .holo-panel,
+    .cd4-col-right > article.holo-panel {{
       align-self: stretch;
       height: 100%;
       min-height: 0;
+      overflow: hidden;
+    }}
+    .cd4-reactor-shell {{
+      position: relative;
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr) 118px;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(24, 210, 182, 0.08), var(--panel-bg) 72%);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }}
+    .cd4-reactor-rail {{
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      z-index: 3;
+    }}
+    .cd4-engine-pill {{
+      background: rgba(10, 17, 24, 0.78);
+      border: 1px solid rgba(24, 210, 182, 0.35);
+      border-left: 3px solid var(--glow-amber);
+      border-radius: 4px;
+      padding: 5px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.25;
+      backdrop-filter: blur(4px);
+    }}
+    .cd4-core-tag {{
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 3;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(7, 11, 16, 0.56);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      text-align: center;
+    }}
+    .cd4-heatmap-grid {{
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: 4px;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+    }}
+    .cd4-heatmap-grid .q-hm-tile {{
+      padding: 3px 4px;
+      font-size: 8.5px;
+      justify-content: space-between;
+      overflow: hidden;
+    }}
+    .cd4-heatmap-grid .q-hm-tile strong {{
+      font-size: 9.5px;
+      line-height: 1.05;
     }}
     .holo-panel {{
       background: var(--panel);
@@ -2136,8 +2245,8 @@ def render_command_deck_page() -> str:
 
       <!-- VIEW 1: MAIN COMMAND DECK -->
       <section class="view-pane active" id="view-deck">
-        <div class="deck-grid">
-          <div class="col">
+        <div class="deck-grid cd4-grid">
+          <div class="col cd4-col-left">
             <div class="holo-panel q-hero-kpi" id="heroKpiCard" title="Live Account B &amp; Shadow Telemetry Pulse">
               <div>
                 <div style="font-size:9.5px;font-weight:800;letter-spacing:0.6px;color:var(--muted);text-transform:uppercase;">QUANTUM AI SIGNAL PULSE</div>
@@ -2153,31 +2262,30 @@ def render_command_deck_page() -> str:
             <div class="engine-stack" id="engineStack"></div>
           </div>
 
-          <div class="col col-center">
+          <div class="col col-center cd4-col-center">
             <div class="holo-panel core-card" id="neuralCoreBtn" title="Click to open Self-Learner & Research Lab Diagnostics">
-              <div class="sec-head" style="width:100%;margin-bottom:2px;flex-shrink:0;">
+              <div class="sec-head" style="width:100%;margin-bottom:4px;flex-shrink:0;">
                 <span>Holographic Quantum Liquidity Reactor</span>
                 <span class="pill pill-green" id="reactorLivePill">4/4 LIVE</span>
               </div>
-              <div class="core-stage q-reactor-wrap">
-                <div class="q-reactor-side left">
-                  <span class="q-flank-pill">270001 · AMD_SMC</span>
-                  <span class="q-flank-pill">270002 · SR_SHIFT</span>
+              <div class="core-stage cd4-reactor-shell">
+                <div class="cd4-reactor-rail">
+                  <div class="cd4-engine-pill"><span style="color:var(--glow-teal);">270001</span><br/>AMD_SMC</div>
+                  <div class="cd4-engine-pill"><span style="color:var(--glow-teal);">270002</span><br/>SR_SHIFT</div>
                 </div>
                 <div class="q-reactor-canvas-frame">
                   <canvas id="reactor-canvas"></canvas>
-                  <div class="reactor-center-hud">
-                    <strong>QUANTUM CORE</strong>
-                    <span id="coreSub">4/4 Live</span>
-                    <div class="reactor-regime-tag" id="reactorRegimeTag">XAU CHOP · BTC CHOP</div>
+                  <div class="cd4-core-tag">
+                    <span style="color:#fff;">QUANTUM CORE</span> · <span id="coreSub" style="color:var(--glow-teal);">4/4 LIVE</span>
+                    <div id="reactorRegimeTag" style="font-size:9px;color:#fde68a;margin-top:1px;">XAU CHOP · BTC CHOP</div>
                   </div>
                 </div>
-                <div class="q-reactor-side right">
-                  <span class="q-flank-pill">270003 · EMA_PULL12</span>
-                  <span class="q-flank-pill">270004 · TG_SIGNAL</span>
+                <div class="cd4-reactor-rail">
+                  <div class="cd4-engine-pill"><span style="color:var(--glow-amber);">270003</span><br/>EMA_PULL12</div>
+                  <div class="cd4-engine-pill"><span style="color:var(--glow-amber);">270004</span><br/>TG_SIGNAL</div>
                 </div>
               </div>
-              <div id="coreDiagLine" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.25;flex-shrink:0;"></div>
+              <div id="coreDiagLine" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.25;margin-top:3px;flex-shrink:0;"></div>
             </div>
 
             <div class="holo-panel q-canvas-card">
@@ -2199,16 +2307,16 @@ def render_command_deck_page() -> str:
             </div>
           </div>
 
-          <div class="col">
-            <div class="holo-panel" style="padding:8px 10px;flex-shrink:0;">
-              <div class="sec-head" style="margin-bottom:5px;">
+          <div class="col cd4-col-right">
+            <div class="holo-panel" style="padding:7px 9px;display:flex;flex-direction:column;min-height:0;">
+              <div class="sec-head" style="margin-bottom:4px;flex-shrink:0;">
                 <span>Quantitative Heatmap Matrix</span>
-                <span style="font-size:9.5px;color:var(--muted);">ENGINES &amp; SYMBOLS</span>
+                <span style="font-size:9.5px;color:var(--muted);">7×3 MATRIX</span>
               </div>
-              <div class="q-heatmap-grid" id="quantHeatmapGrid"></div>
+              <div class="cd4-heatmap-grid" id="quantHeatmapGrid"></div>
             </div>
 
-            <article class="holo-panel shadow-lb-card" id="shadowEnginesCard" aria-label="Shadow Trading Engines Leaderboard" style="flex:1.25;">
+            <article class="holo-panel shadow-lb-card" id="shadowEnginesCard" aria-label="Shadow Trading Engines Leaderboard">
               <div class="sec-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <span style="color:#fff;cursor:pointer;" onclick="openShadowModal()" title="Open Shadow Trading Engines $100/$200 D/W/M Modal">SHADOW TRADING ENGINES (ACTIVE) <span style="color:var(--amber);font-size:10px;">📊</span></span>
                 <div style="display:flex;gap:5px;align-items:center;">
@@ -3320,29 +3428,29 @@ def render_command_deck_page() -> str:
         if (heroVal) heroVal.textContent = String(heroNodes);
         if (heroSub) heroSub.textContent = 'AI Signals & Shadow Nodes · 6/6 LIVE';
 
-        // Denser 12-tile (4x3) Quantitative Heatmap Matrix
+        // Dense 21-tile (7x3) Quantitative Heatmap Matrix
         var hmEl = document.getElementById('quantHeatmapGrid');
         if (hmEl) {{
           var hmTiles = [];
           engArr.slice(0, 4).forEach(function (eng) {{
             var np = Number(eng.net_pnl != null ? eng.net_pnl : eng.realized_pnl_7d || 0);
             var cls = np > 0 ? 'pos' : (np < 0 ? 'neg' : 'neu');
-            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(eng.engine || eng.name) + '</span><strong>' + esc(fmtPnl(np)) + '</strong><span style="color:var(--muted);">WR ' + esc(eng.win_rate != null ? Number(eng.win_rate).toFixed(0) + '%' : '--') + '</span></div>');
+            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(String(eng.engine || eng.name).slice(0, 8)) + '</span><strong>' + esc(fmtPnl(np)) + '</strong></div>');
           }});
-          hmTiles.push('<div class="q-hm-tile ' + (w27Pnl >= 0 ? 'pos' : 'neg') + '"><span style="color:var(--muted);">270005 H1</span><strong>' + esc(fmtPnl(w27Pnl)) + '</strong><span style="color:var(--amber);">DRY_RUN</span></div>');
+          hmTiles.push('<div class="q-hm-tile ' + (w27Pnl >= 0 ? 'pos' : 'neg') + '"><span style="color:var(--muted);">270005</span><strong>' + esc(fmtPnl(w27Pnl)) + '</strong></div>');
           (STATE.markets || []).slice(0, 3).forEach(function (m) {{
             var chg = Number(m.d1_change_pct || 0);
             var cls = chg > 0 ? 'pos' : (chg < 0 ? 'neg' : 'neu');
-            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(m.symbol || '--') + '</span><strong>' + esc(m.bid != null ? Number(m.bid).toFixed(1) : '--') + '</strong><span style="color:var(--muted);">' + esc(m.regime || 'LIVE') + '</span></div>');
+            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(String(m.symbol || '--').replace('USDm','')) + '</span><strong>' + esc(m.bid != null ? Number(m.bid).toFixed(0) : '--') + '</strong></div>');
           }});
           var shRows = (STATE.shadow_engines_leaderboard && Array.isArray(STATE.shadow_engines_leaderboard.rows)) ? STATE.shadow_engines_leaderboard.rows : [];
-          shRows.slice(0, 4).forEach(function (r, idx) {{
+          shRows.slice(0, 13).forEach(function (r, idx) {{
             var sp = Number(r.net_pnl_usd || 0);
             var cls = sp > 0 ? 'pos' : (sp < 0 ? 'neg' : 'neu');
-            var shortNm = String(r.name || ('SH#' + (idx + 1))).replace('XAUUSDm_', 'XAU ').replace('USTECm_', 'NAS ').slice(0, 11);
-            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(shortNm) + '</span><strong>' + esc(fmtPnl(sp)) + '</strong><span style="color:var(--muted);">' + esc(r.badge === 'MTF_PASS' ? 'MTF_PASS' : 'SHADOW') + '</span></div>');
+            var shortNm = String(r.name || ('SH#' + (idx + 1))).replace('XAUUSDm_', 'XAU ').replace('USTECm_', 'NAS ').slice(0, 7);
+            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(shortNm) + '</span><strong>' + esc(fmtPnl(sp)) + '</strong></div>');
           }});
-          hmEl.innerHTML = hmTiles.slice(0, 12).join('');
+          hmEl.innerHTML = hmTiles.slice(0, 21).join('');
         }}
         if (typeof window.drawQuantumPanels === 'function') window.drawQuantumPanels();
 
