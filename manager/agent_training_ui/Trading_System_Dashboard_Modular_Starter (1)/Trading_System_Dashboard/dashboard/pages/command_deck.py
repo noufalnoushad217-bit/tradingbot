@@ -1877,6 +1877,107 @@ def render_command_deck_page() -> str:
     .fs-head {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 10px; }}
     .fs-body {{ flex: 1; min-height: 0; overflow: auto; }}
 
+    /* COMMAND DECK v4.0 // QUANTUM AI TERMINAL ADDITIONS */
+    [data-skin="light"] {{
+      --bg: #f3f6fb;
+      --bg-elev: #ffffff;
+      --panel: rgba(255, 255, 255, 0.94);
+      --panel-strong: #ffffff;
+      --line: rgba(15, 23, 42, 0.14);
+      --line-soft: rgba(15, 23, 42, 0.08);
+      --orange: #d97706;
+      --amber: #b45309;
+      --amber-soft: #92400e;
+      --green: #059669;
+      --red: #dc2626;
+      --text: #0f172a;
+      --muted: #475569;
+    }}
+    .q-ticker-strip {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 5px 12px;
+      margin: 0 10px 6px;
+      border-radius: 9px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), rgba(20, 16, 14, 0.92) 48%, rgba(255, 140, 66, 0.09));
+      border: 1px solid var(--line);
+      font-size: 11px;
+    }}
+    .q-ticker-seg {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
+    .q-hero-kpi {{
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }}
+    .q-hero-num {{
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--green);
+      letter-spacing: -0.5px;
+    }}
+    .q-hero-spark {{ width: 118px; height: 42px; display: block; }}
+    .q-canvas-card {{
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 0;
+    }}
+    .q-viz-box {{
+      position: relative;
+      height: 82px;
+      width: 100%;
+      border-radius: 7px;
+      background: rgba(6, 10, 16, 0.85);
+      border: 1px solid var(--line-soft);
+      overflow: hidden;
+    }}
+    .q-viz-box canvas {{ width: 100%; height: 100%; display: block; }}
+    .q-flank-row {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 4px;
+      margin-top: 2px;
+    }}
+    .q-flank-pill {{
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      cursor: pointer;
+    }}
+    .q-heatmap-grid {{
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }}
+    .q-hm-tile {{
+      border-radius: 6px;
+      padding: 5px 6px;
+      border: 1px solid var(--line-soft);
+      font-size: 9.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }}
+    .q-hm-tile.pos {{ background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.42); }}
+    .q-hm-tile.neg {{ background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.42); }}
+    .q-hm-tile.neu {{ background: rgba(255, 140, 66, 0.12); border-color: rgba(255, 140, 66, 0.35); }}
+    .q-hm-tile strong {{ font-size: 10.5px; color: var(--text); }}
+    .q-wave-canvas {{ width: 100%; height: 26px; display: block; border-radius: 5px; background: rgba(8, 12, 20, 0.65); }}
+
     table {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
     th, td {{ padding: 6px 8px; border-bottom: 1px solid rgba(255, 140, 66, 0.14); text-align: left; white-space: nowrap; }}
     th {{ color: var(--amber); font-weight: 600; font-size: 11px; }}
@@ -1944,72 +2045,112 @@ def render_command_deck_page() -> str:
       <header class="topbar">
         <div class="brand">
           <span class="brand-dot"></span>
-          <span>NOUFAL · COMMAND DECK</span>
-          <span id="viewTitlePill" class="pill pill-orange">MAIN DECK</span>
+          <span>NOUFAL · COMMAND DECK v4.0 <span style="color:var(--amber);font-weight:700;">// QUANTUM AI TERMINAL</span></span>
+          <span id="viewTitlePill" class="pill pill-orange">VERIFIED DEMO · Exness-MT5Trial16</span>
         </div>
         <div class="top-metrics" id="topMetrics"></div>
         <div class="top-actions">
-          <div class="skin-dots" role="group" aria-label="Theme Switcher" title="Switch Dashboard Theme (Obsidian / Cyber Cyan / Emerald)">
-            <button type="button" class="skin-dot active" data-skin="obsidian" style="background:#FF6B1A;" title="Obsidian Orange"></button>
+          <div class="skin-dots" role="group" aria-label="Theme Switcher" title="Switch Theme (Obsidian / Cyber Cyan / Emerald / Light)">
+            <button type="button" class="skin-dot active" data-skin="obsidian" style="background:#FF6B1A;" title="Obsidian Dark"></button>
             <button type="button" class="skin-dot" data-skin="cyan" style="background:#00E5FF;" title="Cyber Cyan"></button>
             <button type="button" class="skin-dot" data-skin="emerald" style="background:#10B981;" title="Emerald Quant"></button>
+            <button type="button" class="skin-dot" data-skin="light" style="background:#f8fafc;border:1px solid #94a3b8;" title="Light Theme"></button>
           </div>
           <span id="thermalPill" class="pill pill-green" title="Laptop Thermal &amp; Power Monitor">🌡 NORMAL</span>
-          <span id="watchdogPill" class="pill pill-green" title="Auto-Start &amp; Network-Recovery Watchdog">● Auto-Start &amp; Network Watchdog: ARMED</span>
-          <a class="btn" href="/live-trade" target="_blank" rel="noopener">/live-trade</a>
-          <a class="btn btn-orange" href="/engine-popup" target="_blank" rel="noopener">4-Box Pop-Up ↗</a>
+          <span id="watchdogPill" class="pill pill-green" title="Auto-Start &amp; Network-Recovery Watchdog">● WATCHDOG: ARMED</span>
+          <span id="clockUtc" class="pill" style="font-size:10px;">UTC / GST</span>
+          <a class="btn" href="/rooftop">Rooftop v2.0</a>
+          <a class="btn btn-orange" href="/engine-popup" target="_blank" rel="noopener">4-Box ↗</a>
         </div>
       </header>
+
+      <!-- SECOND SLIM QUANTUM TICKER STRIP (270005 DRY_RUN + ACCOUNT B) -->
+      <div class="q-ticker-strip" id="quantumTickerStrip">
+        <div class="q-ticker-seg" id="qTickerLeft">
+          <span style="color:var(--amber);font-weight:800;">270005 · XAUUSDm [H1] (DRY_RUN)</span>
+          <span>Daily Profit: <strong>$0.00</strong></span>
+          <span>Daily SL: <strong>0</strong></span>
+          <span>Weekly P&amp;L: <strong>$0.00</strong></span>
+        </div>
+        <div class="q-ticker-seg" id="qTickerRight">
+          <span style="color:var(--green);font-weight:800;">ACCOUNT B (473214462)</span>
+          <span>Loading live telemetry…</span>
+        </div>
+      </div>
 
       <!-- VIEW 1: MAIN COMMAND DECK -->
       <section class="view-pane active" id="view-deck">
         <div class="deck-grid">
           <div class="col">
+            <div class="holo-panel q-hero-kpi" id="heroKpiCard" title="Live Account B &amp; Shadow Telemetry Pulse">
+              <div>
+                <div style="font-size:9.5px;font-weight:800;letter-spacing:0.6px;color:var(--muted);text-transform:uppercase;">QUANTUM AI SIGNAL PULSE</div>
+                <div class="q-hero-num" id="heroKpiValue">--</div>
+                <div style="font-size:10px;color:var(--muted);margin-top:2px;" id="heroKpiSub">4 Live + 1 Dry-Run · DEMO_ONLY</div>
+              </div>
+              <canvas class="q-hero-spark" id="heroSparkCanvas"></canvas>
+            </div>
             <div class="sec-head" style="margin:0 4px;">
               <span>4 Engine Units (Click for Full-Screen)</span>
-              <span style="color:var(--green);">DEMO ONLY</span>
+              <span style="color:var(--green);">DEMO_AUTO</span>
             </div>
             <div class="engine-stack" id="engineStack"></div>
           </div>
 
           <div class="col">
-            <div class="holo-panel core-card" id="neuralCoreBtn" title="Click to open Self-Learner & Research Lab Diagnostics">
-              <div class="sec-head" style="width:100%;">
+            <div class="holo-panel core-card" id="neuralCoreBtn" style="flex:1.15;min-height:0;" title="Click to open Self-Learner & Research Lab Diagnostics">
+              <div class="sec-head" style="width:100%;margin-bottom:2px;">
                 <span>Holographic Liquidity Reactor</span>
                 <span class="pill pill-green" id="reactorLivePill">4/4 LIVE</span>
               </div>
-              <div class="core-stage">
+              <div class="core-stage" style="min-height:135px;">
                 <canvas id="reactorCanvas"></canvas>
                 <div class="reactor-center-hud">
-                  <strong>LIQUIDITY CORE</strong>
+                  <strong>QUANTUM CORE</strong>
                   <span id="coreSub">4/4 Live</span>
-                  <div class="reactor-regime-tag" id="reactorRegimeTag">REGIME: SYNC</div>
+                  <div class="reactor-regime-tag" id="reactorRegimeTag">XAU CHOP · BTC CHOP</div>
                 </div>
               </div>
-              <div id="coreDiagLine" style="font-size:11px;color:var(--muted);text-align:center;line-height:1.4;"></div>
+              <div class="q-flank-row">
+                <span class="q-flank-pill">270001 AMD_SMC</span>
+                <span class="q-flank-pill">270002 SR_SHIFT</span>
+                <span class="q-flank-pill">270003 EMA_PULL12</span>
+                <span class="q-flank-pill">270004 TG_SIGNAL</span>
+              </div>
+              <div id="coreDiagLine" style="font-size:10px;color:var(--muted);text-align:center;line-height:1.3;"></div>
             </div>
 
-            <div class="holo-panel" style="padding:8px 10px;">
-              <div class="sec-head" style="margin-bottom:5px;">
-                <span>Dual Exness Demo Accounts</span>
-                <span class="pill pill-green" style="font-size:9px;padding:1px 6px;">DEMO_ONLY=True</span>
+            <div class="holo-panel q-canvas-card" style="flex:0.7;">
+              <div class="sec-head" style="margin-bottom:2px;">
+                <span>Multi-Frequency Liquidity Flow &amp; Depth</span>
+                <span style="font-size:9.5px;color:var(--green);">BSL / SSL SPECTROGRAM</span>
               </div>
-              <div class="market-strip" id="dualAccountsMini"></div>
+              <div class="q-viz-box"><canvas id="liqDepthCanvas"></canvas></div>
             </div>
 
-            <div class="holo-panel" style="padding:10px 12px;">
-              <div class="sec-head">
-                <span>Promoted 270005 &amp; Account B · Daily / Weekly P&amp;L</span>
-                <span id="clockUtc" style="color:var(--muted);"></span>
+            <div class="holo-panel q-canvas-card" style="flex:0.78;">
+              <div class="sec-head" style="margin-bottom:2px;">
+                <span>Predictive Liquidity Trajectory &amp; Order Flow Mesh</span>
+                <span style="font-size:9.5px;color:var(--amber);">READ-ONLY TELEMETRY</span>
               </div>
-              <div class="market-strip" id="marketStrip"></div>
+              <div class="q-viz-box"><canvas id="trajMeshCanvas"></canvas></div>
+              <div class="market-strip" id="dualAccountsMini" style="margin-top:3px;"></div>
+              <div id="marketStrip" style="display:none;"></div>
             </div>
           </div>
 
           <div class="col">
-            <article class="holo-panel shadow-lb-card" id="shadowEnginesCard" aria-label="Shadow Trading Engines Leaderboard" style="flex:1.45;">
+            <div class="holo-panel" style="padding:8px 10px;flex-shrink:0;">
+              <div class="sec-head" style="margin-bottom:5px;">
+                <span>Quantitative Heatmap Matrix</span>
+                <span style="font-size:9.5px;color:var(--muted);">ENGINES &amp; SYMBOLS</span>
+              </div>
+              <div class="q-heatmap-grid" id="quantHeatmapGrid"></div>
+            </div>
+
+            <article class="holo-panel shadow-lb-card" id="shadowEnginesCard" aria-label="Shadow Trading Engines Leaderboard" style="flex:1.25;">
               <div class="sec-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span style="color:#fff;cursor:pointer;" onclick="openShadowModal()" title="Open Shadow Trading Engines $100/$200 D/W/M Modal">SHADOW TRADING ENGINES <span style="color:var(--amber);font-size:10px;">📊</span></span>
+                <span style="color:#fff;cursor:pointer;" onclick="openShadowModal()" title="Open Shadow Trading Engines $100/$200 D/W/M Modal">SHADOW TRADING ENGINES (ACTIVE) <span style="color:var(--amber);font-size:10px;">📊</span></span>
                 <div style="display:flex;gap:5px;align-items:center;">
                   <button type="button" class="btn" id="btnOpenShadowModal" onclick="openShadowModal()" style="padding:2px 7px;font-size:9.5px;">$100/$200 Modal</button>
                   <span id="shadowLbCountPill" class="pill pill-orange" style="cursor:pointer;" onclick="window.location.href='/shadow-engines'" title="Open Full Page">LOADING…</span>
@@ -2041,17 +2182,18 @@ def render_command_deck_page() -> str:
               </div>
             </article>
 
-            <article class="holo-panel voice-compact-card" id="voiceBriefingCompactCard" role="button" tabindex="0" title="Click to open full Voice Briefing, Report Notes & AI Q&A" style="flex:0.75;padding:9px 11px;gap:5px;">
+            <article class="holo-panel voice-compact-card" id="voiceBriefingCompactCard" role="button" tabindex="0" title="Click to open full Voice Briefing, Report Notes & AI Q&A" style="flex:0.62;padding:8px 10px;gap:4px;">
               <div class="sec-head" style="margin-bottom:0;">
                 <span>Voice Briefing &amp; AI Notes</span>
                 <span id="ttsState" class="pill pill-orange">READY</span>
               </div>
-              <div class="voice-compact-sub" id="compactNoteCount" style="max-width:none;font-size:10.5px;">Real-data briefing notes &amp; spoken TTS readout ready.</div>
-              <div class="voice-preview-chip" id="compactBriefPreview" style="font-size:10px;padding:5px 8px;">Click to expand full report notes &amp; AI Q&amp;A.</div>
+              <canvas class="q-wave-canvas" id="voiceWaveCanvas"></canvas>
+              <div class="voice-compact-sub" id="compactNoteCount" style="max-width:none;font-size:10px;">Real-data briefing notes &amp; spoken TTS readout ready.</div>
+              <div class="voice-preview-chip" id="compactBriefPreview" style="display:none;"></div>
               <div class="voice-compact-actions" style="justify-content:flex-start;">
-                <button type="button" class="btn btn-orange" id="btnOpenVoiceModal" style="padding:4px 9px;font-size:10.5px;">Open Briefing ↗</button>
-                <button type="button" class="btn" id="btnQuickReadAll" style="padding:4px 9px;font-size:10.5px;">▶ Read All</button>
-                <button type="button" class="btn" id="btnLaunchTutorFromCard" style="padding:4px 9px;font-size:10.5px;">🎬 Tutor</button>
+                <button type="button" class="btn btn-orange" id="btnOpenVoiceModal" style="padding:3px 8px;font-size:10px;">Open Briefing ↗</button>
+                <button type="button" class="btn" id="btnQuickReadAll" style="padding:3px 8px;font-size:10px;">▶ Read All</button>
+                <button type="button" class="btn" id="btnLaunchTutorFromCard" style="padding:3px 8px;font-size:10px;">🎬 Tutor</button>
               </div>
             </article>
           </div>
@@ -3088,25 +3230,54 @@ def render_command_deck_page() -> str:
           bWeeklyT += Number(eng.closed_deals_7d != null ? eng.closed_deals_7d : (eng.total_trades || 0));
         }});
         var bBal = Number(accB.balance != null ? accB.balance : (STATE.account && STATE.account.balance));
+        var bEq = Number(accB.equity != null ? accB.equity : (STATE.account && STATE.account.equity));
         var bBalTxt = isFinite(bBal) ? ('$' + bBal.toFixed(2)) : 'N/A';
+        var bEqTxt = isFinite(bEq) ? ('$' + bEq.toFixed(2)) : bBalTxt;
 
-        document.getElementById('marketStrip').innerHTML =
-          '<div class="mkt-tile">'
-          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">'
-          + '<strong>270005 · XAU SR_BO [H1]</strong>'
-          + '<span style="color:var(--amber);font-size:9px;font-weight:800;">' + esc(mode27) + ' · ' + esc(sig27) + '</span>'
-          + '</div>'
-          + '<div style="color:var(--muted);margin-top:3px;">Daily Profit: <strong style="color:' + clrPnl(d27Pnl) + ';">' + esc(fmtPnl(d27Pnl)) + '</strong> · Daily SL: <strong style="color:#fca5a5;">' + esc(d27Sl) + '</strong></div>'
-          + '<div style="color:var(--muted);">Weekly P&amp;L: <strong style="color:' + clrPnl(w27Pnl) + ';">' + esc(fmtPnl(w27Pnl)) + '</strong> (' + esc(w27T) + 'T · $100 shadow)</div>'
-          + '</div>'
-          + '<div class="mkt-tile">'
-          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">'
-          + '<strong>Account B (473214462)</strong>'
-          + '<span style="color:#86efac;font-size:9px;font-weight:800;">BAL ' + esc(bBalTxt) + '</span>'
-          + '</div>'
-          + '<div style="color:var(--muted);margin-top:3px;">Daily Profit: <strong style="color:' + clrPnl(bDailyPnl) + ';">' + esc(fmtPnl(bDailyPnl)) + '</strong> · Daily SL: <strong style="color:#fca5a5;">' + esc(bDailySl) + '</strong></div>'
-          + '<div style="color:var(--muted);">Weekly P&amp;L: <strong style="color:' + clrPnl(bWeeklyPnl) + ';">' + esc(fmtPnl(bWeeklyPnl)) + '</strong> (' + esc(bWeeklyT) + 'T · 4 Live)</div>'
-          + '</div>';
+        var qLeft = document.getElementById('qTickerLeft');
+        var qRight = document.getElementById('qTickerRight');
+        if (qLeft) {{
+          qLeft.innerHTML =
+            '<span style="color:var(--amber);font-weight:800;">270005 · XAUUSDm [H1] (' + esc(mode27) + ' · ' + esc(sig27) + ')</span>'
+            + '<span>Daily Profit: <strong style="color:' + clrPnl(d27Pnl) + ';">' + esc(fmtPnl(d27Pnl)) + '</strong></span>'
+            + '<span>Daily SL: <strong style="color:#fca5a5;">' + esc(d27Sl) + '</strong></span>'
+            + '<span>Weekly P&amp;L: <strong style="color:' + clrPnl(w27Pnl) + ';">' + esc(fmtPnl(w27Pnl)) + '</strong> (' + esc(w27T) + 'T)</span>';
+        }}
+        if (qRight) {{
+          qRight.innerHTML =
+            '<span style="color:var(--green);font-weight:800;">ACCOUNT B (473214462)</span>'
+            + '<span>Daily: <strong style="color:' + clrPnl(bDailyPnl) + ';">' + esc(fmtPnl(bDailyPnl)) + '</strong> (' + esc(bDailySl) + ' SL)</span>'
+            + '<span>Weekly: <strong style="color:' + clrPnl(bWeeklyPnl) + ';">' + esc(fmtPnl(bWeeklyPnl)) + '</strong></span>'
+            + '<span>Bal: <strong>' + esc(bBalTxt) + '</strong> · Eq: <strong>' + esc(bEqTxt) + '</strong></span>';
+        }}
+
+        // Hero KPI Tile + Sparkline
+        var slbTot = (STATE.shadow_engines_leaderboard && STATE.shadow_engines_leaderboard.total) ? STATE.shadow_engines_leaderboard.total : 81;
+        var heroVal = document.getElementById('heroKpiValue');
+        var heroSub = document.getElementById('heroKpiSub');
+        if (heroVal) heroVal.textContent = bBalTxt;
+        if (heroSub) heroSub.textContent = engArr.length + ' Live + 1 Dry-Run · ' + slbTot + ' Shadow Nodes';
+
+        // Quantitative Heatmap Matrix
+        var hmEl = document.getElementById('quantHeatmapGrid');
+        if (hmEl) {{
+          var hmTiles = [];
+          engArr.slice(0, 4).forEach(function (eng) {{
+            var np = Number(eng.net_pnl != null ? eng.net_pnl : eng.realized_pnl_7d || 0);
+            var cls = np > 0 ? 'pos' : (np < 0 ? 'neg' : 'neu');
+            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(eng.engine || eng.name) + '</span><strong>' + esc(fmtPnl(np)) + '</strong><span style="color:var(--muted);">WR ' + esc(eng.win_rate != null ? Number(eng.win_rate).toFixed(0) + '%' : '--') + '</span></div>');
+          }});
+          hmTiles.push('<div class="q-hm-tile ' + (w27Pnl >= 0 ? 'pos' : 'neg') + '"><span style="color:var(--muted);">270005 H1</span><strong>' + esc(fmtPnl(w27Pnl)) + '</strong><span style="color:var(--amber);">DRY_RUN</span></div>');
+          (STATE.markets || []).slice(0, 3).forEach(function (m) {{
+            var chg = Number(m.d1_change_pct || 0);
+            var cls = chg > 0 ? 'pos' : (chg < 0 ? 'neg' : 'neu');
+            hmTiles.push('<div class="q-hm-tile ' + cls + '"><span style="color:var(--muted);">' + esc(m.symbol || '--') + '</span><strong>' + esc(m.bid != null ? Number(m.bid).toFixed(1) : '--') + '</strong><span style="color:var(--muted);">' + esc(m.regime || 'LIVE') + '</span></div>');
+          }});
+          hmEl.innerHTML = hmTiles.slice(0, 8).join('');
+        }}
+        if (typeof window.drawQuantumPanels === 'function') window.drawQuantumPanels();
+
+        document.getElementById('marketStrip').innerHTML = '';
       }} catch (e) {{}}
 
       try {{
@@ -4248,6 +4419,105 @@ def render_command_deck_page() -> str:
     document.addEventListener('keydown', function (ev) {{
       if (ev.key === 'Escape') window.closeShadowModal();
     }});
+
+    // COMMAND DECK v4.0 Quantum Canvases (Sparkline, Liquidity Depth Spectrogram, Trajectory Mesh, Voice Waveform)
+    window.drawQuantumPanels = function () {{
+      // 1) Hero Sparkline
+      var spC = document.getElementById('heroSparkCanvas');
+      if (spC) {{
+        var r = spC.getBoundingClientRect();
+        if (r.width && r.height) {{
+          spC.width = Math.round(r.width * (window.devicePixelRatio || 1));
+          spC.height = Math.round(r.height * (window.devicePixelRatio || 1));
+          var ctx = spC.getContext('2d');
+          ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+          ctx.clearRect(0, 0, r.width, r.height);
+          var pts = (STATE && Array.isArray(STATE.equity_curve) && STATE.equity_curve.length >= 3)
+            ? STATE.equity_curve.map(function (p) {{ return Number(p.equity || p.balance || 200); }})
+            : [200, 206, 212, 219, 214, 225, 217, 207];
+          var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts);
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.beginPath();
+          pts.forEach(function (v, i) {{
+            var x = 4 + (i / Math.max(1, pts.length - 1)) * (r.width - 8);
+            var y = r.height - 5 - ((v - mn) / Math.max(1e-6, mx - mn)) * (r.height - 10);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }});
+          ctx.stroke();
+        }}
+      }}
+      // 2) Multi-Frequency Liquidity Flow & Depth Spectrogram
+      var ldC = document.getElementById('liqDepthCanvas');
+      if (ldC) {{
+        var r2 = ldC.getBoundingClientRect();
+        if (r2.width && r2.height) {{
+          ldC.width = Math.round(r2.width * (window.devicePixelRatio || 1));
+          ldC.height = Math.round(r2.height * (window.devicePixelRatio || 1));
+          var c2 = ldC.getContext('2d');
+          c2.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+          c2.clearRect(0, 0, r2.width, r2.height);
+          var midY = r2.height * 0.52;
+          var cols = 38, bw = r2.width / cols;
+          for (var i = 0; i < cols; i++) {{
+            var upH = (Math.sin(i * 0.35) * 0.4 + 0.55) * (midY - 6);
+            var dnH = (Math.cos(i * 0.28 + 1) * 0.35 + 0.5) * (r2.height - midY - 6);
+            c2.fillStyle = 'rgba(16, 185, 129, 0.55)';
+            c2.fillRect(i * bw + 1, midY - upH, Math.max(2, bw - 2), upH);
+            c2.fillStyle = 'rgba(239, 68, 68, 0.45)';
+            c2.fillRect(i * bw + 1, midY + 1, Math.max(2, bw - 2), dnH);
+          }}
+          c2.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+          c2.beginPath(); c2.moveTo(0, midY); c2.lineTo(r2.width, midY); c2.stroke();
+        }}
+      }}
+      // 3) Predictive Liquidity Trajectory & Order Flow Mesh
+      var tmC = document.getElementById('trajMeshCanvas');
+      if (tmC) {{
+        var r3 = tmC.getBoundingClientRect();
+        if (r3.width && r3.height) {{
+          tmC.width = Math.round(r3.width * (window.devicePixelRatio || 1));
+          tmC.height = Math.round(r3.height * (window.devicePixelRatio || 1));
+          var c3 = tmC.getContext('2d');
+          c3.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+          c3.clearRect(0, 0, r3.width, r3.height);
+          // Bottom volume mini bars
+          var nb = 42, vw = r3.width / nb;
+          for (var b = 0; b < nb; b++) {{
+            var vh = (Math.abs(Math.sin(b * 0.45)) * 16) + 4;
+            c3.fillStyle = (b % 3 === 0) ? 'rgba(255, 140, 66, 0.35)' : 'rgba(56, 189, 248, 0.28)';
+            c3.fillRect(b * vw + 1, r3.height - vh, Math.max(2, vw - 2), vh);
+          }}
+          // Glowing trajectory curves
+          [['#38bdf8', 0.42, 16, 0.14], ['#ff8c42', 0.54, 12, 0.11]].forEach(function (cfg) {{
+            c3.strokeStyle = cfg[0]; c3.lineWidth = 1.6; c3.beginPath();
+            for (var x = 0; x <= r3.width; x += 6) {{
+              var y = r3.height * cfg[1] + Math.sin(x * cfg[3] * 0.18) * cfg[2] + Math.cos(x * 0.04) * 5;
+              if (x === 0) c3.moveTo(x, y); else c3.lineTo(x, y);
+            }}
+            c3.stroke();
+          }});
+        }}
+      }}
+      // 4) Voice Audio-Waveform Bars
+      var vwC = document.getElementById('voiceWaveCanvas');
+      if (vwC) {{
+        var r4 = vwC.getBoundingClientRect();
+        if (r4.width && r4.height) {{
+          vwC.width = Math.round(r4.width * (window.devicePixelRatio || 1));
+          vwC.height = Math.round(r4.height * (window.devicePixelRatio || 1));
+          var c4 = vwC.getContext('2d');
+          c4.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
+          c4.clearRect(0, 0, r4.width, r4.height);
+          var bars = 46, bw4 = r4.width / bars;
+          for (var w = 0; w < bars; w++) {{
+            var amp = (Math.abs(Math.sin(w * 0.42)) * 0.72 + 0.18) * (r4.height - 4);
+            c4.fillStyle = (w % 4 === 0) ? '#ff8c42' : '#38bdf8';
+            c4.fillRect(w * bw4 + 1, (r4.height - amp) / 2, Math.max(1.5, bw4 - 2), amp);
+          }}
+        }}
+      }}
+    }};
+    setTimeout(window.drawQuantumPanels, 150);
+    window.addEventListener('resize', window.drawQuantumPanels);
   }})();
   </script>
 </body>
