@@ -2318,13 +2318,20 @@ def render_command_deck_page() -> str:
     }}
     .eng-card-hdr, .cd4-col-left .eng-top {{
       display: grid !important;
-      grid-template-columns: minmax(0, 1fr) auto !important;
+      grid-template-columns: minmax(0, 1fr) max-content !important;
       align-items: center !important;
       gap: 4px !important;
+      width: 100% !important;
+      min-width: 0 !important;
     }}
-    .eng-badge, .demo-auto-pill, .cd4-col-left .eng-top .pill {{
+    .eng-badge, .demo-auto-pill, .cd4-col-left .eng-card .eng-top .pill {{
       flex-shrink: 0 !important;
+      min-width: 52px !important;
+      width: auto !important;
+      max-width: none !important;
       white-space: nowrap !important;
+      text-align: center !important;
+      justify-self: end !important;
       font-size: 8px !important;
       padding: 1px 4px !important;
       overflow: visible !important;
