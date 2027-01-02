@@ -125,6 +125,13 @@ def run_daily_refresh_if_due(*, force: bool = False) -> Dict[str, Any]:
     except Exception as exc:
         errors.append(f"top4_shadow_comparison: {exc}")
 
+    try:
+        from manager.modules.research_lab.research_backtest_worker import run_shadow_backtest_worker
+        run_shadow_backtest_worker(shutdown_on_exit=False)
+        steps_ok.append("research_backtest_worker")
+    except Exception as exc:
+        errors.append(f"research_backtest_worker: {exc}")
+
     status_doc = {
         "schedule": "AUTOMATIC_DAILY_UTC_AND_30M_INTRADAY",
         "daemon_active": True,

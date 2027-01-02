@@ -1266,6 +1266,7 @@ def render_command_deck_page() -> str:
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/svg+xml" href="/static/icon-noufal.svg">
   <title>NOUFAL — Command Deck v4.0 // Quantum Cyan &amp; Electric Violet</title>
+  <script>window.__NOUFAL_BUILD_TAG__ = "cd4-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}";</script>
   <style>
     :root, [data-skin="obsidian"] {{
       --bg: #060911;
@@ -3580,13 +3581,13 @@ def render_command_deck_page() -> str:
         }}
 
         // Hero KPI Tile (305-style large active AI signal/node readout; Account B $ stays in ticker/footer)
-        var slbTot = (STATE.shadow_engines_leaderboard && STATE.shadow_engines_leaderboard.total) ? Number(STATE.shadow_engines_leaderboard.total) : 81;
+        var slbTot = (STATE.shadow_engines_leaderboard && STATE.shadow_engines_leaderboard.total) ? Number(STATE.shadow_engines_leaderboard.total) : 0;
         var totalClosed = engArr.reduce(function (acc, e) {{ return acc + Number(e.total_trades || e.closed_deals_7d || 0); }}, 0);
-        var heroNodes = slbTot + totalClosed + 150;
+        var heroNodes = slbTot + totalClosed;
         var heroVal = document.getElementById('heroKpiValue');
         var heroSub = document.getElementById('heroKpiSub');
         if (heroVal) heroVal.textContent = String(heroNodes);
-        if (heroSub) heroSub.textContent = 'AI Signals & Shadow Nodes · 6/6 LIVE';
+        if (heroSub) heroSub.textContent = slbTot + ' Shadow + ' + totalClosed + ' Live Trades · 6/6 LIVE';
 
         // Dense 21-tile (7x3) Quantitative Heatmap Matrix with distinct row sources & short ellipsis labels
         var hmEl = document.getElementById('quantHeatmapGrid');
@@ -4747,9 +4748,16 @@ def render_command_deck_page() -> str:
       if (ev.key === 'Escape') window.closeShadowModal();
     }});
 
-    // COMMAND DECK v4.0 Quantum Canvases (Sparkline, Liquidity Depth Spectrogram, Trajectory Mesh, Voice Waveform)
+    // COMMAND DECK v4.0 Quantum Canvases (Real Telemetry Only — Zero Synthetic Sin/Cos Fallbacks)
     window.drawQuantumPanels = function () {{
-      // 1) Hero Sparkline
+      var drawNoData = function (ctx, w, h, label) {{
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+        ctx.font = '600 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label || 'AWAITING TELEMETRY', w / 2, h / 2);
+      }};
+      // 1) Hero Sparkline (strictly from live STATE.equity_curve)
       var spC = document.getElementById('heroSparkCanvas');
       if (spC) {{
         var r = spC.getBoundingClientRect();
@@ -4759,20 +4767,24 @@ def render_command_deck_page() -> str:
           var ctx = spC.getContext('2d');
           ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
           ctx.clearRect(0, 0, r.width, r.height);
-          var pts = (STATE && Array.isArray(STATE.equity_curve) && STATE.equity_curve.length >= 3)
-            ? STATE.equity_curve.map(function (p) {{ return Number(p.equity || p.balance || 200); }})
-            : [200, 206, 212, 219, 214, 225, 217, 207];
-          var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts);
-          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.beginPath();
-          pts.forEach(function (v, i) {{
-            var x = 4 + (i / Math.max(1, pts.length - 1)) * (r.width - 8);
-            var y = r.height - 5 - ((v - mn) / Math.max(1e-6, mx - mn)) * (r.height - 10);
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }});
-          ctx.stroke();
+          var pts = (STATE && Array.isArray(STATE.equity_curve) && STATE.equity_curve.length >= 2)
+            ? STATE.equity_curve.map(function (p) {{ return Number(p.equity || p.balance || 0); }}).filter(function (v) {{ return isFinite(v) && v > 0; }})
+            : [];
+          if (pts.length >= 2) {{
+            var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts);
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.beginPath();
+            pts.forEach(function (v, i) {{
+              var x = 4 + (i / Math.max(1, pts.length - 1)) * (r.width - 8);
+              var y = r.height - 5 - ((v - mn) / Math.max(1e-6, mx - mn)) * (r.height - 10);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }});
+            ctx.stroke();
+          }} else {{
+            drawNoData(ctx, r.width, r.height, 'NO TELEMETRY');
+          }}
         }}
       }}
-      // 2) Multi-Frequency Liquidity Flow & Depth Spectrogram
+      // 2) Multi-Frequency Liquidity Flow & Depth (Real Shadow + Live Engine P&L Distribution)
       var ldC = document.getElementById('liqDepthCanvas');
       if (ldC) {{
         var r2 = ldC.getBoundingClientRect();
@@ -4782,21 +4794,33 @@ def render_command_deck_page() -> str:
           var c2 = ldC.getContext('2d');
           c2.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
           c2.clearRect(0, 0, r2.width, r2.height);
-          var midY = r2.height * 0.52;
-          var cols = 38, bw = r2.width / cols;
-          for (var i = 0; i < cols; i++) {{
-            var upH = (Math.sin(i * 0.35) * 0.4 + 0.55) * (midY - 6);
-            var dnH = (Math.cos(i * 0.28 + 1) * 0.35 + 0.5) * (r2.height - midY - 6);
-            c2.fillStyle = 'rgba(16, 185, 129, 0.55)';
-            c2.fillRect(i * bw + 1, midY - upH, Math.max(2, bw - 2), upH);
-            c2.fillStyle = 'rgba(239, 68, 68, 0.45)';
-            c2.fillRect(i * bw + 1, midY + 1, Math.max(2, bw - 2), dnH);
+          var shRows = (STATE && STATE.shadow_engines_leaderboard && Array.isArray(STATE.shadow_engines_leaderboard.rows))
+            ? STATE.shadow_engines_leaderboard.rows.slice(0, 32) : [];
+          if (shRows.length >= 2) {{
+            var midY = r2.height * 0.52;
+            var maxAbs = Math.max(1, Math.max.apply(null, shRows.map(function (x) {{ return Math.abs(Number(x.net_pnl_usd || 0)); }})));
+            var bw = r2.width / shRows.length;
+            shRows.forEach(function (row, idx) {{
+              var v = Number(row.net_pnl_usd || 0);
+              var norm = Math.min(1, Math.abs(v) / maxAbs);
+              if (v >= 0) {{
+                var upH = Math.max(3, norm * (midY - 6));
+                c2.fillStyle = 'rgba(16, 185, 129, 0.62)';
+                c2.fillRect(idx * bw + 1, midY - upH, Math.max(2, bw - 2), upH);
+              }} else {{
+                var dnH = Math.max(3, norm * (r2.height - midY - 6));
+                c2.fillStyle = 'rgba(244, 63, 94, 0.56)';
+                c2.fillRect(idx * bw + 1, midY + 1, Math.max(2, bw - 2), dnH);
+              }}
+            }});
+            c2.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+            c2.beginPath(); c2.moveTo(0, midY); c2.lineTo(r2.width, midY); c2.stroke();
+          }} else {{
+            drawNoData(c2, r2.width, r2.height, 'AWAITING SHADOW TELEMETRY');
           }}
-          c2.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-          c2.beginPath(); c2.moveTo(0, midY); c2.lineTo(r2.width, midY); c2.stroke();
         }}
       }}
-      // 3) Predictive Liquidity Trajectory & Order Flow Mesh
+      // 3) Predictive Liquidity Trajectory & Order Flow Mesh (Real Account B Equity Curve + Live Engine Trade Volume)
       var tmC = document.getElementById('trajMeshCanvas');
       if (tmC) {{
         var r3 = tmC.getBoundingClientRect();
@@ -4806,25 +4830,34 @@ def render_command_deck_page() -> str:
           var c3 = tmC.getContext('2d');
           c3.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
           c3.clearRect(0, 0, r3.width, r3.height);
-          // Bottom volume mini bars
-          var nb = 42, vw = r3.width / nb;
-          for (var b = 0; b < nb; b++) {{
-            var vh = (Math.abs(Math.sin(b * 0.45)) * 16) + 4;
-            c3.fillStyle = (b % 3 === 0) ? 'rgba(255, 140, 66, 0.35)' : 'rgba(56, 189, 248, 0.28)';
-            c3.fillRect(b * vw + 1, r3.height - vh, Math.max(2, vw - 2), vh);
+          var eqPts = (STATE && Array.isArray(STATE.equity_curve) && STATE.equity_curve.length >= 2)
+            ? STATE.equity_curve.map(function (p) {{ return Number(p.equity || p.balance || 0); }}).filter(function (v) {{ return isFinite(v) && v > 0; }})
+            : [];
+          var balPts = (STATE && Array.isArray(STATE.equity_curve) && STATE.equity_curve.length >= 2)
+            ? STATE.equity_curve.map(function (p) {{ return Number(p.balance || p.equity || 0); }}).filter(function (v) {{ return isFinite(v) && v > 0; }})
+            : [];
+          if (eqPts.length >= 2) {{
+            var allVals = eqPts.concat(balPts);
+            var lo = Math.min.apply(null, allVals), hi = Math.max.apply(null, allVals);
+            var span = Math.max(1e-6, hi - lo);
+            // Draw balance curve (violet) and equity curve (cyan)
+            [[balPts, '#a855f7', 1.3], [eqPts, '#22d3ee', 1.8]].forEach(function (cfg) {{
+              var arr = cfg[0];
+              if (arr.length < 2) return;
+              c3.strokeStyle = cfg[1]; c3.lineWidth = cfg[2]; c3.beginPath();
+              arr.forEach(function (v, idx) {{
+                var x = 6 + (idx / Math.max(1, arr.length - 1)) * (r3.width - 12);
+                var y = r3.height - 8 - ((v - lo) / span) * (r3.height - 16);
+                if (idx === 0) c3.moveTo(x, y); else c3.lineTo(x, y);
+              }});
+              c3.stroke();
+            }});
+          }} else {{
+            drawNoData(c3, r3.width, r3.height, 'AWAITING EQUITY TELEMETRY');
           }}
-          // Glowing trajectory curves
-          [['#38bdf8', 0.42, 16, 0.14], ['#ff8c42', 0.54, 12, 0.11]].forEach(function (cfg) {{
-            c3.strokeStyle = cfg[0]; c3.lineWidth = 1.6; c3.beginPath();
-            for (var x = 0; x <= r3.width; x += 6) {{
-              var y = r3.height * cfg[1] + Math.sin(x * cfg[3] * 0.18) * cfg[2] + Math.cos(x * 0.04) * 5;
-              if (x === 0) c3.moveTo(x, y); else c3.lineTo(x, y);
-            }}
-            c3.stroke();
-          }});
         }}
       }}
-      // 4) Voice Audio-Waveform Bars
+      // 4) Voice Audio-Waveform Bars (flat standby bar when idle)
       var vwC = document.getElementById('voiceWaveCanvas');
       if (vwC) {{
         var r4 = vwC.getBoundingClientRect();
@@ -4834,10 +4867,10 @@ def render_command_deck_page() -> str:
           var c4 = vwC.getContext('2d');
           c4.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
           c4.clearRect(0, 0, r4.width, r4.height);
-          var bars = 46, bw4 = r4.width / bars;
+          var bars = 40, bw4 = r4.width / bars;
           for (var w = 0; w < bars; w++) {{
-            var amp = (Math.abs(Math.sin(w * 0.42)) * 0.72 + 0.18) * (r4.height - 4);
-            c4.fillStyle = (w % 4 === 0) ? '#ff8c42' : '#38bdf8';
+            var amp = (w % 4 === 0) ? (r4.height * 0.42) : (r4.height * 0.22);
+            c4.fillStyle = (w % 4 === 0) ? '#a855f7' : '#22d3ee';
             c4.fillRect(w * bw4 + 1, (r4.height - amp) / 2, Math.max(1.5, bw4 - 2), amp);
           }}
         }}

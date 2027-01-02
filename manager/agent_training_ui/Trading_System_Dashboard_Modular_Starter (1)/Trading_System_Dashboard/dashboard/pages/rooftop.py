@@ -355,6 +355,7 @@ def render() -> str:
     p27_w_cls = "rt-pos" if p27_weekly_pnl >= 0 else "rt-neg"
 
     return f"""
+<script>window.__ROOFTOP_BUILD_TAG__ = "rt2-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}";</script>
 <style>
   :root, [data-theme="dark"] {{
     --rt-bg: #080b12;
